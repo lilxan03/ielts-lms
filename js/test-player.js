@@ -1795,29 +1795,30 @@
                    .join('\n');
            }
            const cols = q.options || [];
-           const headerHtml = cols.map(option => `<th scope="col" class="border border-slate-300 bg-slate-100 px-3 py-3 text-center font-bold text-slate-800">${displayOption(option)}</th>`).join('');
+           const headerHtml = cols.map(option => `<th scope="col" class="border border-slate-300 bg-slate-100 px-1 py-3 text-center font-bold text-slate-800">${displayOption(option)}</th>`).join('');
            const rowsHtml = q.ids.map((id, sIdx) => {
                const stmt = statements[sIdx] || q.items?.[sIdx]?.text || '';
                const stmtTxt = pt(stripMatchingQuestionNumber(stmt, id));
                const badgePrefix = unplacedIds.has(id) ? (() => { unplacedIds.delete(id); return makeBadge(id); })() : '';
                const optionCells = cols.map(option => {
                    const isSelected = answers[id] === option;
-                   return `<td class="border border-slate-200 px-2 py-2 text-center align-middle ${isSelected ? 'bg-blue-50' : 'bg-white hover:bg-slate-50'}">
-                     <label class="flex min-h-[44px] min-w-[48px] cursor-pointer items-center justify-center rounded-md">
+                   return `<td class="border border-slate-200 px-0 py-2 text-center align-middle ${isSelected ? 'bg-blue-50' : 'bg-white hover:bg-slate-50'}">
+                     <label class="flex min-h-[44px] cursor-pointer items-center justify-center rounded-md">
                        <input type="radio" name="q-${id}" value="${escapeLatexOption(option)}" ${isSelected ? 'checked' : ''} onchange="handleAns(${id}, this.value)" aria-label="Choose ${escapeLatexOption(option)} for question ${id}" class="h-4 w-4 cursor-pointer text-blue-600">
                      </label>
                    </td>`;
                }).join('');
                return `<tr>
-                 <th scope="row" class="min-w-[22rem] border border-slate-200 px-3 py-3 text-left align-top font-medium text-slate-800" style="font-size:0.95rem;line-height:1.45">
+                 <th scope="row" class="border border-slate-200 px-3 py-3 text-left align-top font-medium text-slate-800" style="font-size:0.95rem;line-height:1.45">
                    <div class="flex items-start gap-2"><span class="flex shrink-0">${badgePrefix}</span><div>${stmtTxt || '<span class="italic text-rose-600">Question text is missing for this item.</span>'}</div></div>
                  </th>
                  ${optionCells}
                </tr>`;
            }).join('');
-           content = `<div class="matching-info-table mb-2 overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
-             <table class="w-full min-w-max border-collapse bg-white">
-               <thead><tr><th scope="col" class="min-w-[22rem] border border-slate-300 bg-slate-100 px-3 py-3 text-left font-bold text-slate-800">Statement</th>${headerHtml}</tr></thead>
+           content = `<div class="matching-info-table mb-2 w-full max-w-full overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+             <table class="w-full min-w-[720px] table-fixed border-collapse bg-white">
+               <colgroup><col style="width:55%">${cols.map(() => '<col>').join('')}</colgroup>
+               <thead><tr><th scope="col" class="border border-slate-300 bg-slate-100 px-3 py-3 text-left font-bold text-slate-800">Statement</th>${headerHtml}</tr></thead>
                <tbody>${rowsHtml}</tbody>
              </table>
            </div>`;

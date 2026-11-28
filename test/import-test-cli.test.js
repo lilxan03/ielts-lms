@@ -230,8 +230,11 @@ test('Vol matching blocks render one complete statement per question', () => {
   assert.match(player, /Question text is missing for this item/);
   assert.match(player, /Choose a heading for question/);
   assert.match(player, /Kéo một tiêu đề vào ô tương ứng trong bài đọc/);
-  assert.match(player, /class="matching-info-table mb-2 overflow-x-auto/);
-  assert.match(player, /<th scope="col" class="min-w-\[22rem\][^"]*">Statement<\/th>/);
+  assert.match(player, /class="matching-info-table mb-2 w-full max-w-full overflow-x-auto/);
+  assert.match(player, /<table class="w-full min-w-\[720px\] table-fixed/);
+  assert.ok(player.includes("<colgroup><col style=\"width:55%\">${cols.map(() => '<col>').join('')}</colgroup>"));
+  assert.doesNotMatch(player, /class="w-full min-w-max border-collapse bg-white"/);
+  assert.doesNotMatch(player, /min-w-\[22rem\]/);
   assert.match(player, /<input type="radio" name="q-\$\{id\}" value="\$\{escapeLatexOption\(option\)\}"/);
 });
 
