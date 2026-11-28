@@ -371,6 +371,43 @@ function formatPassageHtml(value, runtime) {
     .join('');
 }
 
+function isMatchingInfoInstruction(value) {
+  const instruction = String(value || '');
+  return /\bwhich\s+(?:paragraph|section)s?\s+(?:contains?|includes?)\s+(?:the\s+)?following\s+information\b/i.test(instruction)
+    || /\bmatching\s+information\b/i.test(instruction);
+}
+
+function getMatchingKind(question) {
+  const context = `${question.type || ''} ${question.subtype || ''} ${question.instruction || ''}`
+    .replace(/_/g, ' ')
+    .toLowerCase();
+  if (/\bdates?\b/.test(context)) return 'matching_dates';
+  if (/\b(?:sentence\s+)?endings?\b|complete each sentence/.test(context)) return 'matching_endings';
+  if (/\bfeatures?\b/.test(context)) return 'matching_features';
+  if (/\bstatements?\b/.test(context)) return 'matching_statements';
+  if (/\b(?:people|persons?|researchers?|authors?|writers?|scientists?)\b/.test(context)) return 'matching_people';
+  return 'matching_items';
+}
+
+function normalizeMatchingQuestion(question) {
+  if (!String(question.type || '').startsWith('matching_') || question.type === 'matching_headings') return;
+
+  if (question.type === 'matching_info' && (
+    question.matchingKind === 'matching_info'
+    || question.subtype === 'matching_info'
+    || isMatchingInfoInstruction(question.instruction)
+  )) {
+    question.matchingKind = 'matching_info';
+    return;
+  }
+
+  const matchingKind = getMatchingKind(question);
+  question.matchingKind = matchingKind === 'matching_items'
+    ? question.matchingKind || matchingKind
+    : matchingKind;
+  question.type = 'matching_drag_drop';
+}
+
 function compilePart(partSource, moduleName, runtime, idState, testId) {
   const partNumber = Number(partSource.partNumber || partSource.id || 1);
   const formatText = value => {
@@ -425,6 +462,7 @@ function compilePart(partSource, moduleName, runtime, idState, testId) {
       if (question.type === 'matching_headings' && !String(question.text || '').trim()) {
         question.text = '';
       }
+      normalizeMatchingQuestion(question);
       if (typeof question.instruction === 'string') {
         question.instruction = formatText(question.instruction);
       }
@@ -459,6 +497,7 @@ function compilePart(partSource, moduleName, runtime, idState, testId) {
         part.title = escapeHtml(parsed.passage.title);
       }
     }
+    blocks.forEach(normalizeMatchingQuestion);
     part.questions.push(...blocks);
   });
 
@@ -734,6 +773,7 @@ if (require.main === module) {
 module.exports = {
   loadLatexRuntime,
   compileTestSource,
+  normalizeMatchingQuestion,
   findServiceAccountPath,
   importTestFile
 };

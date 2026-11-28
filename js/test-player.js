@@ -1622,6 +1622,10 @@
                 && /\bheadings?\b/i.test(String(q.instruction || ''))
                 && headingOptions.length > 0
                 && headingOptions.every(option => /^(?:[ivxlcdm]{1,5}|[a-z])(?:[.)]|\s)/i.test(option)));
+        const isMatchingInfoBlock = q.type === 'matching_info'
+            && (q.matchingKind === 'matching_info'
+                || q.subtype === 'matching_info'
+                || /\bwhich\s+(?:paragraph|section)s?\s+(?:contains?|includes?)\s+(?:the\s+)?following\s+information\b|\bmatching\s+information\b/i.test(String(q.instruction || '')));
         
         if(q.type === 'multiple_choice' || q.type === 'tfng' || q.type === 'true_false_ng' || q.type === 'ynng') {
            const isTfng = q.type === 'tfng' || q.type === 'true_false_ng';
@@ -1704,17 +1708,34 @@
                }
                content = `<div class="p-4 bg-slate-50 border border-slate-200 rounded-xl drop-zone-options transition-colors" ondragover="optionsDragOver(event)" ondragleave="optionsDragLeave(event)" ondrop="returnToOptions(event)"><p class="italic text-sm text-slate-600 mb-3">Kéo một tiêu đề vào ô tương ứng trong bài đọc:</p><div class="flex flex-col gap-2">${availOpts.map(option => `<div draggable="true" ondragstart="dragStart(event, ${optionHandlerArg(option)})" onclick="window.mobileTapSelect(event, this, ${optionHandlerArg(option)})" class="draggable-item bg-white border border-slate-300 rounded-lg px-4 py-3 w-full text-left font-medium text-slate-800 shadow-sm hover:border-blue-400 hover:text-blue-700 transition cursor-grab leading-snug">${displayOption(option)}</div>`).join('')}</div></div>`;
            } else {
-               content = `<div class="space-y-3">${q.ids.map((id, index) => {
+               let availableOptions = headingOptions;
+               if (!q.reusable) {
+                   const used = q.ids.map(id => answers[id]).filter(Boolean);
+                   availableOptions = availableOptions.filter(option => {
+                       const usedIndex = used.indexOf(option);
+                       if (usedIndex === -1) return true;
+                       used.splice(usedIndex, 1);
+                       return false;
+                   });
+               }
+               const headingRows = q.ids.map((id, index) => {
                    unplacedIds.delete(id);
                    const paragraph = String.fromCharCode(65 + index);
-                   return `<div class="flex flex-col sm:flex-row sm:items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white shadow-sm">
-                     <div class="flex items-center gap-2 font-semibold text-slate-800">${makeBadge(id)}<span>Paragraph ${paragraph}</span></div>
-                     <select aria-label="Choose a heading for question ${id}" onchange="handleAns(${id}, this.value)" class="w-full sm:flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
-                       <option value="">Choose a heading</option>
-                       ${headingOptions.map(option => `<option value="${optionAttribute(option)}" ${answers[id] === option ? 'selected' : ''}>${displayOption(option)}</option>`).join('')}
-                     </select>
+                   const answer = answers[id] || '';
+                   return `<div class="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:items-center">
+                     <div class="flex min-w-0 flex-1 items-center gap-2 font-semibold text-slate-800">${makeBadge(id)}<span>Paragraph ${paragraph}</span></div>
+                     <div class="drop-zone flex min-h-[44px] min-w-[180px] items-center justify-center rounded border-2 ${answer ? 'border-blue-500 bg-blue-50 font-bold text-blue-900 shadow-sm' : 'border-dashed border-slate-400 bg-slate-50 text-slate-400'} px-3 py-2 text-center"
+                       ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event, ${id})" onclick="window.handleDropZoneClick(${id}, event)"
+                       ${answer ? `draggable="true" ondragstart="dragStart(event, ${optionHandlerArg(answer)}, ${id})"` : ''}>${answer ? displayOption(answer) : 'Drop a heading here'}</div>
                    </div>`;
-               }).join('')}</div>`;
+               }).join('');
+               content = `<div class="space-y-3">
+                 <div class="space-y-3">${headingRows}</div>
+                 <div class="drop-zone-options rounded-xl border border-slate-200 bg-slate-50 p-4" ondragover="optionsDragOver(event)" ondragleave="optionsDragLeave(event)" ondrop="returnToOptions(event)">
+                   <p class="mb-3 text-sm font-medium text-slate-600">Drag and drop a heading to the matching paragraph.</p>
+                   <div class="flex min-h-[36px] flex-wrap gap-2">${availableOptions.map(option => `<div draggable="true" ondragstart="dragStart(event, ${optionHandlerArg(option)})" onclick="window.mobileTapSelect(event, this, ${optionHandlerArg(option)})" class="draggable-item cursor-grab rounded border border-slate-200 bg-white px-3 py-2 font-medium text-slate-800 shadow-sm transition hover:border-blue-300 hover:text-blue-700">${displayOption(option)}</div>`).join('')}</div>
+                 </div>
+               </div>`;
            }
         } else if (q.type === 'map_labelling_hotspots') {
            let availOpts = q.options || [];
@@ -1783,7 +1804,7 @@
            table += `</tbody></table></div>`;
            
            content = `<div class="map-grid-question-container"><div class="map-grid-question-layout">${mapHtml}<div class="map-grid-question-table">${table}</div></div></div>`;
-        } else if(q.type === 'matching_info') {
+        } else if(/^matching_/.test(q.type)) {
            let statements = getMatchingItems(rawText);
            const firstId = q.ids?.[0];
            const firstInstructionStatement = firstId ? extractNumberedInstruction(displayInstruction, firstId) : '';
@@ -1797,8 +1818,7 @@
                    .join('\n');
            }
            const cols = q.options || [];
-           const isDragDropMatching = /\b(?:features?|statements?)\b/i.test(displayInstruction);
-           if (isDragDropMatching) {
+           if (!isMatchingInfoBlock) {
                const isReusable = q.reusable || /\b(?:may|can)\s+use\s+any\s+(?:letter|option)\s+more than once\b/i.test(displayInstruction);
                let availableOptions = cols;
                if (!isReusable) {
@@ -1825,7 +1845,7 @@
                content = `<div class="space-y-3">
                  <div class="space-y-3">${statementRows}</div>
                  <div class="drop-zone-options rounded-xl border border-slate-200 bg-slate-50 p-4" ondragover="optionsDragOver(event)" ondragleave="optionsDragLeave(event)" ondrop="returnToOptions(event)">
-                   <p class="mb-3 text-sm font-medium text-slate-600">Drag and drop an option to match each feature or statement.</p>
+                   <p class="mb-3 text-sm font-medium text-slate-600">Drag and drop an option to match each item.</p>
                    <div class="flex min-h-[36px] flex-wrap gap-2">${availableOptions.map(option => `<div draggable="true" ondragstart="dragStart(event, ${optionHandlerArg(option)})" onclick="window.mobileTapSelect(event, this, ${optionHandlerArg(option)})" class="draggable-item cursor-grab rounded border border-slate-200 bg-white px-3 py-2 font-medium text-slate-800 shadow-sm transition hover:border-blue-300 hover:text-blue-700">${displayOption(option)}</div>`).join('')}</div>
                  </div>
                </div>`;

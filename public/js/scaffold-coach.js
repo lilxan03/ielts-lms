@@ -310,8 +310,13 @@
     function getStepsForQuestion(q, moduleName, partObj) {
         if (moduleName === 'writing') return getWritingSteps(q, partObj);
         if (moduleName === 'speaking') return getSpeakingSteps(q, partObj);
-        const type = String(q?.type || '');
-        const subtype = String(q?.subtype || (q?.questionFormat === 'matching_sentence_endings' ? 'matching_endings' : '') || type);
+        const storedType = String(q?.type || '');
+        const isMatchingInfo = storedType === 'matching_info'
+            && (q?.matchingKind === 'matching_info'
+                || q?.subtype === 'matching_info'
+                || /\bwhich\s+(?:paragraph|section)s?\s+(?:contains?|includes?)\s+(?:the\s+)?following\s+information\b|\bmatching\s+information\b/i.test(String(q?.instruction || '')));
+        const type = storedType === 'matching_info' && !isMatchingInfo ? 'matching_drag_drop' : storedType;
+        const subtype = String(q?.matchingKind || q?.subtype || (q?.questionFormat === 'matching_sentence_endings' ? 'matching_endings' : '') || type);
         const isListening = moduleName === 'listening';
         const wordLimit = extractWordLimit(q?.instruction);
         const { hard, soft, traps } = extractKeywordsHint(q?.text);
@@ -655,6 +660,27 @@
                     action: t(
                         'The right heading must cover <strong>70–80% of the paragraph</strong>. Reject: (1) <em>Too Specific</em> (only 1 example), (2) <em>Too Broad</em>, (3) <em>Word-Match Trap</em>, (4) <em>Opposite</em>.',
                         'Heading đúng phải bao trùm <strong>70–80% nội dung đoạn</strong>. Loại bỏ: (1) <em>Too Specific</em> (chỉ nói 1 câu ví dụ), (2) <em>Too Broad</em>, (3) <em>Word-Match Trap</em> (trùng từ vựng bề mặt), (4) <em>Opposite</em>.'
+                    ),
+                    extra: ''
+                }
+            ];
+        }
+
+        if (type === 'matching_drag_drop') {
+            return [
+                {
+                    title: t('Step 1: Identify the Item and Its Matching Target', 'Bước 1: Xác định đối tượng và thông tin cần ghép'),
+                    action: t(
+                        'Read each item and the option bank first. Note whether the task matches dates, people, features, events, or sentence endings.',
+                        'Đọc từng câu hỏi và danh sách lựa chọn trước. Xác định dạng cần ghép là ngày tháng, người, đặc điểm, sự kiện hay phần kết câu.'
+                    ),
+                    extra: ''
+                },
+                {
+                    title: t('Step 2: Match Meaning, Then Check the Reuse Rule', 'Bước 2: Ghép theo ý nghĩa và kiểm tra quy tắc dùng lại'),
+                    action: t(
+                        'Find paraphrases in the passage or recording instead of relying on identical words. Check whether an option may be used once or more than once, then drag it into the matching answer box.',
+                        'Tìm cách diễn đạt tương đương trong bài đọc hoặc bài nghe thay vì chỉ dò từ giống hệt. Kiểm tra lựa chọn được dùng một hay nhiều lần rồi kéo vào ô phù hợp.'
                     ),
                     extra: ''
                 }

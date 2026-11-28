@@ -1137,7 +1137,7 @@
       }
       else {
         qSel.innerHTML = `<option value="multiple_choice">Multiple Choice</option><option value="fill_blanks">Gap Fill</option><option value="dnd_list">Drag/Drop (In-Question)</option>`;
-        if(APP_DATA.module==='reading') qSel.innerHTML += `<option value="tfng">True/False/Not Given</option><option value="ynng">Yes/No/Not Given</option><option value="matching_headings">Matching Headings (Passage Drops)</option><option value="matching_info">Matching Information</option><option value="matching_endings">Matching Sentence Endings (Drag &amp; Drop)</option>`;
+        if(APP_DATA.module==='reading') qSel.innerHTML += `<option value="tfng">True/False/Not Given</option><option value="ynng">Yes/No/Not Given</option><option value="matching_headings">Matching Headings (Passage Drops)</option><option value="matching_info">Matching Information (Table)</option><option value="matching_drag_drop">Matching Items (Drag &amp; Drop)</option><option value="matching_endings">Matching Sentence Endings (Drag &amp; Drop)</option>`;
         qSel.innerHTML += `<option value="map_labelling_hotspots">Map Labelling (Hotspots / Options > Gaps)</option><option value="map_labelling_grid">Map Labelling (Grid / Options < Gaps)</option>`;
       }
 
@@ -1850,7 +1850,8 @@
           ['tfng', 'True / False / Not Given'],
           ['ynng', 'Yes / No / Not Given'],
           ['matching_headings', 'Matching Headings'],
-          ['matching_info', 'Matching Information'],
+          ['matching_info', 'Matching Information (Table)'],
+          ['matching_drag_drop', 'Matching Items (Drag & Drop)'],
           ['matching_endings', 'Matching Sentence Endings'],
           ['map_labelling_hotspots', 'Map Hotspots'],
           ['map_labelling_grid', 'Map Grid']
@@ -1876,6 +1877,13 @@
         const div = document.createElement('div'); 
         div.className = 'bg-white rounded-xl border border-slate-200 shadow-sm relative transition-all hover:shadow-md overflow-hidden';
         const esc = s => (s||'').replace(/"/g,'&quot;');
+        const matchingInfoPrompt = /\bwhich\s+(?:paragraph|section)s?\s+(?:contains?|includes?)\s+(?:the\s+)?following\s+information\b|\bmatching\s+information\b/i.test(String(q.instruction || ''));
+        const editorQuestionType = q.type === 'matching_info'
+            && q.matchingKind !== 'matching_info'
+            && q.subtype !== 'matching_info'
+            && !matchingInfoPrompt
+                ? 'matching_drag_drop'
+                : q.type;
         const formatArr = a => (a||[]).map(value => q.latexSource ? String(value).replace(/[&<>]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[char])) : value).join('\n');
         const mkLbl = (t) => `<label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-1.5 mt-4 first:mt-0">${t}</label>`;
         
@@ -1937,7 +1945,7 @@
                 ${i > 0 ? `<button onclick="moveEditorQuestion(${i}, -1)" class="w-7 h-7 flex items-center justify-center bg-white border border-slate-200 rounded hover:bg-blue-50 hover:text-blue-600 text-slate-500 font-bold transition shadow-sm" title="Move Up">↑</button>` : ''}
                 ${i < APP_DATA.parts[currentEditorPartIdx].questions.length - 1 ? `<button onclick="moveEditorQuestion(${i}, 1)" class="w-7 h-7 flex items-center justify-center bg-white border border-slate-200 rounded hover:bg-blue-50 hover:text-blue-600 text-slate-500 font-bold transition shadow-sm" title="Move Down">↓</button>` : ''}
                 <select onchange="window.changeEditorQuestionType(${i}, this.value)" class="h-7 max-w-[140px] border border-slate-200 rounded bg-white px-1 text-[11px] font-bold text-indigo-700 shadow-sm cursor-pointer" title="Change this question type">
-                    ${questionTypeOptions.map(([type, label]) => `<option value="${type}" ${type === (q.questionFormat === 'matching_sentence_endings' ? 'matching_endings' : q.type) ? 'selected' : ''}>⇄ ${label}</option>`).join('')}
+                    ${questionTypeOptions.map(([type, label]) => `<option value="${type}" ${type === (q.questionFormat === 'matching_sentence_endings' ? 'matching_endings' : editorQuestionType) ? 'selected' : ''}>⇄ ${label}</option>`).join('')}
                 </select>
                 <div class="w-px h-7 bg-slate-300 mx-1"></div>
                 <button onclick="window.cloneEditorQuestion(${i})" class="w-7 h-7 flex items-center justify-center bg-white border border-slate-200 rounded hover:bg-emerald-50 hover:text-emerald-600 text-slate-500 font-bold transition shadow-sm" title="Duplicate Block">⧉</button>
@@ -1992,7 +2000,7 @@
                }
            }
         } else if (q.type === 'essay' || q.type === 'audio_record') {
-        } else if (q.type === 'matching_info') {
+        } else if (q.type === 'matching_info' || q.type === 'matching_drag_drop') {
            html += `<div>${mkLbl('Row Statements (1/line)')}<textarea class="q-text ${baseInputClass} min-h-[100px]">${q.text||''}</textarea></div>`;
            html += `<div>${mkLbl('Columns / Options (1/line)')}<textarea class="q-opts ${baseInputClass} min-h-[100px]">${formatArr(q.options)}</textarea></div>`;
            html += `<div>${mkLbl('Answers (ID:Ans)')}<textarea class="q-correct ${answerInputClass} min-h-[100px]">${q.ids.map(id => `${id}:${q.correctAnswers?.[id]||''}`).join('\n')}</textarea></div>`;
@@ -2240,7 +2248,7 @@
             <td class="p-2 align-middle text-center border-r border-slate-100"><input type="checkbox" class="row-group w-4 h-4 text-blue-600 rounded border-slate-300 cursor-pointer" title="Merge into the same block as the row above" onchange="this.closest('tr').classList.toggle('bg-blue-50/40', this.checked)"></td>
             <td class="p-2 align-top"><input class="w-full border border-slate-200 p-2 rounded text-sm outline-none row-section focus:border-blue-500 bg-white" placeholder="Part 1 / Section 1"></td>
             <td class="p-2 align-top"><textarea class="w-full border border-slate-200 p-2 rounded text-sm outline-none row-passage focus:border-blue-500 resize-none h-14 bg-white" placeholder="Passage / shared context"></textarea></td>
-            <td class="p-2 align-top"><select class="w-full border border-slate-200 p-2 rounded text-sm outline-none row-type focus:border-blue-500 font-medium bg-white" data-col="0" onchange="window.checkAutoGroup(this)"><option value="multiple_choice">Multiple Choice</option><option value="fill_blanks">Gap Fill</option><option value="dnd_list">Drag/Drop</option><option value="tfng">True/False</option><option value="ynng">Yes/No</option><option value="matching_headings">Matching Headings</option><option value="matching_info">Matching Info</option><option value="map_labelling_hotspots">Map (Hotspots)</option><option value="map_labelling_grid">Map (Grid)</option><option value="essay">Essay / Writing</option></select></td>
+            <td class="p-2 align-top"><select class="w-full border border-slate-200 p-2 rounded text-sm outline-none row-type focus:border-blue-500 font-medium bg-white" data-col="0" onchange="window.checkAutoGroup(this)"><option value="multiple_choice">Multiple Choice</option><option value="fill_blanks">Gap Fill</option><option value="dnd_list">Drag/Drop</option><option value="tfng">True/False</option><option value="ynng">Yes/No</option><option value="matching_headings">Matching Headings</option><option value="matching_info">Matching Info (Table)</option><option value="matching_drag_drop">Matching (Drag &amp; Drop)</option><option value="map_labelling_hotspots">Map (Hotspots)</option><option value="map_labelling_grid">Map (Grid)</option><option value="essay">Essay / Writing</option></select></td>
             <td class="p-2 align-top"><textarea class="w-full border border-slate-200 p-2 rounded text-sm outline-none row-inst focus:border-blue-500 resize-none h-14 bg-white" placeholder="Instruction" data-col="1"></textarea></td>
             <td class="p-2 align-top"><textarea class="w-full border border-slate-200 p-2 rounded text-sm outline-none row-text focus:border-blue-500 resize-none h-14 bg-white" placeholder="Question Text" data-col="2"></textarea></td>
             <td class="p-2 align-top"><textarea class="w-full border border-slate-200 p-2 rounded text-sm outline-none row-opts focus:border-blue-500 resize-none h-14 bg-white" placeholder="A, B, C" data-col="3"></textarea></td>
@@ -2260,7 +2268,7 @@
         const prevType = prevTr.querySelector('.row-type').value;
         const groupCb = tr.querySelector('.row-group');
         
-        const groupables = ['fill_blanks', 'dnd_list', 'matching_headings', 'matching_info', 'map_labelling_hotspots', 'map_labelling_grid'];
+        const groupables = ['fill_blanks', 'dnd_list', 'matching_headings', 'matching_info', 'matching_drag_drop', 'map_labelling_hotspots', 'map_labelling_grid'];
         const sameSection = tr.querySelector('.row-section').value.trim() === prevTr.querySelector('.row-section').value.trim();
         if (groupables.includes(currType) && currType === prevType && sameSection) {
             groupCb.checked = true;
@@ -2454,7 +2462,8 @@
                     tfng: 'True / False / Not Given',
                     ynng: 'Yes / No / Not Given',
                     matching_headings: 'Matching headings',
-                    matching_info: 'Matching information',
+                    matching_info: 'Matching information (table)',
+                    matching_drag_drop: 'Matching (drag & drop)',
                     matching_endings: 'Matching sentence endings',
                     map_labelling_grid: 'Map labelling',
                     map_labelling_hotspots: 'Map hotspots',
@@ -2639,11 +2648,12 @@
         const normalizeType = value => {
             const raw = String(value || '').trim().toLowerCase().replace(/[_-]+/g, ' ');
             if (/^(fill blanks|gap fill|fill in|fill the gaps|completion|sentence completion|note completion|summary completion)$/.test(raw) || /gap|fill.*blank|completion/.test(raw)) return 'fill_blanks';
-            if (/drag|drop|dnd/.test(raw)) return 'dnd_list';
             if (/true.*false|tfng/.test(raw)) return 'tfng';
             if (/yes.*no|ynng/.test(raw)) return 'ynng';
             if (/heading/.test(raw)) return 'matching_headings';
-            if (/matching.*(info|information)|match.*paragraph/.test(raw)) return 'matching_info';
+            if (/matching.*(info|information)/.test(raw)) return 'matching_info';
+            if (/matching|match/.test(raw)) return 'matching_drag_drop';
+            if (/drag|drop|dnd/.test(raw)) return 'dnd_list';
             if (/hotspot/.test(raw)) return 'map_labelling_hotspots';
             if (/map.*grid|grid.*map/.test(raw)) return 'map_labelling_grid';
             if (/essay|writing/.test(raw)) return 'essay';
@@ -2657,7 +2667,8 @@
             if (/true\s*\/\s*false\s*\/\s*not given|true,?\s*false,?\s*not given|tfng/.test(context)) return 'tfng';
             if (/yes\s*\/\s*no\s*\/\s*not given|yes,?\s*no,?\s*not given|ynng|agree with (?:the )?(?:views|claims)|yes if.*(?:views|claims)/.test(context)) return 'ynng';
             if (/matching headings|heading for each paragraph/.test(context)) return 'matching_headings';
-            if (/matching (?:information|features)|which paragraph|which section/.test(context)) return 'matching_info';
+            if (/which\s+(?:paragraph|section)s?\s+(?:contains?|includes?)\s+(?:the\s+)?following\s+information|matching information/.test(context)) return 'matching_info';
+            if (/matching|match each|match the/.test(context)) return 'matching_drag_drop';
             if (/map|plan|diagram/.test(context) && /label|letter|location/.test(context)) return 'map_labelling_grid';
             if (/drag|drop/.test(context)) return 'dnd_list';
             if (/no more than|complete the (?:notes|summary|sentences|table|form)|fill in the blank|gap.?fill/.test(context)) return 'fill_blanks';
@@ -2732,7 +2743,7 @@
                 ? document.getElementById('rapid-test-mod')?.value
                 : selectedRapidTest?.module)
             : APP_DATA.module;
-        const matchingTypes = ['matching_info', 'matching_headings', 'matching_endings', 'matching_statements'];
+        const matchingTypes = ['matching_info', 'matching_drag_drop', 'matching_headings', 'matching_endings', 'matching_statements'];
         if (templateSkill === 'listening' && [...rows].some(row =>
             matchingTypes.includes(row.querySelector('.row-type').value) &&
             ['.row-inst', '.row-text', '.row-opts', '.row-ans', '.row-hint', '.row-expl']
@@ -2812,7 +2823,7 @@
             }
 
             // Prevent grouping for single-ID types (like MCQ, TFNG) to ensure LMS stability
-            const groupables = ['fill_blanks', 'dnd_list', 'matching_headings', 'matching_info', 'map_labelling_hotspots', 'map_labelling_grid'];
+            const groupables = ['fill_blanks', 'dnd_list', 'matching_headings', 'matching_info', 'matching_drag_drop', 'map_labelling_hotspots', 'map_labelling_grid'];
             const actualIsGroup = isGroupCb && groupables.includes(type);
 
             // ✨ SMART REPLACE: Auto-convert "___" or "..." from Excel to active LMS input tokens!
@@ -2843,7 +2854,7 @@
                         // Concat with a space to form a continuous paragraph
                         currentBlock.text = currentBlock.text ? currentBlock.text + '\n' + processedText : processedText;
                     }
-                } else if (['matching_info', 'map_labelling_grid'].includes(type)) {
+                } else if (['matching_info', 'matching_drag_drop', 'map_labelling_grid'].includes(type)) {
                     if (text && text !== currentBlock.text) {
                         currentBlock.text = currentBlock.text ? currentBlock.text + '\n' + text : text;
                     }
@@ -3020,7 +3031,7 @@
 
     window.changeEditorQuestionType = function(index, requestedType) {
         const choices = {
-            reading: ['multiple_choice', 'fill_blanks', 'dnd_list', 'tfng', 'ynng', 'matching_headings', 'matching_info', 'matching_endings', 'map_labelling_hotspots', 'map_labelling_grid'],
+            reading: ['multiple_choice', 'fill_blanks', 'dnd_list', 'tfng', 'ynng', 'matching_headings', 'matching_info', 'matching_drag_drop', 'matching_endings', 'map_labelling_hotspots', 'map_labelling_grid'],
             listening: ['multiple_choice', 'fill_blanks', 'dnd_list', 'tfng', 'ynng', 'map_labelling_hotspots', 'map_labelling_grid'],
             writing: ['essay'],
             speaking: ['audio_record', 'essay'],
@@ -3094,6 +3105,10 @@
         } else if (requestedType === 'matching_info' || requestedType === 'map_labelling_grid') {
             question.options = question.options || [];
             question.reusable = true;
+        } else if (requestedType === 'matching_drag_drop') {
+            question.options = question.options?.length ? question.options : ['Option 1', 'Option 2', 'Option 3'];
+            question.reusable = Boolean(question.reusable);
+            question.matchingKind = question.matchingKind || 'matching_items';
         } else if (requestedType === 'map_labelling_hotspots') {
             question.options = question.options?.length ? question.options : ['Option 1', 'Option 2', 'Option 3'];
             question.hotspots = question.ids.map((id, hotspotIndex) => {

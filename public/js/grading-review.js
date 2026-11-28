@@ -237,6 +237,10 @@
           // 1. Instructions
           const cleanInst = (q.instruction || '').trim();
           const instructionHtml = cleanInst && cleanInst !== '<br>' && cleanInst !== '<p><br></p>' ? `<div class="text-[1.05rem] font-bold text-slate-800 mb-4">${q.instruction}</div>` : '';
+          const isMatchingInfoBlock = q.type === 'matching_info'
+              && (q.matchingKind === 'matching_info'
+                  || q.subtype === 'matching_info'
+                  || /\bwhich\s+(?:paragraph|section)s?\s+(?:contains?|includes?)\s+(?:the\s+)?following\s+information\b|\bmatching\s+information\b/i.test(cleanInst));
 
           // 2. Build the Question Type specific UI
           if (q.type === 'multiple_choice' || q.type === 'tfng' || q.type === 'true_false_ng' || q.type === 'ynng') {
@@ -319,7 +323,34 @@
                   </div>
               </div>`;
           }
-          else if (q.type === 'matching_info') {
+          else if (/^matching_/.test(q.type) && !isMatchingInfoBlock) {
+              const rawStatements = String(q.text || '').trim();
+              const listItems = [...rawStatements.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(match => match[1].trim());
+              const statements = listItems.length ? listItems : rawStatements
+                  .replace(/<\/p>\s*<p\b[^>]*>/gi, '\n')
+                  .replace(/<br\s*\/?>/gi, '\n')
+                  .replace(/^<p\b[^>]*>|<\/p>$/gi, '')
+                  .split(/\n+/)
+                  .map(statement => statement.trim())
+                  .filter(Boolean);
+              const rows = q.ids.map((id, index) => {
+                  const statement = String(statements[index] || '').replace(new RegExp(`^\\s*(?:<[^>]+>\\s*)*${id}[.)]?\\s*`, 'i'), '');
+                  const answer = String(answers[id] || '');
+                  const correct = String(q.correctAnswers?.[id] || '');
+                  const isCorrect = correct.toLowerCase().split(/[/|]/).map(value => value.trim()).includes(answer.toLowerCase().trim()) && !!answer;
+                  const answerClass = !answer ? 'border-dashed border-slate-300 bg-slate-50 text-slate-500'
+                      : isCorrect ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
+                          : 'border-rose-300 bg-rose-50 text-rose-800';
+                  const answerLabel = !answer ? `Unanswered - Correct: ${correct}` : `${answer}${isCorrect ? '' : ` - Correct: ${correct}`}`;
+                  return `<div class="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:items-center">
+                    <div class="flex min-w-0 flex-1 items-start gap-2 font-medium leading-relaxed text-slate-800"><span class="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded border border-slate-700 px-1 text-sm font-bold">${id}</span><div>${statement}</div></div>
+                    <span class="min-w-[140px] rounded border px-3 py-2 text-center font-bold ${answerClass}">${answerLabel}</span>
+                  </div>`;
+              }).join('');
+              qTextHtml = `<div class="space-y-3">${rows}</div>`;
+              qOptsHtml = `<div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="mb-3 text-xs font-black uppercase tracking-widest text-slate-500">Options Bank</p><div class="flex flex-wrap gap-2">${(q.options || []).map(option => `<span class="rounded border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700">${displayResultOption(option)}</span>`).join('')}</div></div>`;
+          }
+          else if (isMatchingInfoBlock) {
               const statements = (q.text || '').split('\n').filter(Boolean);
               const cols = q.options || [];
               let table = `<div class="overflow-x-auto mb-4 rounded-xl border border-slate-300 shadow-sm"><table class="w-full text-left border-collapse bg-white"><thead><tr class="bg-slate-100"><th class="border-b border-r border-slate-300 px-4 py-3 font-bold text-slate-800 text-[15px]">Statement</th>${cols.map(c => `<th class="border-b border-r border-slate-300 px-3 py-3 text-center min-w-[50px] font-bold text-slate-800 text-[15px]">${displayResultOption(c)}</th>`).join('')}</tr></thead><tbody>`;

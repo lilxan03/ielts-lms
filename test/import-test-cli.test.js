@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { compileTestSource } = require('../scripts/import-test');
+const { compileTestSource, normalizeMatchingQuestion } = require('../scripts/import-test');
 
 test('compiles Cam 16 Reading Test 2 Part 1 with passage, TFNG Q1-8, and Note Completion Q9-13', () => {
   const sourcePath = path.join(__dirname, '..', 'tests-source', 'cam16-reading-test2.json');
@@ -104,10 +104,11 @@ test('compiles Cam 17 Reading Tests 1-4 cleanly with inline gaps, matching_info 
     });
   }
 
-  // Specifically verify Test 2 Part 2 Q19-23 Matching Researchers stays reusable matching_info
+  // Matching Researchers is a drag-and-drop task, not the Matching Information table.
   const t2 = compileTestSource(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tests-source', 'cam17-reading-test2.json'), 'utf8')));
   const q19 = t2.parts[1].questions.find(q => q.ids.includes(19));
-  assert.equal(q19.type, 'matching_info');
+  assert.equal(q19.type, 'matching_drag_drop');
+  assert.equal(q19.matchingKind, 'matching_statements');
   assert.equal(q19.reusable, true);
 
   // Specifically verify Test 4 Part 1 Q7-13 renders as a single intact HTML table
@@ -159,12 +160,46 @@ test('compiles legacy original Vol 9 sources without losing question content', (
       }
     }
 
+    const vol9Test3 = compileTestSource(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tests-source', 'orig-vol9-reading-test3.json'), 'utf8')));
+    const datesBlock = vol9Test3.parts[2].questions.find(question => question.ids.includes(32));
+    assert.equal(datesBlock.type, 'matching_drag_drop');
+    assert.equal(datesBlock.matchingKind, 'matching_dates');
+
+    const cam1 = compileTestSource(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tests-source', 'vol1-reading-test1.json'), 'utf8')));
+    const informationBlock = cam1.parts.flatMap(part => part.questions).find(question => question.ids.includes(27));
+    assert.equal(informationBlock.type, 'matching_info');
+    assert.equal(informationBlock.matchingKind, 'matching_info');
+
     const sourcePartTwo = source.parts[1];
     const headingBlock = compiled.parts[1]?.questions?.find(question => question.type === 'matching_headings');
     if (sourcePartTwo?.questions?.some(question => question.type === 'matching_headings') && headingBlock) {
       assert.match(compiled.parts[1].text, /\{drop:\d+\}/);
     }
   }
+});
+
+test('normalizes only Matching Information to the table type', () => {
+  const cases = [
+    { subtype: 'matching_statements', matchingKind: 'matching_statements' },
+    { subtype: 'matching_features', matchingKind: 'matching_features' },
+    { subtype: 'matching_dates', matchingKind: 'matching_dates' },
+    { subtype: 'matching_endings', matchingKind: 'matching_endings' }
+  ];
+
+  for (const { subtype, matchingKind } of cases) {
+    const question = { type: 'matching_info', subtype, instruction: 'Match each item with an option.' };
+    normalizeMatchingQuestion(question);
+    assert.equal(question.type, 'matching_drag_drop', `${subtype} should use drag and drop`);
+    assert.equal(question.matchingKind, matchingKind);
+  }
+
+  const infoQuestion = {
+    type: 'matching_info',
+    instruction: 'Which paragraph contains the following information?'
+  };
+  normalizeMatchingQuestion(infoQuestion);
+  assert.equal(infoQuestion.type, 'matching_info');
+  assert.equal(infoQuestion.matchingKind, 'matching_info');
 });
 
 test('Vol matching blocks render one complete statement per question', () => {
@@ -228,10 +263,12 @@ test('Vol matching blocks render one complete statement per question', () => {
   assert.match(player, /<li\b[^>]*>/);
   assert.match(player, /extractNumberedInstruction/);
   assert.match(player, /Question text is missing for this item/);
-  assert.match(player, /Choose a heading for question/);
+  assert.match(player, /Drop a heading here/);
   assert.match(player, /Kéo một tiêu đề vào ô tương ứng trong bài đọc/);
-  assert.match(player, /isDragDropMatching = \/\\b\(\?:features\?\|statements\?\)\\b\/i\.test\(displayInstruction\)/);
-  assert.match(player, /Drag and drop an option to match each feature or statement/);
+  assert.doesNotMatch(player, /Choose a heading for question/);
+  assert.match(player, /isMatchingInfoBlock = q\.type === 'matching_info'/);
+  assert.match(player, /if \(!isMatchingInfoBlock\)/);
+  assert.match(player, /Drag and drop an option to match each item/);
   assert.match(player, /class="matching-info-table mb-2 w-full max-w-full overflow-x-auto/);
   assert.match(player, /<table class="w-full min-w-\[720px\] table-fixed/);
   assert.ok(player.includes("<colgroup><col style=\"width:55%\">${cols.map(() => '<col>').join('')}</colgroup>"));
