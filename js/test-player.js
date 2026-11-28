@@ -1626,6 +1626,8 @@
         if(q.type === 'multiple_choice' || q.type === 'tfng' || q.type === 'true_false_ng' || q.type === 'ynng') {
            const isTfng = q.type === 'tfng' || q.type === 'true_false_ng';
            const opts = isTfng ? ['True','False','Not Given'] : (q.type === 'ynng' ? ['Yes','No','Not Given'] : q.options);
+           const singleOrderedListItem = rawText.match(/^\s*<ol\b[^>]*>\s*<li\b[^>]*>([\s\S]*?)<\/li>\s*<\/ol>\s*$/i);
+           if (singleOrderedListItem) rawText = singleOrderedListItem[1];
            let qText = pt(rawText);
            let remainingInlineBadges = Array.from(unplacedIds).map(id => { unplacedIds.delete(id); return makeBadge(id); }).join('');
 

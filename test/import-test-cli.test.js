@@ -246,5 +246,7 @@ test('test player keeps legacy true_false_ng blocks renderable', () => {
 
   assert.match(player, /q\.type === 'true_false_ng'/);
   assert.match(player, /\['True','False','Not Given'\]/);
+  assert.match(player, /singleOrderedListItem = rawText\.match/);
+  assert.match(player, /if \(singleOrderedListItem\) rawText = singleOrderedListItem\[1\]/);
   assert.match(grading, /q\.type === 'true_false_ng'/);
 });
