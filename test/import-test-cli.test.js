@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { compileTestSource, normalizeMatchingQuestion } = require('../scripts/import-test');
+const { rebuildListeningPart } = require('../scripts/migrate-listening-format');
 
 test('compiles Cam 16 Reading Test 2 Part 1 with passage, TFNG Q1-8, and Note Completion Q9-13', () => {
   const sourcePath = path.join(__dirname, '..', 'tests-source', 'cam16-reading-test2.json');
@@ -200,6 +201,65 @@ test('normalizes only Matching Information to the table type', () => {
   normalizeMatchingQuestion(infoQuestion);
   assert.equal(infoQuestion.type, 'matching_info');
   assert.equal(infoQuestion.matchingKind, 'matching_info');
+});
+
+test('restores Listening matching and map groups while preserving live answers and map images', () => {
+  const sourcePart = {
+    questions: [
+      {
+        type: 'matching_info',
+        subtype: 'matching_statements',
+        ids: [1, 2],
+        instruction: 'Questions 1-2. Match each item to an option.',
+        text: '1. First statement\n2. Second statement',
+        options: ['A option', 'B option']
+      },
+      {
+        type: 'map_labelling_grid',
+        subtype: 'map_labelling_grid',
+        ids: [3, 4],
+        instruction: 'Label the map.',
+        text: 'Room\nHall',
+        options: ['A', 'B'],
+        correctAnswers: { 3: 'A', 4: 'B' }
+      }
+    ]
+  };
+  const livePart = {
+    title: 'Section 1',
+    audioUrl: 'https://example.com/section-1.mp3',
+    questions: [
+      { type: 'multiple_choice', ids: [1], text: '<p>1. First statement</p>', options: ['A option', 'B option'], correctAnswers: { 1: 'A option' }, points: 1 },
+      { type: 'multiple_choice', ids: [2], text: '<p>2. Second statement</p>', options: ['A option', 'B option'], correctAnswers: { 2: 'B option' }, points: 1 },
+      { type: 'multiple_choice', ids: [3], text: '<p><img src="data:image/png;base64,abc"></p>', options: ['A', 'B'], correctAnswers: { 3: 'invalid' }, points: 1 },
+      { type: 'multiple_choice', ids: [4], text: '<p>4. Hall</p>', options: ['A', 'B'], correctAnswers: { 4: 'B' }, points: 1 },
+      { type: 'fill_blanks', ids: [5], text: 'Other question', correctAnswers: { 5: 'kept' } }
+    ]
+  };
+
+  const result = rebuildListeningPart(sourcePart, livePart);
+  const matching = result.part.questions.find(question => question.type === 'matching_drag_drop');
+  const map = result.part.questions.find(question => question.type === 'map_labelling_grid');
+
+  assert.equal(result.matchingGroups, 1);
+  assert.equal(result.mapGroups, 1);
+  assert.deepEqual(matching.ids, [1, 2]);
+  assert.equal(matching.matchingKind, 'matching_statements');
+  assert.equal(matching.text, sourcePart.questions[0].text);
+  assert.deepEqual(matching.items, [
+    { id: 1, text: 'First statement' },
+    { id: 2, text: 'Second statement' }
+  ]);
+  assert.deepEqual(matching.correctAnswers, { 1: 'A option', 2: 'B option' });
+  assert.deepEqual(map.ids, [3, 4]);
+  assert.equal(map.image, 'data:image/png;base64,abc');
+  assert.deepEqual(map.correctAnswers, { 3: 'A', 4: 'B' });
+  assert.equal(result.part.audioUrl, livePart.audioUrl);
+  assert.deepEqual(result.part.questions.find(question => question.ids?.includes(5)), livePart.questions[4]);
+
+  const secondRun = rebuildListeningPart(sourcePart, result.part);
+  assert.deepEqual(secondRun.part, result.part);
+  assert.equal(secondRun.changed, false);
 });
 
 test('Vol matching blocks render one complete statement per question', () => {

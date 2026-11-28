@@ -1805,7 +1805,9 @@
            
            content = `<div class="map-grid-question-container"><div class="map-grid-question-layout">${mapHtml}<div class="map-grid-question-table">${table}</div></div></div>`;
         } else if(/^matching_/.test(q.type)) {
-           let statements = getMatchingItems(rawText);
+           let statements = q.items?.length
+               ? q.items.map(item => String(item.text || ''))
+               : getMatchingItems(rawText);
            const firstId = q.ids?.[0];
            const firstInstructionStatement = firstId ? extractNumberedInstruction(displayInstruction, firstId) : '';
            if (firstId && firstInstructionStatement) {

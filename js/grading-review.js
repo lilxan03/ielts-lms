@@ -326,13 +326,13 @@
           else if (/^matching_/.test(q.type) && !isMatchingInfoBlock) {
               const rawStatements = String(q.text || '').trim();
               const listItems = [...rawStatements.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(match => match[1].trim());
-              const statements = listItems.length ? listItems : rawStatements
+              const statements = q.items?.length ? q.items.map(item => item.text || '') : (listItems.length ? listItems : rawStatements
                   .replace(/<\/p>\s*<p\b[^>]*>/gi, '\n')
                   .replace(/<br\s*\/?>/gi, '\n')
                   .replace(/^<p\b[^>]*>|<\/p>$/gi, '')
                   .split(/\n+/)
                   .map(statement => statement.trim())
-                  .filter(Boolean);
+                  .filter(Boolean));
               const rows = q.ids.map((id, index) => {
                   const statement = String(statements[index] || '').replace(new RegExp(`^\\s*(?:<[^>]+>\\s*)*${id}[.)]?\\s*`, 'i'), '');
                   const answer = String(answers[id] || '');

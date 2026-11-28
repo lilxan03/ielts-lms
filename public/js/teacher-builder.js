@@ -1138,6 +1138,7 @@
       else {
         qSel.innerHTML = `<option value="multiple_choice">Multiple Choice</option><option value="fill_blanks">Gap Fill</option><option value="dnd_list">Drag/Drop (In-Question)</option>`;
         if(APP_DATA.module==='reading') qSel.innerHTML += `<option value="tfng">True/False/Not Given</option><option value="ynng">Yes/No/Not Given</option><option value="matching_headings">Matching Headings (Passage Drops)</option><option value="matching_info">Matching Information (Table)</option><option value="matching_drag_drop">Matching Items (Drag &amp; Drop)</option><option value="matching_endings">Matching Sentence Endings (Drag &amp; Drop)</option>`;
+        else if(APP_DATA.module==='listening') qSel.innerHTML += `<option value="matching_drag_drop">Matching Items (Drag &amp; Drop)</option>`;
         qSel.innerHTML += `<option value="map_labelling_hotspots">Map Labelling (Hotspots / Options > Gaps)</option><option value="map_labelling_grid">Map Labelling (Grid / Options < Gaps)</option>`;
       }
 
@@ -1862,6 +1863,7 @@
           ['dnd_list', 'Drag/Drop'],
           ['tfng', 'True / False / Not Given'],
           ['ynng', 'Yes / No / Not Given'],
+          ['matching_drag_drop', 'Matching Items (Drag & Drop)'],
           ['map_labelling_hotspots', 'Map Hotspots'],
           ['map_labelling_grid', 'Map Grid']
         ],
@@ -3032,7 +3034,7 @@
     window.changeEditorQuestionType = function(index, requestedType) {
         const choices = {
             reading: ['multiple_choice', 'fill_blanks', 'dnd_list', 'tfng', 'ynng', 'matching_headings', 'matching_info', 'matching_drag_drop', 'matching_endings', 'map_labelling_hotspots', 'map_labelling_grid'],
-            listening: ['multiple_choice', 'fill_blanks', 'dnd_list', 'tfng', 'ynng', 'map_labelling_hotspots', 'map_labelling_grid'],
+            listening: ['multiple_choice', 'fill_blanks', 'dnd_list', 'tfng', 'ynng', 'matching_drag_drop', 'map_labelling_hotspots', 'map_labelling_grid'],
             writing: ['essay'],
             speaking: ['audio_record', 'essay'],
             toeic: ['multiple_choice', 'fill_blanks', 'dnd_list', 'tfng', 'ynng', 'matching_headings', 'matching_info', 'matching_endings', 'essay', 'audio_record'],
