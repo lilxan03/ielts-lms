@@ -1795,49 +1795,32 @@
                    .join('\n');
            }
            const cols = q.options || [];
-           const isDescriptiveMatching = q.subtype === 'matching_statements'
-               || cols.some(o => !/^[A-Za-z0-9]{1,3}$/.test(String(o || '').trim()))
-               || /\b(person|people|researcher|researchers|author|authors|writer|writers|expert|experts|scientist|scientists|historian|historians|commentator|commentators|character|characters|name|names|speaker|speakers|company|companies|theory|theories|finding|findings)\b/i.test(String(q.instruction || ''));
-
-           if (isDescriptiveMatching) {
-               const isReusable = Boolean(q.reusable) || /more than once/i.test(String(q.instruction || '')) || cols.length < (q.ids || []).length;
-               let availOpts = [...cols];
-               if (!isReusable) {
-                   const used = q.ids.map(i => answers[i]).filter(Boolean);
-                   availOpts = availOpts.filter(o => { if (used.includes(o)) { used.splice(used.indexOf(o), 1); return false; } return true; });
-               }
-               const rowsHtml = q.ids.map((id, sIdx) => {
-                   const stmt = statements[sIdx] || q.items?.[sIdx]?.text || '';
-                   let stmtTxt = pt(stripMatchingQuestionNumber(stmt, id));
-                   const badgePrefix = unplacedIds.has(id) ? (() => { unplacedIds.delete(id); return makeBadge(id); })() : '';
-                   const ans = answers[id] || '';
-                   const hasAns = !!ans;
-                   const dropZoneHtml = `<span class="drop-zone inline-flex items-center align-middle rounded-lg bg-white min-h-[38px] px-2 py-1 transition-all shrink-0 ${hasAns ? 'border-2 border-blue-500 shadow-sm cursor-grab bg-blue-50' : 'border border-dashed border-slate-400 hover:border-blue-400'}"
-                        ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event, ${id})" onclick="window.handleDropZoneClick(${id}, event)"
-                        ${hasAns ? `draggable="true" ondragstart="dragStart(event, '${ans.replace(/'/g,"\\'")}', ${id})"` : ''}>
-                       <span class="px-1.5 min-w-[130px] max-w-[240px] text-center text-sm ${hasAns ? 'font-bold text-blue-900' : 'text-slate-400 italic'} pointer-events-none">${hasAns ? displayOption(ans) : 'Kéo thả vào đây'}</span>
-                   </span>`;
-                   return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-white shadow-sm">
-                       <div class="flex items-start gap-1.5 flex-1 font-medium text-slate-700" style="font-size: 0.95rem; line-height: 1.45;">${badgePrefix}<div>${stmtTxt || '<span class="italic text-rose-600">Question text is missing for this item.</span>'}</div></div>
-                       <div class="flex items-center justify-end shrink-0">${dropZoneHtml}</div>
-                   </div>`;
+           const headerHtml = cols.map(option => `<th scope="col" class="border border-slate-300 bg-slate-100 px-3 py-3 text-center font-bold text-slate-800">${displayOption(option)}</th>`).join('');
+           const rowsHtml = q.ids.map((id, sIdx) => {
+               const stmt = statements[sIdx] || q.items?.[sIdx]?.text || '';
+               const stmtTxt = pt(stripMatchingQuestionNumber(stmt, id));
+               const badgePrefix = unplacedIds.has(id) ? (() => { unplacedIds.delete(id); return makeBadge(id); })() : '';
+               const optionCells = cols.map(option => {
+                   const isSelected = answers[id] === option;
+                   return `<td class="border border-slate-200 px-2 py-2 text-center align-middle ${isSelected ? 'bg-blue-50' : 'bg-white hover:bg-slate-50'}">
+                     <label class="flex min-h-[44px] min-w-[48px] cursor-pointer items-center justify-center rounded-md">
+                       <input type="radio" name="q-${id}" value="${escapeLatexOption(option)}" ${isSelected ? 'checked' : ''} onchange="handleAns(${id}, this.value)" aria-label="Choose ${escapeLatexOption(option)} for question ${id}" class="h-4 w-4 cursor-pointer text-blue-600">
+                     </label>
+                   </td>`;
                }).join('');
-               const optionsBankHtml = `<div class="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-xl drop-zone-options transition-colors" ondragover="optionsDragOver(event)" ondragleave="optionsDragLeave(event)" ondrop="returnToOptions(event)">
-                   <p class="italic text-xs sm:text-sm text-slate-500 mb-2.5">Kéo tên/phương án bên dưới thả vào ô trống kế bên mỗi câu${isReusable ? ' (có thể dùng lại nhiều lần)' : ''}:</p>
-                   <div class="flex flex-wrap gap-2 min-h-[34px]">${availOpts.map(o => `<div draggable="true" ondragstart="dragStart(event, ${optionHandlerArg(o)})" onclick="window.mobileTapSelect(event, this, ${optionHandlerArg(o)})" class="draggable-item bg-white border border-slate-300 rounded-lg px-3 py-1.5 min-w-[44px] text-center font-semibold text-slate-800 shadow-sm hover:border-blue-400 hover:text-blue-700 transition cursor-grab">${displayOption(o)}</div>`).join('')}</div>
-               </div>`;
-               content = `<div class="space-y-2.5 mb-2">${rowsHtml}</div>${optionsBankHtml}`;
-           } else {
-               content = `<div class="space-y-3 mb-2">${q.ids.map((id, sIdx) => {
-                  const stmt = statements[sIdx] || q.items?.[sIdx]?.text || '';
-                  const stmtTxt = pt(stripMatchingQuestionNumber(stmt, id));
-                  const badgePrefix = unplacedIds.has(id) ? (() => { unplacedIds.delete(id); return makeBadge(id); })() : '';
-                  return `<div class="p-3.5 rounded-xl border border-slate-200 bg-white shadow-sm">
-                    <div class="flex items-start gap-2 mb-3 font-medium text-slate-800" style="font-size:0.95rem;line-height:1.45"><div class="flex shrink-0">${badgePrefix}</div><div>${stmtTxt || '<span class="italic text-rose-600">Question text is missing for this item.</span>'}</div></div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${cols.map(c => `<label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 cursor-pointer text-sm font-semibold text-slate-700"><input type="radio" name="q-${id}" value="${optionAttribute(c)}" ${answers[id]===c?'checked':''} onchange="handleAns(${id}, this.value)" class="w-4 h-4 text-blue-600 shrink-0"><span>${displayOption(c)}</span></label>`).join('')}</div>
-                  </div>`;
-               }).join('')}</div>`;
-           }
+               return `<tr>
+                 <th scope="row" class="min-w-[22rem] border border-slate-200 px-3 py-3 text-left align-top font-medium text-slate-800" style="font-size:0.95rem;line-height:1.45">
+                   <div class="flex items-start gap-2"><span class="flex shrink-0">${badgePrefix}</span><div>${stmtTxt || '<span class="italic text-rose-600">Question text is missing for this item.</span>'}</div></div>
+                 </th>
+                 ${optionCells}
+               </tr>`;
+           }).join('');
+           content = `<div class="matching-info-table mb-2 overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+             <table class="w-full min-w-max border-collapse bg-white">
+               <thead><tr><th scope="col" class="min-w-[22rem] border border-slate-300 bg-slate-100 px-3 py-3 text-left font-bold text-slate-800">Statement</th>${headerHtml}</tr></thead>
+               <tbody>${rowsHtml}</tbody>
+             </table>
+           </div>`;
         } else if(q.type === 'essay') {
            let txt = pt(rawText);
            if (APP_DATA.module === 'writing' || APP_DATA.module === 'speaking') {
