@@ -29,8 +29,8 @@
             10
           ],
           "points": 10,
-          "instruction": "SECTION 1Read the text and answer questions 1 – 10\nQuestions 1–10Complete the form below.Write ONE WORD AND/OR A NUMBER for each answer.\nWeekend Course Booking",
-          "text": "<p>Booking for: a guitar workshopStart date: {blank:1} Course code: {blank:2} Previous course attended: Editing {blank:3} Name: Nick {blank:4} Address: 27 Hawthorn {blank:5} Bristol, BS4 2QGContact number: 07707 438 297Age: 26Occupation: {blank:6} Dietary requests: no {blank:7} One-to-one lesson selected: {blank:8} guitarFirst heard about us from: a {blank:9} Additional request: would like {blank:10} if possible</p>",
+          "instruction": "Questions 1–10\nComplete the form below.\nWrite ONE WORD AND/OR A NUMBER for each answer.",
+          "text": "<h4>Weekend Course Booking</h4><p><b>Booking for:</b> a guitar workshop</p><p><b>Start date:</b> {blank:1}</p><p><b>Course code:</b> {blank:2}</p><p><b>Previous course attended:</b> Editing {blank:3}</p><p><b>Name:</b> Nick {blank:4}</p><p><b>Address:</b> 27 Hawthorn {blank:5} Bristol, BS4 2QG</p><p><b>Contact number:</b> 07707 438 297</p><p><b>Age:</b> 26</p><p><b>Occupation:</b> {blank:6}</p><p><b>Dietary requests:</b> no {blank:7}</p><p><b>One-to-one lesson selected:</b> {blank:8} guitar</p><p><b>First heard about us from:</b> a {blank:9}</p><p><b>Additional request:</b> would like {blank:10} if possible</p>",
           "correctAnswers": {
             "1": "July 18th",
             "2": "Q1632",
@@ -52,103 +52,19 @@
       "audioUrl": "https://huggingface.co/datasets/lilxan03/orig-vol9-audio/resolve/main/t4.mp3",
       "questions": [
         {
-          "blockId": "l4p2_11",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "blockId": "l4p2_11_15",
+          "type": "matching_info",
+          "subtype": "matching_statements",
           "ids": [
-            11
-          ],
-          "points": 1,
-          "text": "11. Question 11",
-          "options": [
-            "A talks about gardening",
-            "B live music",
-            "C an art exhibition",
-            "D a children's playground",
-            "E evening entertainment",
-            "F a competition for adults",
-            "G vegetable market"
-          ],
-          "correctAnswers": {
-            "11": "C an art exhibition"
-          },
-          "instruction": "SECTION 2Read the text and answer questions 11 – 20\nQuestions 11–15What is the main attraction in each of the following areas of the festival?Choose FIVE correct answers, A-G, next to questions 11-15.\nAttractions"
-        },
-        {
-          "blockId": "l4p2_12",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            12
-          ],
-          "points": 1,
-          "text": "12. Question 12",
-          "options": [
-            "A talks about gardening",
-            "B live music",
-            "C an art exhibition",
-            "D a children's playground",
-            "E evening entertainment",
-            "F a competition for adults",
-            "G vegetable market"
-          ],
-          "correctAnswers": {
-            "12": "D a children's playground"
-          }
-        },
-        {
-          "blockId": "l4p2_13",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            13
-          ],
-          "points": 1,
-          "text": "13. Question 13",
-          "options": [
-            "A talks about gardening",
-            "B live music",
-            "C an art exhibition",
-            "D a children's playground",
-            "E evening entertainment",
-            "F a competition for adults",
-            "G vegetable market"
-          ],
-          "correctAnswers": {
-            "13": "F a competition for adults"
-          }
-        },
-        {
-          "blockId": "l4p2_14",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            14
-          ],
-          "points": 1,
-          "text": "14. Question 14",
-          "options": [
-            "A talks about gardening",
-            "B live music",
-            "C an art exhibition",
-            "D a children's playground",
-            "E evening entertainment",
-            "F a competition for adults",
-            "G vegetable market"
-          ],
-          "correctAnswers": {
-            "14": "B live music"
-          }
-        },
-        {
-          "blockId": "l4p2_15",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
+            11,
+            12,
+            13,
+            14,
             15
           ],
-          "points": 1,
-          "text": "15. Areas of the festivalBridge Street 11_____________King's Park 12_____________Oakvale School 13_____________Green Road 14_____________Sun Lane",
+          "points": 5,
+          "instruction": "Questions 11–15\nWhat is the main attraction in each of the following areas of the festival?\nChoose FIVE correct answers, A-G, next to questions 11-15.",
+          "text": "11 Bridge Street\n12 King's Park\n13 Oakvale School\n14 Green Road\n15 Sun Lane",
           "options": [
             "A talks about gardening",
             "B live music",
@@ -159,104 +75,108 @@
             "G vegetable market"
           ],
           "correctAnswers": {
+            "11": "C an art exhibition",
+            "12": "D a children's playground",
+            "13": "F a competition for adults",
+            "14": "B live music",
             "15": "A talks about gardening"
           }
         },
         {
           "blockId": "l4p2_16",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_1_3",
           "ids": [
             16
           ],
           "points": 1,
-          "text": "16. What does Sam say about the festival tickets? They allow you to get into all the festival events. They are more expensive to buy on the day. They have nearly all been sold.",
+          "text": "What does Sam say about the festival tickets?",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D"
+            "A They allow you to get into all the festival events.",
+            "B They are more expensive to buy on the day.",
+            "C They have nearly all been sold."
           ],
           "correctAnswers": {
-            "16": "B"
+            "16": "B They are more expensive to buy on the day."
           },
+          "multi": false,
           "instruction": "Questions 16–20\nChoose the correct answer.\nDenford Festival"
         },
         {
           "blockId": "l4p2_17",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_1_3",
           "ids": [
             17
           ],
           "points": 1,
-          "text": "17. On the last night of the festival, visitors will be able to take part in a dance. go to a theatre performance. watch some fireworks.",
+          "text": "On the last night of the festival, visitors will be able to",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D"
+            "A take part in a dance.",
+            "B go to a theatre performance.",
+            "C watch some fireworks."
           ],
           "correctAnswers": {
-            "17": "A"
-          }
+            "17": "A take part in a dance."
+          },
+          "multi": false
         },
         {
           "blockId": "l4p2_18",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_1_3",
           "ids": [
             18
           ],
           "points": 1,
-          "text": "18. What will be provided for international visitors? discounts on accommodation. tours of the local area. a guide written in different languages.",
+          "text": "What will be provided for international visitors?",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D"
+            "A discounts on accommodation.",
+            "B tours of the local area.",
+            "C a guide written in different languages."
           ],
           "correctAnswers": {
-            "18": "B"
-          }
+            "18": "B tours of the local area."
+          },
+          "multi": false
         },
         {
           "blockId": "l4p2_19",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_1_3",
           "ids": [
             19
           ],
           "points": 1,
-          "text": "19. What information is given about car park A? It is bigger than car park B. It is closer to town than car park B. It will close earlier than car park B.",
+          "text": "What information is given about car park A?",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D"
+            "A It is bigger than car park B.",
+            "B It is closer to town than car park B.",
+            "C It will close earlier than car park B."
           ],
           "correctAnswers": {
-            "19": "A"
-          }
+            "19": "A It is bigger than car park B."
+          },
+          "multi": false
         },
         {
           "blockId": "l4p2_20",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_1_3",
           "ids": [
             20
           ],
           "points": 1,
-          "text": "20. What change have the organisers made to the programme this year? replacing the programme with an app reducing the number of programmes printed introducing a charge for the programmes",
+          "text": "What change have the organisers made to the programme this year?",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D"
+            "A replacing the programme with an app",
+            "B reducing the number of programmes printed",
+            "C introducing a charge for the programmes"
           ],
           "correctAnswers": {
-            "20": "B"
-          }
+            "20": "B reducing the number of programmes printed"
+          },
+          "multi": false
         }
       ]
     },
@@ -275,8 +195,8 @@
             23
           ],
           "points": 3,
-          "instruction": "SECTION 3Read the text and answer questions 21–30\nQuestions 21–23Complete the tables below.Write NO MORE THAN TWO WORDS for each answer.\nAction Research Course for Practising Teachers",
-          "text": "<p>Course leader: Alan Cumner (get his recent book called ' {blank:21} ')Course objectives: to develop skills in:● using different research techniques● researching as part of a {blank:22} ● {blank:23} (in a collaborative culture)</p>",
+          "instruction": "Questions 21–23\nComplete the tables below.\nWrite NO MORE THAN TWO WORDS for each answer.",
+          "text": "<h4>Action Research Course for Practising Teachers</h4><p><b>Course leader:</b> Alan Cumner (get his recent book called '{blank:21}')</p><p><b>Course objectives:</b> to develop skills in:</p><ul><li>using different research techniques</li><li>researching as part of a {blank:22}</li><li>{blank:23} (in a collaborative culture)</li></ul>",
           "correctAnswers": {
             "21": "professional learning",
             "22": "team",
@@ -297,8 +217,8 @@
             30
           ],
           "points": 7,
-          "instruction": "Questions 24–30\nComplete the tables below.\nWrite NO MORE THAN TWO WORDS for each answer.\nCourse Components",
-          "text": "<p>Observational techniques | Additional information</p><p>Using observation checklists | To record aspects of lesson, e.g. {blank:24} of pupils</p><p>Writing a {blank:25} | Used to improve skill of reflection</p><p>{blank:26} | Try out on fellow students (in classroom {blank:27} )</p><p>Non-observational techniques | Additional information</p><p>Analysing {blank:28} | Use statistics based on own students</p><p>Using questionnaires | Use the {blank:29} to find respondents</p><p>Using {blank:30} | Own choice of respondents</p><p>SECTION 4</p>",
+          "instruction": "Questions 24–30\nComplete the tables below.\nWrite NO MORE THAN TWO WORDS for each answer.",
+          "text": "<h4>Course Components</h4><table class=\"w-full border-collapse border border-slate-300 text-sm my-2 bg-white\"><thead><tr><th class=\"border border-slate-300 bg-slate-100 px-3 py-2 text-left font-bold text-slate-800\">Observational techniques</th><th class=\"border border-slate-300 bg-slate-100 px-3 py-2 text-left font-bold text-slate-800\">Additional information</th></tr></thead><tbody><tr><td class=\"border border-slate-300 px-3 py-2 align-top\">Using observation checklists</td><td class=\"border border-slate-300 px-3 py-2 align-top\">To record aspects of lesson, e.g. {blank:24} of pupils</td></tr><tr><td class=\"border border-slate-300 px-3 py-2 align-top\">Writing a {blank:25}</td><td class=\"border border-slate-300 px-3 py-2 align-top\">Used to improve skill of reflection</td></tr><tr><td class=\"border border-slate-300 px-3 py-2 align-top\">{blank:26}</td><td class=\"border border-slate-300 px-3 py-2 align-top\">Try out on fellow students (in classroom {blank:27})</td></tr></tbody></table><table class=\"w-full border-collapse border border-slate-300 text-sm my-2 bg-white\"><thead><tr><th class=\"border border-slate-300 bg-slate-100 px-3 py-2 text-left font-bold text-slate-800\">Non-observational techniques</th><th class=\"border border-slate-300 bg-slate-100 px-3 py-2 text-left font-bold text-slate-800\">Additional information</th></tr></thead><tbody><tr><td class=\"border border-slate-300 px-3 py-2 align-top\">Analysing {blank:28}</td><td class=\"border border-slate-300 px-3 py-2 align-top\">Use statistics based on own students</td></tr><tr><td class=\"border border-slate-300 px-3 py-2 align-top\">Using questionnaires</td><td class=\"border border-slate-300 px-3 py-2 align-top\">Use the {blank:29} to find respondents</td></tr><tr><td class=\"border border-slate-300 px-3 py-2 align-top\">Using {blank:30}</td><td class=\"border border-slate-300 px-3 py-2 align-top\">Own choice of respondents</td></tr></tbody></table>",
           "correctAnswers": {
             "24": "behaviour",
             "25": "diary",
@@ -319,194 +239,92 @@
         {
           "blockId": "l4p4_31",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_1_3",
           "ids": [
             31
           ],
           "points": 1,
-          "text": "31. What impact does Marc Prensky believe that digital technology has had on young people? It has altered their thinking patterns. It has harmed their physical development. It has limited their brain capacity.",
+          "text": "What impact does Marc Prensky believe that digital technology has had on young people?",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D"
+            "A It has altered their thinking patterns.",
+            "B It has harmed their physical development.",
+            "C It has limited their brain capacity."
           ],
           "correctAnswers": {
-            "31": "A"
+            "31": "A It has altered their thinking patterns."
           },
+          "multi": false,
           "instruction": "Questions 31–33\nChoose the correct answer."
         },
         {
           "blockId": "l4p4_32",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_1_3",
           "ids": [
             32
           ],
           "points": 1,
-          "text": "32. Digital immigrants tend to access computers using their native language. less efficiently than young people. for less important information.",
+          "text": "Digital immigrants tend to access computers",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D"
+            "A using their native language.",
+            "B less efficiently than young people.",
+            "C for less important information."
           ],
           "correctAnswers": {
-            "32": "B"
-          }
+            "32": "B less efficiently than young people."
+          },
+          "multi": false
         },
         {
           "blockId": "l4p4_33",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_1_3",
           "ids": [
             33
           ],
           "points": 1,
-          "text": "33. What example is given of having a 'digital accent'? having less effective typing skills doing things the old-fashioned way being unable to understand instructions",
+          "text": "What example is given of having a 'digital accent'?",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D"
+            "A having less effective typing skills",
+            "B doing things the old-fashioned way",
+            "C being unable to understand instructions"
           ],
           "correctAnswers": {
-            "33": "B"
-          }
-        },
-        {
-          "blockId": "l4p4_34",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            34
-          ],
-          "points": 1,
-          "text": "34. Current teaching methods don't work.",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D"
-          ],
-          "correctAnswers": {
-            "34": "B"
+            "33": "B doing things the old-fashioned way"
           },
-          "instruction": "Questions 34–40\nWhich theorist makes each of the following points?\nChoose the correct letter, A, B or C, next to questions 34-40.\nTheorists A Allen B James C Vander"
+          "multi": false
         },
         {
-          "blockId": "l4p4_35",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "blockId": "l4p4_34_40",
+          "type": "matching_info",
+          "subtype": "matching_features",
           "ids": [
-            35
-          ],
-          "points": 1,
-          "text": "35. Many students don't understand computers.",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D"
-          ],
-          "correctAnswers": {
-            "35": "C"
-          }
-        },
-        {
-          "blockId": "l4p4_36",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            36
-          ],
-          "points": 1,
-          "text": "36. Computer technology doesn't interest all students.",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D"
-          ],
-          "correctAnswers": {
-            "36": "A"
-          }
-        },
-        {
-          "blockId": "l4p4_37",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            37
-          ],
-          "points": 1,
-          "text": "37. Students can still learn the traditional way.",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D"
-          ],
-          "correctAnswers": {
-            "37": "B"
-          }
-        },
-        {
-          "blockId": "l4p4_38",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            38
-          ],
-          "points": 1,
-          "text": "38. Students still need to learn research skills.",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D"
-          ],
-          "correctAnswers": {
-            "38": "A"
-          }
-        },
-        {
-          "blockId": "l4p4_39",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            39
-          ],
-          "points": 1,
-          "text": "39. We should use computer games to teach.",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D"
-          ],
-          "correctAnswers": {
-            "39": "B"
-          }
-        },
-        {
-          "blockId": "l4p4_40",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
             40
           ],
-          "points": 1,
-          "text": "40. Computers can't replace educators.",
+          "points": 7,
+          "instruction": "Questions 34–40\nWhich theorist makes each of the following points?\nChoose the correct letter, A, B or C, next to questions 34-40.",
+          "text": "34 Current teaching methods don't work.\n35 Many students don't understand computers.\n36 Computer technology doesn't interest all students.\n37 Students can still learn the traditional way.\n38 Students still need to learn research skills.\n39 We should use computer games to teach.\n40 Computers can't replace educators.",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D"
+            "A Allen",
+            "B James",
+            "C Vander"
           ],
           "correctAnswers": {
-            "40": "C"
-          }
+            "34": "B James",
+            "35": "C Vander",
+            "36": "A Allen",
+            "37": "B James",
+            "38": "A Allen",
+            "39": "B James",
+            "40": "C Vander"
+          },
+          "reusable": true
         }
       ]
     }
