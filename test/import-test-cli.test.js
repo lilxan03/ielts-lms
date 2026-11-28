@@ -167,6 +167,71 @@ test('compiles legacy original Vol 9 sources without losing question content', (
   }
 });
 
+test('Vol matching blocks render one complete statement per question', () => {
+  const sourcesDir = path.join(__dirname, '..', 'tests-source');
+  const volFiles = fs.readdirSync(sourcesDir)
+    .filter(name => /^vol\d+-(reading|listening)-test\d+\.json$/.test(name));
+  const player = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'test-player.js'), 'utf8');
+  let matchingBlockCount = 0;
+
+  const getItems = value => {
+    const text = String(value || '').trim();
+    const listItems = [...text.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(match => match[1].trim());
+    if (listItems.length) return listItems;
+    return text
+      .replace(/<\/p>\s*<p\b[^>]*>/gi, '\n')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/^<p\b[^>]*>|<\/p>$/gi, '')
+      .split(/\n+/)
+      .map(item => item.trim())
+      .filter(Boolean);
+  };
+
+  for (const name of volFiles) {
+    const source = JSON.parse(fs.readFileSync(path.join(sourcesDir, name), 'utf8'));
+    for (const [partIndex, part] of (source.parts || []).entries()) {
+      for (const question of part.questions || []) {
+        if (!String(question.text || '').trim() && question.type !== 'matching_headings') {
+          assert.fail(`${name} part ${partIndex + 1}: Q${question.ids?.join(',')} has no question content`);
+        }
+        if (question.type !== 'matching_info') continue;
+
+        let statements = getItems(question.text);
+        const firstId = question.ids?.[0];
+        const instructionStatement = firstId
+          ? getItems(question.instruction).map(item => {
+            const plain = item.replace(/<[^>]*>/g, '').trim();
+            return plain.match(new RegExp(`^${firstId}[.)]?\\s+(.+)$`, 'i'))?.[1] || '';
+          }).find(Boolean)
+          : '';
+        if (instructionStatement) {
+          statements = statements.filter(item =>
+            !new RegExp(`^\\s*(?:<[^>]+>\\s*)*Question\\s*${firstId}\\s*(?:<\\/[^>]+>\\s*)*$`, 'i').test(item));
+          statements.unshift(instructionStatement);
+        }
+        assert.equal(
+          statements.length,
+          question.ids.length,
+          `${name} part ${partIndex + 1}: matching block ${question.blockId} must have one statement for every question`
+        );
+        matchingBlockCount++;
+      }
+    }
+  }
+
+  const vol7Test1 = JSON.parse(fs.readFileSync(path.join(sourcesDir, 'vol7-reading-test1.json'), 'utf8'));
+  const recoveredStatement = vol7Test1.parts[1].questions.find(question => question.type === 'matching_info');
+  assert.match(recoveredStatement.text, /Question 14/i);
+  assert.match(recoveredStatement.instruction, /In describing the appeal of monumental ruins/i);
+
+  assert.ok(matchingBlockCount > 0, 'Vol sources should contain matching questions');
+  assert.match(player, /<li\b[^>]*>/);
+  assert.match(player, /extractNumberedInstruction/);
+  assert.match(player, /Question text is missing for this item/);
+  assert.match(player, /Choose a heading for question/);
+  assert.match(player, /Kéo một tiêu đề vào ô tương ứng trong bài đọc/);
+});
+
 test('test player keeps legacy true_false_ng blocks renderable', () => {
   const playerPath = path.join(__dirname, '..', 'public', 'js', 'test-player.js');
   const gradingPath = path.join(__dirname, '..', 'public', 'js', 'grading-review.js');

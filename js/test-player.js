@@ -1555,6 +1555,30 @@
           return res;
       };
 
+      const getMatchingItems = value => {
+          const text = String(value || '').trim();
+          const listItems = [...text.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(match => match[1].trim());
+          if (listItems.length) return listItems;
+
+          return text
+              .replace(/<\/p>\s*<p\b[^>]*>/gi, '\n')
+              .replace(/<br\s*\/?>/gi, '\n')
+              .replace(/^<p\b[^>]*>|<\/p>$/gi, '')
+              .split(/\n+/)
+              .map(item => item.trim())
+              .filter(Boolean);
+      };
+      const stripMatchingQuestionNumber = (value, id) => String(value || '')
+          .replace(new RegExp(`^\\s*(?:<[^>]+>\\s*)*${id}[.)]?\\s*`, 'i'), '')
+          .replace(new RegExp(`^\\s*(?:<[^>]+>\\s*)*Question\\s*${id}\\s*(?:<[^>]+>\\s*)*$`, 'i'), '');
+      const extractNumberedInstruction = (value, id) => {
+          for (const item of getMatchingItems(value)) {
+              const match = item.match(new RegExp(`^\\s*(?:<[^>]+>\\s*)*${id}[.)]?\\s+([\\s\\S]+?)\\s*(?:<\\/[^>]+>\\s*)*$`, 'i'));
+              if (match) return match[1].trim();
+          }
+          return '';
+      };
+
       APP_DATA.parts[currentPartIdx].questions.forEach((q, i) => {
         const div = document.createElement('div'); div.id = `q-block-${i}`; div.className = 'mb-8 p-6 rounded-lg border shadow-sm cursor-pointer transition theme-q-block'; div.onclick = () => { if (isSpeakingSimulationLocked()) return; currentBlockIdx=i; activateQuestionBlock(currentPartIdx, i); updateExamUI(); };
         
@@ -1585,12 +1609,19 @@
         };
 
         let content = '';
+        let displayInstruction = q.instruction || '';
         const escapeLatexOption = value => String(value).replace(/[&<>"']/g, char => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         })[char]);
         const displayOption = value => q.latexSource ? escapeLatexOption(value) : pt(value);
         const optionAttribute = value => q.latexSource ? escapeLatexOption(value) : value.replace(/'/g, "\\'");
         const optionHandlerArg = value => q.latexSource ? 'this.textContent' : `'${value.replace(/'/g, "\\'")}'`;
+        const headingOptions = (q.options || []).map(option => String(option || '').trim());
+        const isHeadingBlock = q.type === 'matching_headings'
+            || (q.type === 'matching_info'
+                && /\bheadings?\b/i.test(String(q.instruction || ''))
+                && headingOptions.length > 0
+                && headingOptions.every(option => /^(?:[ivxlcdm]{1,5}|[a-z])(?:[.)]|\s)/i.test(option)));
         
         if(q.type === 'multiple_choice' || q.type === 'tfng' || q.type === 'true_false_ng' || q.type === 'ynng') {
            const isTfng = q.type === 'tfng' || q.type === 'true_false_ng';
@@ -1626,7 +1657,7 @@
                </span>`;
                txt = txt.split(`{blank:${id}}`).join(inputHtml);
            });
-           content = `<div class="leading-relaxed overflow-x-auto w-full pb-2">${txt}</div>`;
+           content = `<div class="vol-fill-blank-content leading-relaxed overflow-x-auto w-full pb-2">${txt}</div>`;
         } else if(q.type === 'dnd_list') {
            let txt = pt(rawText);
            q.ids.forEach(id => {
@@ -1654,14 +1685,35 @@
            } else {
                content = `<div class="mb-5 leading-relaxed">${txt}</div><div class="p-4 bg-slate-50 border border-slate-100 rounded-xl drop-zone-options transition-colors" ondragover="optionsDragOver(event)" ondragleave="optionsDragLeave(event)" ondrop="returnToOptions(event)"><p class="italic text-sm text-slate-500 mb-3">Drag and drop an option to fill in each blank.</p><div class="flex flex-wrap gap-2 min-h-[32px]">${availOpts.map(o => `<div draggable="true" ondragstart="dragStart(event, ${optionHandlerArg(o)})" onclick="window.mobileTapSelect(event, this, ${optionHandlerArg(o)})" class="draggable-item bg-white border border-slate-200 rounded px-3 py-1.5 min-w-[40px] text-center font-medium text-slate-700 shadow-sm hover:border-blue-300 hover:text-blue-700 transition cursor-grab">${displayOption(o)}</div>`).join('')}</div></div>`;
            }
-        } else if(q.type === 'matching_headings') {
-           let txt = pt(rawText);
-           let availOpts = q.options || [];
-           if (!q.reusable) {
-               const used = q.ids.map(i => answers[i]).filter(Boolean);
-               availOpts = availOpts.filter(o => { if(used.includes(o)) { used.splice(used.indexOf(o), 1); return false; } return true; });
+        } else if(isHeadingBlock) {
+           const partText = String(APP_DATA.parts[currentPartIdx]?.text || '');
+           const hasAllHeadingGaps = (q.ids || []).every(id => partText.includes(`{drop:${id}}`));
+           if (hasAllHeadingGaps) {
+               q.ids.forEach(id => unplacedIds.delete(id));
+               let availOpts = headingOptions;
+               if (!q.reusable) {
+                   const used = q.ids.map(id => answers[id]).filter(Boolean);
+                   availOpts = availOpts.filter(option => {
+                       const usedIndex = used.indexOf(option);
+                       if (usedIndex === -1) return true;
+                       used.splice(usedIndex, 1);
+                       return false;
+                   });
+               }
+               content = `<div class="p-4 bg-slate-50 border border-slate-200 rounded-xl drop-zone-options transition-colors" ondragover="optionsDragOver(event)" ondragleave="optionsDragLeave(event)" ondrop="returnToOptions(event)"><p class="italic text-sm text-slate-600 mb-3">Kéo một tiêu đề vào ô tương ứng trong bài đọc:</p><div class="flex flex-col gap-2">${availOpts.map(option => `<div draggable="true" ondragstart="dragStart(event, ${optionHandlerArg(option)})" onclick="window.mobileTapSelect(event, this, ${optionHandlerArg(option)})" class="draggable-item bg-white border border-slate-300 rounded-lg px-4 py-3 w-full text-left font-medium text-slate-800 shadow-sm hover:border-blue-400 hover:text-blue-700 transition cursor-grab leading-snug">${displayOption(option)}</div>`).join('')}</div></div>`;
+           } else {
+               content = `<div class="space-y-3">${q.ids.map((id, index) => {
+                   unplacedIds.delete(id);
+                   const paragraph = String.fromCharCode(65 + index);
+                   return `<div class="flex flex-col sm:flex-row sm:items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white shadow-sm">
+                     <div class="flex items-center gap-2 font-semibold text-slate-800">${makeBadge(id)}<span>Paragraph ${paragraph}</span></div>
+                     <select aria-label="Choose a heading for question ${id}" onchange="handleAns(${id}, this.value)" class="w-full sm:flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
+                       <option value="">Choose a heading</option>
+                       ${headingOptions.map(option => `<option value="${optionAttribute(option)}" ${answers[id] === option ? 'selected' : ''}>${displayOption(option)}</option>`).join('')}
+                     </select>
+                   </div>`;
+               }).join('')}</div>`;
            }
-           content = (txt ? `<div class="mb-5 leading-relaxed">${txt}</div>` : '') + `<div class="p-4 bg-slate-50 border border-slate-100 rounded-xl drop-zone-options transition-colors" ondragover="optionsDragOver(event)" ondragleave="optionsDragLeave(event)" ondrop="returnToOptions(event)"><p class="italic text-sm text-slate-500 mb-3">Drag into passage gaps on the left.</p><div class="flex flex-col gap-2 min-h-[32px]">${availOpts.map(o => `<div draggable="true" ondragstart="dragStart(event, ${optionHandlerArg(o)})" onclick="window.mobileTapSelect(event, this, ${optionHandlerArg(o)})" class="draggable-item bg-white border border-slate-200 rounded px-4 py-3 w-full text-left font-medium text-slate-700 shadow-sm hover:border-blue-300 hover:text-blue-700 transition cursor-grab leading-snug">${displayOption(o)}</div>`).join('')}</div></div>`;
         } else if (q.type === 'map_labelling_hotspots') {
            let availOpts = q.options || [];
            const used = q.ids.map(i => answers[i]).filter(Boolean);
@@ -1730,7 +1782,18 @@
            
            content = `<div class="map-grid-question-container"><div class="map-grid-question-layout">${mapHtml}<div class="map-grid-question-table">${table}</div></div></div>`;
         } else if(q.type === 'matching_info') {
-           const statements = (rawText).split('\n').filter(Boolean);
+           let statements = getMatchingItems(rawText);
+           const firstId = q.ids?.[0];
+           const firstInstructionStatement = firstId ? extractNumberedInstruction(displayInstruction, firstId) : '';
+           if (firstId && firstInstructionStatement) {
+               const placeholderIndex = statements.findIndex(statement =>
+                   new RegExp(`^\\s*(?:<[^>]+>\\s*)*Question\\s*${firstId}\\s*(?:<\\/[^>]+>\\s*)*$`, 'i').test(statement));
+               if (placeholderIndex >= 0) statements.splice(placeholderIndex, 1);
+               statements.unshift(firstInstructionStatement);
+               displayInstruction = getMatchingItems(displayInstruction)
+                   .filter(item => !new RegExp(`^\\s*(?:<[^>]+>\\s*)*${firstId}[.)]?\\s+`, 'i').test(item))
+                   .join('\n');
+           }
            const cols = q.options || [];
            const isDescriptiveMatching = q.subtype === 'matching_statements'
                || cols.some(o => !/^[A-Za-z0-9]{1,3}$/.test(String(o || '').trim()))
@@ -1743,10 +1806,9 @@
                    const used = q.ids.map(i => answers[i]).filter(Boolean);
                    availOpts = availOpts.filter(o => { if (used.includes(o)) { used.splice(used.indexOf(o), 1); return false; } return true; });
                }
-               const rowsHtml = statements.map((stmt, sIdx) => {
-                   const id = q.ids[sIdx];
-                   if (!id) return '';
-                   let stmtTxt = pt(String(stmt).replace(new RegExp(`^\\s*${id}[\\.\\)]\\s*`), ''));
+               const rowsHtml = q.ids.map((id, sIdx) => {
+                   const stmt = statements[sIdx] || q.items?.[sIdx]?.text || '';
+                   let stmtTxt = pt(stripMatchingQuestionNumber(stmt, id));
                    const badgePrefix = unplacedIds.has(id) ? (() => { unplacedIds.delete(id); return makeBadge(id); })() : '';
                    const ans = answers[id] || '';
                    const hasAns = !!ans;
@@ -1756,7 +1818,7 @@
                        <span class="px-1.5 min-w-[130px] max-w-[240px] text-center text-sm ${hasAns ? 'font-bold text-blue-900' : 'text-slate-400 italic'} pointer-events-none">${hasAns ? displayOption(ans) : 'Kéo thả vào đây'}</span>
                    </span>`;
                    return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-white shadow-sm">
-                       <div class="flex items-start gap-1.5 flex-1 font-medium text-slate-700" style="font-size: 0.95rem; line-height: 1.45;">${badgePrefix}<div>${stmtTxt}</div></div>
+                       <div class="flex items-start gap-1.5 flex-1 font-medium text-slate-700" style="font-size: 0.95rem; line-height: 1.45;">${badgePrefix}<div>${stmtTxt || '<span class="italic text-rose-600">Question text is missing for this item.</span>'}</div></div>
                        <div class="flex items-center justify-end shrink-0">${dropZoneHtml}</div>
                    </div>`;
                }).join('');
@@ -1766,13 +1828,12 @@
                </div>`;
                content = `<div class="space-y-2.5 mb-2">${rowsHtml}</div>${optionsBankHtml}`;
            } else {
-               content = `<div class="space-y-3 mb-2">${statements.map((stmt, sIdx) => {
-                  const id = q.ids[sIdx];
-                  if(!id) return '';
-                  const stmtTxt = pt(String(stmt).replace(new RegExp(`^\\s*${id}[\\.\\)]\\s*`), ''));
+               content = `<div class="space-y-3 mb-2">${q.ids.map((id, sIdx) => {
+                  const stmt = statements[sIdx] || q.items?.[sIdx]?.text || '';
+                  const stmtTxt = pt(stripMatchingQuestionNumber(stmt, id));
                   const badgePrefix = unplacedIds.has(id) ? (() => { unplacedIds.delete(id); return makeBadge(id); })() : '';
                   return `<div class="p-3.5 rounded-xl border border-slate-200 bg-white shadow-sm">
-                    <div class="flex items-start gap-2 mb-3 font-medium text-slate-800" style="font-size:0.95rem;line-height:1.45"><div class="flex shrink-0">${badgePrefix}</div><div>${stmtTxt}</div></div>
+                    <div class="flex items-start gap-2 mb-3 font-medium text-slate-800" style="font-size:0.95rem;line-height:1.45"><div class="flex shrink-0">${badgePrefix}</div><div>${stmtTxt || '<span class="italic text-rose-600">Question text is missing for this item.</span>'}</div></div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${cols.map(c => `<label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 cursor-pointer text-sm font-semibold text-slate-700"><input type="radio" name="q-${id}" value="${optionAttribute(c)}" ${answers[id]===c?'checked':''} onchange="handleAns(${id}, this.value)" class="w-4 h-4 text-blue-600 shrink-0"><span>${displayOption(c)}</span></label>`).join('')}</div>
                   </div>`;
                }).join('')}</div>`;
@@ -1982,10 +2043,10 @@
         let leftoverBadges = Array.from(unplacedIds).map(id => makeBadge(id)).join('');
 
         let instructionHtml = '';
-        const cleanInst = (q.instruction || '').trim();
+        const cleanInst = String(displayInstruction || '').trim();
         const hasInst = cleanInst && cleanInst !== '<br>' && cleanInst !== '<p><br></p>';
         
-        let finalInst = highlightVocab(q.instruction);
+        let finalInst = highlightVocab(displayInstruction);
         const hasDedicatedMapImage = q.type === 'map_labelling_grid' || q.type === 'map_labelling_hotspots';
         const questionImageHtml = APP_DATA.module === 'listening' && q.image && !hasDedicatedMapImage
             ? `<div class="mb-5 text-center bg-slate-50 p-4 border border-slate-200 rounded-xl"><img src="${escapeHtmlAttributeValue(q.image)}" alt="Question image" class="max-w-full max-h-[420px] inline-block rounded shadow-sm"></div>`

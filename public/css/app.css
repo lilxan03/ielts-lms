@@ -1076,6 +1076,15 @@
     .drop-zone.drag-over { background-color: #dbeafe !important; border-color: #3b82f6 !important; border-style: solid !important; }
     .drop-zone-options.drag-over { background-color: #f1f5f9; border-color: #94a3b8; border-style: dashed; }
 
+    .vol-fill-blank-content p { margin: 0.45rem 0; }
+    .vol-fill-blank-content ul,
+    .vol-fill-blank-content ol { margin: 0.55rem 0 !important; padding-left: 1.6rem !important; }
+    .vol-fill-blank-content ul { list-style: disc !important; }
+    .vol-fill-blank-content ol { list-style: decimal !important; }
+    .vol-fill-blank-content li { margin: 0.35rem 0; padding-left: 0.15rem; }
+    .vol-fill-blank-content h3,
+    .vol-fill-blank-content h4 { margin: 0.9rem 0 0.45rem; font-weight: 700; }
+
     .vocab-word { border-bottom: 2px dotted #2563eb; cursor: pointer; color: #1d4ed8; font-weight: 600; transition: all 0.2s; }
     .vocab-word:hover { background-color: #dbeafe; border-bottom-color: #1e40af; }
 
