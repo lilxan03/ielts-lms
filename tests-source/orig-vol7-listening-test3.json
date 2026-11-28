@@ -29,8 +29,8 @@
             10
           ],
           "points": 10,
-          "instruction": "Questions 1–10\nComplete the notes below\nWrite ONE WORD AND/OR A NUMBER for each answer.\nPlanning a party",
-          "text": "<p>Example Reason for event: wife’s promotion EVENT DETAILS Event option: large surprise party Number of people: {blank:1} Date: {blank:2} Day of week: Friday Time: 6 – 10 p.m. Location: the {blank:3} Room Type of music {blank:4} FOOD Service option {blank:5} Flavour of cake: {blank:6} Message on cake: {blank:7} PAYMENT Reservation fee paid: $100 Credit card type: Mastercard Credit card number: {blank:8} Name: Brian {blank:9} Troy Additional fees: extra charge for {blank:10}</p>",
+          "instruction": "Questions 1–10\nComplete the notes below.\nWrite ONE WORD AND/OR A NUMBER for each answer.",
+          "text": "<h4>Planning a party</h4><p><b>Example</b><br>Reason for event: wife’s promotion</p><p><b>EVENT DETAILS</b></p><ul><li>Event option: large surprise party</li><li>Number of people: {blank:1}</li><li>Date: {blank:2}</li><li>Day of week: Friday</li><li>Time: 6 – 10 p.m.</li><li>Location: the {blank:3} Room</li><li>Type of music: {blank:4}</li></ul><p><b>FOOD</b></p><ul><li>Service option: {blank:5}</li><li>Flavour of cake: {blank:6}</li><li>Message on cake: {blank:7}</li></ul><p><b>PAYMENT</b></p><ul><li>Reservation fee paid: $100</li><li>Credit card type: Mastercard</li><li>Credit card number: {blank:8}</li><li>Name: Brian {blank:9} Troy</li><li>Additional fees: extra charge for {blank:10}</li></ul>",
           "correctAnswers": {
             "1": "80",
             "2": "26 September",
@@ -41,7 +41,7 @@
             "7": "congratulations",
             "8": "5544120043268887",
             "9": "SEBASTIAN",
-            "10": "service            —                        —"
+            "10": "service"
           }
         }
       ]
@@ -54,7 +54,7 @@
         {
           "blockId": "l3p2_11",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_1_3",
           "ids": [
             11
           ],
@@ -68,12 +68,13 @@
           "correctAnswers": {
             "11": "B 6.30 a.m"
           },
-          "instruction": "Questions 11–12\nChoose the correct answer."
+          "instruction": "Questions 11–12\nChoose the correct answer.",
+          "multi": false
         },
         {
           "blockId": "l3p2_12",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_1_3",
           "ids": [
             12
           ],
@@ -86,7 +87,8 @@
           ],
           "correctAnswers": {
             "12": "B organise her son."
-          }
+          },
+          "multi": false
         },
         {
           "blockId": "l3p2_13_14",
@@ -97,122 +99,61 @@
             14
           ],
           "points": 2,
-          "instruction": "Questions 13–14\nComplete the summary below\nWrite ONE WORD AND/OR A NUMBER for each answer.\nJoan’s official title in Riding for the Disabled (RDA) is chairperson. In",
-          "text": "<p>her local district there are at present twenty-two riders and {blank:13} helpers on the volunteer list, out of whom {blank:14} come regularly.</p>",
+          "instruction": "Questions 13–14\nComplete the summary below.\nWrite ONE WORD AND/OR A NUMBER for each answer.",
+          "text": "<p>Joan’s official title in Riding for the Disabled (RDA) is chairperson. In her local district there are at present twenty-two riders and {blank:13} helpers on the volunteer list, out of whom {blank:14} come regularly.</p>",
           "correctAnswers": {
             "13": "40",
             "14": "25"
           }
         },
         {
-          "blockId": "l3p2_15",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "blockId": "l3p2_15_18",
+          "type": "matching_info",
+          "subtype": "matching_statements",
+          "reusable": true,
           "ids": [
-            15
-          ],
-          "points": 1,
-          "text": "15. correspondence",
-          "options": [
-            "A She really likes it.",
-            "B She doesn’t mind it.",
-            "C She hates it. Activities",
-            "D"
-          ],
-          "correctAnswers": {
-            "15": "B She doesn’t mind it."
-          },
-          "instruction": "Questions 15–18\nHow much does Joan like doing each of the following activities?\nChoose the correct letter, A, B or C, next to questions 15 – 18."
-        },
-        {
-          "blockId": "l3p2_16",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            16
-          ],
-          "points": 1,
-          "text": "16. fund-raising",
-          "options": [
-            "A She really likes it.",
-            "B She doesn’t mind it.",
-            "C She hates it. Activities",
-            "D"
-          ],
-          "correctAnswers": {
-            "16": "C She hates it. Activities"
-          }
-        },
-        {
-          "blockId": "l3p2_17",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            17
-          ],
-          "points": 1,
-          "text": "17. calling riders",
-          "options": [
-            "A She really likes it.",
-            "B She doesn’t mind it.",
-            "C She hates it. Activities",
-            "D"
-          ],
-          "correctAnswers": {
-            "17": "A She really likes it."
-          }
-        },
-        {
-          "blockId": "l3p2_18",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
+            15,
+            16,
+            17,
             18
           ],
-          "points": 1,
-          "text": "18. organising accounts",
+          "points": 4,
+          "instruction": "Questions 15–18\nHow much does Joan like doing each of the following activities?\nChoose the correct letter, A, B or C, next to questions 15–18.",
+          "text": "15 correspondence\n16 fund-raising\n17 calling riders\n18 organising accounts",
           "options": [
             "A She really likes it.",
             "B She doesn’t mind it.",
-            "C She hates it. Activities",
-            "D"
+            "C She hates it."
           ],
           "correctAnswers": {
-            "18": "C She hates it. Activities"
+            "15": "B She doesn’t mind it.",
+            "16": "C She hates it.",
+            "17": "A She really likes it.",
+            "18": "C She hates it."
           }
         },
         {
-          "blockId": "l3p2_19",
+          "blockId": "l3p2_19_20",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_2_5",
           "ids": [
-            19
-          ],
-          "points": 1,
-          "text": "19. Question 19",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D"
-          ],
-          "correctAnswers": {
-            "19": "B"
-          },
-          "instruction": "Questions 19 ,20"
-        },
-        {
-          "blockId": "l3p2_20_20",
-          "type": "fill_blanks",
-          "subtype": "fill_blanks",
-          "ids": [
+            19,
             20
           ],
-          "points": 1,
-          "instruction": "Choose TWO correct answers.\n19-20 Joan says the TWO ways the RDA needs to improve are by",
-          "text": "<p>A giving special training.</p><p>B making fund-raising more effective.</p><p>C opening more RDA centres.</p><p>D providing more helpers.</p><p>E recognising difficulties of disabled riders</p><p>Question 20: {blank:20}</p>",
+          "points": 2,
+          "multi": true,
+          "instruction": "Questions 19–20\nChoose TWO correct answers.",
+          "text": "19-20 Joan says the TWO ways the RDA needs to improve are by",
+          "options": [
+            "A giving special training.",
+            "B making fund-raising more effective.",
+            "C opening more RDA centres.",
+            "D providing more helpers.",
+            "E recognising difficulties of disabled riders"
+          ],
           "correctAnswers": {
-            "20": "E              —"
+            "19": "B making fund-raising more effective.",
+            "20": "E recognising difficulties of disabled riders"
           }
         }
       ]
@@ -223,35 +164,17 @@
       "audioUrl": "https://huggingface.co/datasets/lilxan03/orig-vol7-audio/resolve/main/t3.mp3",
       "questions": [
         {
-          "blockId": "l3p3_21",
+          "blockId": "l3p3_21_22",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_2_5",
           "ids": [
-            21
-          ],
-          "points": 1,
-          "text": "21. 21-22 Which TWO topics were the aims of the geography lesson",
-          "options": [
-            "A global interdependency",
-            "B manufacturing method",
-            "C the environmental impact of trade",
-            "D transport systems",
-            "E the development of writing tools"
-          ],
-          "correctAnswers": {
-            "21": "A global interdependency"
-          },
-          "instruction": "Questions 21–22\nChoose TWO correct answers.\n21-22 Which TWO topics were the aims of the geography lesson\nrelated to?"
-        },
-        {
-          "blockId": "l3p3_22",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
+            21,
             22
           ],
-          "points": 1,
-          "text": "22. 21-22 Which TWO topics were the aims of the geography lesson",
+          "points": 2,
+          "multi": true,
+          "instruction": "Questions 21–22\nChoose TWO correct answers.",
+          "text": "21-22 Which TWO topics were the aims of the geography lesson related to?",
           "options": [
             "A global interdependency",
             "B manufacturing method",
@@ -260,39 +183,22 @@
             "E the development of writing tools"
           ],
           "correctAnswers": {
+            "21": "A global interdependency",
             "22": "D transport systems"
           }
         },
         {
-          "blockId": "l3p3_23",
+          "blockId": "l3p3_23_24",
           "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "subtype": "mcq_2_5",
           "ids": [
-            23
-          ],
-          "points": 1,
-          "text": "23. 23-24 Which TWO problems do Dean and Hannah identify in their",
-          "options": [
-            "A the materials",
-            "B the student grouping",
-            "C the lesson structure",
-            "D the teacher coordination",
-            "E the timing"
-          ],
-          "correctAnswers": {
-            "23": "B the student grouping"
-          },
-          "instruction": "Questions 23–24\nChoose TWO correct answers.\n23-24 Which TWO problems do Dean and Hannah identify in their\nlesson?"
-        },
-        {
-          "blockId": "l3p3_24",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
+            23,
             24
           ],
-          "points": 1,
-          "text": "24. 23-24 Which TWO problems do Dean and Hannah identify in their",
+          "points": 2,
+          "multi": true,
+          "instruction": "Questions 23–24\nChoose TWO correct answers.",
+          "text": "23-24 Which TWO problems do Dean and Hannah identify in their lesson?",
           "options": [
             "A the materials",
             "B the student grouping",
@@ -301,146 +207,42 @@
             "E the timing"
           ],
           "correctAnswers": {
+            "23": "B the student grouping",
             "24": "E the timing"
           }
         },
         {
-          "blockId": "l3p3_25",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
+          "blockId": "l3p3_25_30",
+          "type": "dnd_list",
+          "subtype": "summary_box",
           "ids": [
-            25
-          ],
-          "points": 1,
-          "text": "25. Question 25",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E",
-            "F",
-            "G",
-            "H"
-          ],
-          "correctAnswers": {
-            "25": "G"
-          },
-          "instruction": "Questions 25–30\nComplete the flow - chart below.\nChoose SIX correct answers, A-H, next to questions 25–30.\nGeography lesson plan: student activities"
-        },
-        {
-          "blockId": "l3p3_26",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            26
-          ],
-          "points": 1,
-          "text": "26. Discuss the pros and cons of different ↓ In groups, discuss countries' possible 27……..  to the USA ↓ Complete a 28……..  about pencil distribute a within the USA. ↓ Share ideas about the 29……..  of pencils. ↓",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E",
-            "F",
-            "G",
-            "H"
-          ],
-          "correctAnswers": {
-            "26": "H"
-          }
-        },
-        {
-          "blockId": "l3p3_27",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            27
-          ],
-          "points": 1,
-          "text": "27. Question 27",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E",
-            "F",
-            "G",
-            "H"
-          ],
-          "correctAnswers": {
-            "27": "A"
-          }
-        },
-        {
-          "blockId": "l3p3_28",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            28
-          ],
-          "points": 1,
-          "text": "28. Question 28",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E",
-            "F",
-            "G",
-            "H"
-          ],
-          "correctAnswers": {
-            "28": "E"
-          }
-        },
-        {
-          "blockId": "l3p3_29",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
-            29
-          ],
-          "points": 1,
-          "text": "29. Question 29",
-          "options": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E",
-            "F",
-            "G",
-            "H"
-          ],
-          "correctAnswers": {
-            "29": "B"
-          }
-        },
-        {
-          "blockId": "l3p3_30",
-          "type": "multiple_choice",
-          "subtype": "multiple_choice",
-          "ids": [
+            25,
+            26,
+            27,
+            28,
+            29,
             30
           ],
-          "points": 1,
-          "text": "30. Prepare a",
+          "points": 6,
+          "instruction": "Questions 25–30\nComplete the flow-chart below.\nChoose SIX correct answers, A–H, next to questions 25–30.",
+          "text": "<h4>Geography lesson plan: student activities</h4><p>Examine a pencil and discuss where the component materials come from</p><p>↓</p><p>Locate the top {drop:25} on a world map</p><p>↓</p><p>Discuss the pros and cons of different {drop:26}</p><p>↓</p><p>In groups, discuss countries' possible {drop:27} to the USA</p><p>↓</p><p>Complete a {drop:28} about pencil distribution within the USA.</p><p>↓</p><p>Share ideas about the {drop:29} of pencils.</p><p>↓</p><p>Prepare a {drop:30}</p>",
           "options": [
-            "A export routes",
-            "B future",
-            "C talk",
-            "D homework",
-            "E worksheet",
-            "F history",
-            "G producers",
-            "H methods of transport"
+            "export routes",
+            "future",
+            "talk",
+            "homework",
+            "worksheet",
+            "history",
+            "producers",
+            "methods of transport"
           ],
           "correctAnswers": {
-            "30": "C talk"
+            "25": "producers",
+            "26": "methods of transport",
+            "27": "export routes",
+            "28": "worksheet",
+            "29": "future",
+            "30": "talk"
           }
         }
       ]
@@ -467,8 +269,8 @@
             40
           ],
           "points": 10,
-          "instruction": "Questions 31–40\nComplete the notes below.\nWrite ONE WORD ONLY for each answer.\nThe world’s oldest mechanical computer:",
-          "text": "<p>the Antikythera mechanism Discovery It was part of a ship’s {blank:31} , found in the sea near Antikythera, in Greece. It was wrongly thought to be a piece of {blank:32} . It was later found to be a mechanism that had broken into pieces. Equipment used for analysis of the mechanism “Dome” - produces photographs which make the {blank:33} clearer “BladeRunner” - produces X-prays</p><p>- originally used to identify {blank:34} in engines</p><p>Description</p><p>The mechanism consisted of:</p><p>- 30 or more gear wheels made of {blank:35}</p><p>- models of the sun, moon and planets</p><p>- a framework made of {blank:36}</p><p>How the mechanism was used The operator turned a {blank:37} to move the gear wheels. The sun, moon and planets could be moved into their correct positions for any date. Most surprisingly, the mechanism could calculate when an {blank:38} would occur. It may have been used as a {blank:39} when planning festivals. Later use of similar technology 13th – 14th centuries: used for making {blank:40} in Western Europe.</p>",
+          "instruction": "Questions 31–40\nComplete the notes below.\nWrite ONE WORD ONLY for each answer.",
+          "text": "<h4>The world’s oldest mechanical computer: the Antikythera mechanism</h4><p><b>Discovery</b></p><ul><li>It was part of a ship’s {blank:31} , found in the sea near Antikythera, in Greece.</li><li>It was wrongly thought to be a piece of {blank:32} .</li><li>It was later found to be a mechanism that had broken into pieces.</li></ul><p><b>Equipment used for analysis of the mechanism</b></p><ul><li>“Dome” - produces photographs which make the {blank:33} clearer</li><li>“BladeRunner” - produces X-rays<br>- originally used to identify {blank:34} in engines</li></ul><p><b>Description</b></p><p>The mechanism consisted of:</p><ul><li>30 or more gear wheels made of {blank:35}</li><li>models of the sun, moon and planets</li><li>a framework made of {blank:36}</li></ul><p><b>How the mechanism was used</b></p><ul><li>The operator turned a {blank:37} to move the gear wheels.</li><li>The sun, moon and planets could be moved into their correct positions for any date.</li><li>Most surprisingly, the mechanism could calculate when an {blank:38} would occur.</li><li>It may have been used as a {blank:39} when planning festivals.</li></ul><p><b>Later use of similar technology</b></p><ul><li>13th – 14th centuries: used for making {blank:40} in Western Europe.</li></ul>",
           "correctAnswers": {
             "31": "cargo",
             "32": "rock",
