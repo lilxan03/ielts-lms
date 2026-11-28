@@ -116,3 +116,24 @@ test('compiles Cam 17 Reading Tests 1-4 cleanly with inline gaps, matching_info 
   assert.equal(q7.type, 'fill_blanks');
   assert.ok(q7.text.includes('<table') && q7.text.includes('{blank:7}') && q7.text.includes('{blank:13}') && !q7.text.includes('| **Method**'), 'Table completion should compile as one complete <table>');
 });
+
+test('all Vol reading TFNG blocks use the renderer-compatible tfng format', () => {
+  const sourcesDir = path.join(__dirname, '..', 'tests-source');
+  const volReadingFiles = fs.readdirSync(sourcesDir)
+    .filter(name => /^vol\d+-reading-test\d+\.json$/.test(name));
+
+  assert.ok(volReadingFiles.length > 0, 'Vol reading source files should exist');
+  for (const name of volReadingFiles) {
+    const source = JSON.parse(fs.readFileSync(path.join(sourcesDir, name), 'utf8'));
+    for (const part of source.parts || []) {
+      for (const question of part.questions || []) {
+        if (question.subtype === 'true_false_ng' || question.type === 'true_false_ng') {
+          assert.fail(`${name}: legacy TFNG format remains in ${question.blockId || 'unnamed block'}`);
+        }
+        if (question.type === 'tfng') {
+          assert.ok(Array.isArray(question.options));
+        }
+      }
+    }
+  }
+});
