@@ -1797,33 +1797,67 @@
                    .join('\n');
            }
            const cols = q.options || [];
-           const headerHtml = cols.map(option => `<th scope="col" class="border border-slate-300 bg-slate-100 px-1 py-3 text-center font-bold text-slate-800">${displayOption(option)}</th>`).join('');
-           const rowsHtml = q.ids.map((id, sIdx) => {
-               const stmt = statements[sIdx] || q.items?.[sIdx]?.text || '';
-               const stmtTxt = pt(stripMatchingQuestionNumber(stmt, id));
-               const badgePrefix = unplacedIds.has(id) ? (() => { unplacedIds.delete(id); return makeBadge(id); })() : '';
-               const optionCells = cols.map(option => {
-                   const isSelected = answers[id] === option;
-                   return `<td class="border border-slate-200 px-0 py-2 text-center align-middle ${isSelected ? 'bg-blue-50' : 'bg-white hover:bg-slate-50'}">
-                     <label class="flex min-h-[44px] cursor-pointer items-center justify-center rounded-md">
-                       <input type="radio" name="q-${id}" value="${escapeLatexOption(option)}" ${isSelected ? 'checked' : ''} onchange="handleAns(${id}, this.value)" aria-label="Choose ${escapeLatexOption(option)} for question ${id}" class="h-4 w-4 cursor-pointer text-blue-600">
-                     </label>
-                   </td>`;
+           const isDragDropMatching = /\b(?:features?|statements?)\b/i.test(displayInstruction);
+           if (isDragDropMatching) {
+               const isReusable = q.reusable || /\b(?:may|can)\s+use\s+any\s+(?:letter|option)\s+more than once\b/i.test(displayInstruction);
+               let availableOptions = cols;
+               if (!isReusable) {
+                   const used = q.ids.map(id => answers[id]).filter(Boolean);
+                   availableOptions = cols.filter(option => {
+                       const usedIndex = used.indexOf(option);
+                       if (usedIndex === -1) return true;
+                       used.splice(usedIndex, 1);
+                       return false;
+                   });
+               }
+               const statementRows = q.ids.map((id, sIdx) => {
+                   unplacedIds.delete(id);
+                   const stmt = statements[sIdx] || q.items?.[sIdx]?.text || '';
+                   const stmtTxt = pt(stripMatchingQuestionNumber(stmt, id));
+                   const answer = answers[id] || '';
+                   return `<div class="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:items-center">
+                     <div class="flex min-w-0 flex-1 items-start gap-2 font-medium leading-relaxed text-slate-800">${makeBadge(id)}<div>${stmtTxt || '<span class="italic text-rose-600">Question text is missing for this item.</span>'}</div></div>
+                     <div class="drop-zone flex min-h-[44px] min-w-[140px] items-center justify-center rounded border-2 ${answer ? 'border-blue-500 bg-blue-50 font-bold text-blue-900 shadow-sm' : 'border-dashed border-slate-400 bg-slate-50 text-slate-400'} px-3 py-2 text-center"
+                       ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event, ${id})" onclick="window.handleDropZoneClick(${id}, event)"
+                       ${answer ? `draggable="true" ondragstart="dragStart(event, ${optionHandlerArg(answer)}, ${id})"` : ''}>${answer ? displayOption(answer) : 'Drop answer here'}</div>
+                   </div>`;
                }).join('');
-               return `<tr>
-                 <th scope="row" class="border border-slate-200 px-3 py-3 text-left align-top font-medium text-slate-800" style="font-size:0.95rem;line-height:1.45">
-                   <div class="flex items-start gap-2"><span class="flex shrink-0">${badgePrefix}</span><div>${stmtTxt || '<span class="italic text-rose-600">Question text is missing for this item.</span>'}</div></div>
-                 </th>
-                 ${optionCells}
-               </tr>`;
-           }).join('');
-           content = `<div class="matching-info-table mb-2 w-full max-w-full overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
-             <table class="w-full min-w-[720px] table-fixed border-collapse bg-white">
-               <colgroup><col style="width:55%">${cols.map(() => '<col>').join('')}</colgroup>
-               <thead><tr><th scope="col" class="border border-slate-300 bg-slate-100 px-3 py-3 text-left font-bold text-slate-800">Statement</th>${headerHtml}</tr></thead>
-               <tbody>${rowsHtml}</tbody>
-             </table>
-           </div>`;
+               content = `<div class="space-y-3">
+                 <div class="space-y-3">${statementRows}</div>
+                 <div class="drop-zone-options rounded-xl border border-slate-200 bg-slate-50 p-4" ondragover="optionsDragOver(event)" ondragleave="optionsDragLeave(event)" ondrop="returnToOptions(event)">
+                   <p class="mb-3 text-sm font-medium text-slate-600">Drag and drop an option to match each feature or statement.</p>
+                   <div class="flex min-h-[36px] flex-wrap gap-2">${availableOptions.map(option => `<div draggable="true" ondragstart="dragStart(event, ${optionHandlerArg(option)})" onclick="window.mobileTapSelect(event, this, ${optionHandlerArg(option)})" class="draggable-item cursor-grab rounded border border-slate-200 bg-white px-3 py-2 font-medium text-slate-800 shadow-sm transition hover:border-blue-300 hover:text-blue-700">${displayOption(option)}</div>`).join('')}</div>
+                 </div>
+               </div>`;
+           } else {
+               const headerHtml = cols.map(option => `<th scope="col" class="border border-slate-300 bg-slate-100 px-1 py-3 text-center font-bold text-slate-800">${displayOption(option)}</th>`).join('');
+               const rowsHtml = q.ids.map((id, sIdx) => {
+                   const stmt = statements[sIdx] || q.items?.[sIdx]?.text || '';
+                   const stmtTxt = pt(stripMatchingQuestionNumber(stmt, id));
+                   const badgePrefix = unplacedIds.has(id) ? (() => { unplacedIds.delete(id); return makeBadge(id); })() : '';
+                   const optionCells = cols.map(option => {
+                       const isSelected = answers[id] === option;
+                       return `<td class="border border-slate-200 px-0 py-2 text-center align-middle ${isSelected ? 'bg-blue-50' : 'bg-white hover:bg-slate-50'}">
+                         <label class="flex min-h-[44px] cursor-pointer items-center justify-center rounded-md">
+                           <input type="radio" name="q-${id}" value="${escapeLatexOption(option)}" ${isSelected ? 'checked' : ''} onchange="handleAns(${id}, this.value)" aria-label="Choose ${escapeLatexOption(option)} for question ${id}" class="h-4 w-4 cursor-pointer text-blue-600">
+                         </label>
+                       </td>`;
+                   }).join('');
+                   return `<tr>
+                     <th scope="row" class="border border-slate-200 px-3 py-3 text-left align-top font-medium text-slate-800" style="font-size:0.95rem;line-height:1.45">
+                       <div class="flex items-start gap-2"><span class="flex shrink-0">${badgePrefix}</span><div>${stmtTxt || '<span class="italic text-rose-600">Question text is missing for this item.</span>'}</div></div>
+                     </th>
+                     ${optionCells}
+                   </tr>`;
+               }).join('');
+               content = `<div class="matching-info-table mb-2 w-full max-w-full overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+                 <table class="w-full min-w-[720px] table-fixed border-collapse bg-white">
+                   <colgroup><col style="width:55%">${cols.map(() => '<col>').join('')}</colgroup>
+                   <thead><tr><th scope="col" class="border border-slate-300 bg-slate-100 px-3 py-3 text-left font-bold text-slate-800">Statement</th>${headerHtml}</tr></thead>
+                   <tbody>${rowsHtml}</tbody>
+                 </table>
+               </div>`;
+           }
         } else if(q.type === 'essay') {
            let txt = pt(rawText);
            if (APP_DATA.module === 'writing' || APP_DATA.module === 'speaking') {
