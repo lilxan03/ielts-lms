@@ -1746,7 +1746,7 @@
                const rowsHtml = statements.map((stmt, sIdx) => {
                    const id = q.ids[sIdx];
                    if (!id) return '';
-                   let stmtTxt = pt(stmt);
+                   let stmtTxt = pt(String(stmt).replace(new RegExp(`^\\s*${id}[\\.\\)]\\s*`), ''));
                    const badgePrefix = unplacedIds.has(id) ? (() => { unplacedIds.delete(id); return makeBadge(id); })() : '';
                    const ans = answers[id] || '';
                    const hasAns = !!ans;
@@ -1766,20 +1766,16 @@
                </div>`;
                content = `<div class="space-y-2.5 mb-2">${rowsHtml}</div>${optionsBankHtml}`;
            } else {
-               let table = `<div class="overflow-x-auto mb-4"><table class="w-full text-left border-collapse border border-slate-300 bg-white"><thead><tr class="bg-slate-50"><th class="border border-slate-300 px-3 py-2 font-bold text-slate-700" style="font-size: 0.95rem;">Statement</th>${cols.map(c => `<th class="border border-slate-300 px-2 py-2 text-center min-w-[40px] font-bold text-slate-700" style="font-size: 0.95rem;">${displayOption(c)}</th>`).join('')}</tr></thead><tbody>`;
-               statements.forEach((stmt, sIdx) => {
+               content = `<div class="space-y-3 mb-2">${statements.map((stmt, sIdx) => {
                   const id = q.ids[sIdx];
-                  if(!id) return;
-                  let stmtTxt = pt(stmt);
+                  if(!id) return '';
+                  const stmtTxt = pt(String(stmt).replace(new RegExp(`^\\s*${id}[\\.\\)]\\s*`), ''));
                   const badgePrefix = unplacedIds.has(id) ? (() => { unplacedIds.delete(id); return makeBadge(id); })() : '';
-                  table += `<tr><td class="border border-slate-300 px-3 py-2 font-medium text-slate-700" style="font-size: 0.95rem; line-height: 1.4;"><div class="flex items-start gap-1">${badgePrefix}<div>${stmtTxt}</div></div></td>`;
-                  cols.forEach(c => {
-                     table += `<td class="border border-slate-300 p-1.5 text-center bg-white"><input type="radio" name="q-${id}" value="${optionAttribute(c)}" ${answers[id]===c?'checked':''} onchange="handleAns(${id}, this.value)" class="w-4 h-4 text-blue-600 cursor-pointer"></td>`;
-                  });
-                  table += `</tr>`;
-               });
-               table += `</tbody></table></div>`;
-               content = table;
+                  return `<div class="p-3.5 rounded-xl border border-slate-200 bg-white shadow-sm">
+                    <div class="flex items-start gap-2 mb-3 font-medium text-slate-800" style="font-size:0.95rem;line-height:1.45"><div class="flex shrink-0">${badgePrefix}</div><div>${stmtTxt}</div></div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${cols.map(c => `<label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 cursor-pointer text-sm font-semibold text-slate-700"><input type="radio" name="q-${id}" value="${optionAttribute(c)}" ${answers[id]===c?'checked':''} onchange="handleAns(${id}, this.value)" class="w-4 h-4 text-blue-600 shrink-0"><span>${displayOption(c)}</span></label>`).join('')}</div>
+                  </div>`;
+               }).join('')}</div>`;
            }
         } else if(q.type === 'essay') {
            let txt = pt(rawText);

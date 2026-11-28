@@ -372,7 +372,7 @@ function formatPassageHtml(value, runtime) {
 }
 
 function compilePart(partSource, moduleName, runtime, idState, testId) {
-  const partNumber = Number(partSource.partNumber || 1);
+  const partNumber = Number(partSource.partNumber || partSource.id || 1);
   const formatText = value => {
     if (value === null || value === undefined) return '';
     const raw = String(value).replace(/\r\n/g, '\n').trim();
@@ -384,7 +384,9 @@ function compilePart(partSource, moduleName, runtime, idState, testId) {
     title: partSource.title ? String(partSource.title).trim() : (moduleName === 'reading' ? `Reading Passage ${partNumber}` : `Part ${partNumber}`),
     text: partSource.passageHtml
       ? String(partSource.passageHtml)
-      : (partSource.passage ? formatPassageHtml(partSource.passage, runtime) : ''),
+      : (partSource.passage
+        ? formatPassageHtml(partSource.passage, runtime)
+        : (partSource.text ? String(partSource.text) : '')),
     questions: []
   };
 
@@ -395,6 +397,47 @@ function compilePart(partSource, moduleName, runtime, idState, testId) {
   const groups = Array.isArray(partSource.questionGroups)
     ? partSource.questionGroups
     : (partSource.latex ? [partSource.latex] : []);
+
+  if (Array.isArray(partSource.questions) && partSource.questions.length) {
+    partSource.questions.forEach((sourceQuestion, questionIndex) => {
+      const question = JSON.parse(JSON.stringify(sourceQuestion));
+      question.ids = Array.isArray(question.ids) ? question.ids.map(Number).filter(Number.isFinite) : [];
+      question.ids.forEach(id => {
+        if (idState.usedIds.has(id)) throw new Error(`Duplicate question number ${id} in ${testId}`);
+        idState.usedIds.add(id);
+      });
+      idState.nextId = Math.max(idState.nextId, ...question.ids.map(id => id + 1));
+
+      if (question.type === 'true_false_ng') {
+        question.type = 'tfng';
+        question.subtype = 'tfng';
+      }
+      if (question.type === 'tfng') {
+        question.options = ['True', 'False', 'Not Given'];
+        Object.keys(question.correctAnswers || {}).forEach(id => {
+          const value = String(question.correctAnswers[id] || '').trim().toUpperCase();
+          question.correctAnswers[id] = value === 'TRUE' ? 'True'
+            : value === 'FALSE' ? 'False'
+              : value === 'NOT GIVEN' ? 'Not Given'
+                : question.correctAnswers[id];
+        });
+      }
+      if (question.type === 'matching_headings' && !String(question.text || '').trim()) {
+        question.text = '';
+      }
+      if (typeof question.instruction === 'string') {
+        question.instruction = formatText(question.instruction);
+      }
+      if (typeof question.text === 'string' && /<(p|h|b|strong|table|ul|li)[ >]/i.test(question.text)) {
+        question.text = String(question.text);
+      } else if (typeof question.text === 'string') {
+        question.text = formatText(question.text);
+      }
+      if (!question.blockId) question.blockId = makeBlockId(`${testId}_p${partNumber}_q${questionIndex}_${question.type}_${question.ids.join(',')}`);
+      if (question.reusable === undefined) question.reusable = false;
+      part.questions.push(question);
+    });
+  }
 
   groups.forEach((group, groupIndex) => {
     const latex = typeof group === 'string' ? group : String(group?.latex || '');
@@ -432,7 +475,9 @@ function compilePart(partSource, moduleName, runtime, idState, testId) {
 
   // Inject {drop:ID} above matching paragraph/section headings in part.text for matching_headings
   part.questions.forEach(q => {
-    if (q.type === 'matching_headings' && Array.isArray(q._headingItems)) {
+    if (q.type !== 'matching_headings') return;
+
+    if (Array.isArray(q._headingItems)) {
       q._headingItems.forEach(({ id, label }) => {
         if (part.text.includes(`{drop:${id}}`)) return;
         const m = String(label || '').match(/(?:Section|Paragraph)\s+([A-Z])\b/i);
@@ -446,6 +491,20 @@ function compilePart(partSource, moduleName, runtime, idState, testId) {
       });
       delete q._headingItems;
     }
+
+    (q.ids || []).forEach((id, index) => {
+      if (part.text.includes(`{drop:${id}}`)) return;
+      const letter = String.fromCharCode(65 + index);
+      const secRe = new RegExp(`(<p[^>]*>\\s*(?:<strong>|<b>)${letter}(?:</strong>|</b>)(?:\\s|<|&nbsp;|[^<]))`, 'i');
+      if (secRe.test(part.text)) {
+        part.text = part.text.replace(secRe, `<p><strong>Question ${id}</strong> {drop:${id}}</p>$1`);
+      } else {
+        const plainRe = new RegExp(`(<p[^>]*>\\s*${letter}(?:\\s|<|\\.|&nbsp;))`, 'i');
+        if (plainRe.test(part.text)) {
+          part.text = part.text.replace(plainRe, `<p><strong>Question ${id}</strong> {drop:${id}}</p>$1`);
+        }
+      }
+    });
   });
 
   return { partNumber, part };

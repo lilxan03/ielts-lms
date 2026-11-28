@@ -1,0 +1,356 @@
+{
+  "id": "vol7_listening_test4",
+  "title": "Vol 7 Listening Test 4",
+  "module": "listening",
+  "topics": [
+    "VOL 7",
+    "Listening"
+  ],
+  "difficulty": "",
+  "parts": [
+    {
+      "title": "Part 1",
+      "text": "",
+      "questions": [
+        {
+          "blockId": "l4p1_1_10",
+          "type": "fill_blanks",
+          "subtype": "fill_blanks",
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "points": 10,
+          "instruction": "<p style=\"margin:0\">Questions 1–10</p><p style=\"margin:0\">Complete the form below.</p><p style=\"margin:0\">Write ONE WORD AND/OR A NUMBER for each answer.</p>",
+          "text": "<h4>Superior Home Appliances – Customer Complaint Form</h4><p><b>Example</b><br>Type of appliance: fridge</p><ul><li>Name: Jessica Brown</li><li>Tel: 5823 2210</li><li>Under warranty: yes</li><li>Model type: a {blank:1} mount</li><li>Model number: S 654 391 X</li><li>Colour: {blank:2}</li><li>Date of purchase: {blank:3}</li><li>Problems:<ul><li>the {blank:4} in the fridge sounded</li><li>freezer temperature is {blank:5} degrees</li><li>main fridge not working.</li></ul></li><li>Nearest service centre: Ken’s Appliances (near the {blank:6} )</li><li>Comments:<ul><li>customer needs the fridge to store food for her {blank:7} shop</li><li>value of food in fridge: $ {blank:8}</li></ul></li><li>To do:<ul><li>get the {blank:9} to call her today</li><li>replace damaged {blank:10}</li></ul></li></ul>",
+          "correctAnswers": {
+            "1": "top",
+            "2": "silver",
+            "3": "12th January",
+            "4": "alarm",
+            "5": "10",
+            "6": "station",
+            "7": "sandwich",
+            "8": "180",
+            "9": "manager",
+            "10": "door"
+          },
+          "reusable": false
+        }
+      ],
+      "audioUrl": "https://huggingface.co/datasets/lilxan03/orig-vol7-audio/resolve/main/t4.mp3"
+    },
+    {
+      "title": "Part 2",
+      "text": "",
+      "questions": [
+        {
+          "blockId": "l4p2_11",
+          "type": "multiple_choice",
+          "subtype": "mcq_1_3",
+          "ids": [
+            11
+          ],
+          "points": 1,
+          "text": "<ol style=\"margin:0;padding-left:1.25rem\"><li>People who act as hosts for Connections</li></ol>",
+          "options": [
+            "A are given a litte money.",
+            "B do not receive payment.",
+            "C can apply for expenses."
+          ],
+          "correctAnswers": {
+            "11": "B do not receive payment."
+          },
+          "instruction": "<p style=\"margin:0\">Questions 11–14</p><p style=\"margin:0\">Choose the correct answer.</p>",
+          "multi": false,
+          "reusable": false
+        },
+        {
+          "blockId": "l4p2_12",
+          "type": "multiple_choice",
+          "subtype": "mcq_1_3",
+          "ids": [
+            12
+          ],
+          "points": 1,
+          "text": "<ol style=\"margin:0;padding-left:1.25rem\"><li>Connections is for people from other countries who</li></ol>",
+          "options": [
+            "A have difficulty making friends.",
+            "B are looking for temporary work.",
+            "C can offer language support."
+          ],
+          "correctAnswers": {
+            "12": "A have difficulty making friends."
+          },
+          "multi": false,
+          "reusable": false
+        },
+        {
+          "blockId": "l4p2_13",
+          "type": "multiple_choice",
+          "subtype": "mcq_1_3",
+          "ids": [
+            13
+          ],
+          "points": 1,
+          "text": "<ol style=\"margin:0;padding-left:1.25rem\"><li>According to the speaker, what can a guest expect to do during their stay?</li></ol>",
+          "options": [
+            "A cook food for their host family",
+            "B explain their own family traditions.",
+            "C discuss matters of personal interest."
+          ],
+          "correctAnswers": {
+            "13": "C discuss matters of personal interest."
+          },
+          "multi": false,
+          "reusable": false
+        },
+        {
+          "blockId": "l4p2_14",
+          "type": "multiple_choice",
+          "subtype": "mcq_1_3",
+          "ids": [
+            14
+          ],
+          "points": 1,
+          "text": "<ol style=\"margin:0;padding-left:1.25rem\"><li>According to the speaker, a long-term benefit of the Connections scheme could be</li></ol>",
+          "options": [
+            "A an increased understanding between cultures.",
+            "B a programme of weekly visits.",
+            "C more involvement from people of different communities."
+          ],
+          "correctAnswers": {
+            "14": "A an increased understanding between cultures."
+          },
+          "multi": false,
+          "reusable": false
+        },
+        {
+          "blockId": "l4p2_15_20",
+          "type": "dnd_list",
+          "subtype": "summary_box",
+          "ids": [
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "points": 6,
+          "instruction": "<p style=\"margin:0\">Questions 15–20</p><p style=\"margin:0\">Complete the flow-chart below.</p><p style=\"margin:0\">Choose SIX correct answers, A–H, next to questions 15–20.</p>",
+          "text": "<h4>To apply to Connections as a guest</h4><p>The applicant makes an initial phone call to the {drop:15} department.</p><p>↓</p><p>The applicant sends in a reference to confirm his/her {drop:16}.</p><p>↓</p><p>Following approval, an application form is emailed to the applicant.</p><p>↓</p><p>The applicant returns the completed form with two photographs (one for {drop:17} and one for the family).</p><p>↓</p><p>The applicant receives {drop:18} within seven days.</p><p>↓</p><p>The applicant has {drop:19} with a staff member.</p><p>↓</p><p>The applicant receives a final {drop:20} in writing.</p>",
+          "options": [
+            "Acknowledgement",
+            "Decision",
+            "Identity",
+            "An interview",
+            "Legal status",
+            "Records",
+            "Rejection",
+            "Vetting"
+          ],
+          "correctAnswers": {
+            "15": "Vetting",
+            "16": "Identity",
+            "17": "Records",
+            "18": "Acknowledgement",
+            "19": "An interview",
+            "20": "Decision"
+          },
+          "reusable": false
+        }
+      ],
+      "audioUrl": "https://huggingface.co/datasets/lilxan03/orig-vol7-audio/resolve/main/t4.mp3"
+    },
+    {
+      "title": "Part 3",
+      "text": "",
+      "questions": [
+        {
+          "blockId": "l4p3_21",
+          "type": "multiple_choice",
+          "subtype": "mcq_1_3",
+          "ids": [
+            21
+          ],
+          "points": 1,
+          "text": "<ol style=\"margin:0;padding-left:1.25rem\"><li>Why is Beth unconvinced that allergies are linked to vitamin D deficiency?</li></ol>",
+          "options": [
+            "A because people’s diets have improved since the 1950s",
+            "B because most people get enough vitamin D",
+            "C because the evidence only applies in Britain"
+          ],
+          "correctAnswers": {
+            "21": "C because the evidence only applies in Britain"
+          },
+          "instruction": "<p style=\"margin:0\">Questions 21–25</p><p style=\"margin:0\">Choose the correct answer.</p><p style=\"margin:0\">Climate change and allergies</p>",
+          "multi": false,
+          "reusable": false
+        },
+        {
+          "blockId": "l4p3_22",
+          "type": "multiple_choice",
+          "subtype": "mcq_1_3",
+          "ids": [
+            22
+          ],
+          "points": 1,
+          "text": "<ol style=\"margin:0;padding-left:1.25rem\"><li>Eliot explains that rising CO2 levels</li></ol>",
+          "options": [
+            "A will mean distribution of pollen over a wider area.",
+            "B are having less impact on pollen than milder winters.",
+            "C are responsible for higher quantities of pollen."
+          ],
+          "correctAnswers": {
+            "22": "C are responsible for higher quantities of pollen."
+          },
+          "multi": false,
+          "reusable": false
+        },
+        {
+          "blockId": "l4p3_23",
+          "type": "multiple_choice",
+          "subtype": "mcq_1_3",
+          "ids": [
+            23
+          ],
+          "points": 1,
+          "text": "<ol style=\"margin:0;padding-left:1.25rem\"><li>What does Beth say about seasonal changes?</li></ol>",
+          "options": [
+            "A There is no clear short-term trend for the arrival of spring.",
+            "B In general, spring is likely to continue arriving early.",
+            "C Springs are becoming milder and longer."
+          ],
+          "correctAnswers": {
+            "23": "A There is no clear short-term trend for the arrival of spring."
+          },
+          "multi": false,
+          "reusable": false
+        },
+        {
+          "blockId": "l4p3_24",
+          "type": "multiple_choice",
+          "subtype": "mcq_1_3",
+          "ids": [
+            24
+          ],
+          "points": 1,
+          "text": "<ol style=\"margin:0;padding-left:1.25rem\"><li>What point is made about the plant ragweed?</li></ol>",
+          "options": [
+            "A it is spreading to more countries.",
+            "B it is the most widespread cause of allergies globally.",
+            "C it causes the most severe type of allergy."
+          ],
+          "correctAnswers": {
+            "24": "A it is spreading to more countries."
+          },
+          "multi": false,
+          "reusable": false
+        },
+        {
+          "blockId": "l4p3_25",
+          "type": "multiple_choice",
+          "subtype": "mcq_1_3",
+          "ids": [
+            25
+          ],
+          "points": 1,
+          "text": "<ol style=\"margin:0;padding-left:1.25rem\"><li>Why is tree pollen a more serious problem in cities?</li></ol>",
+          "options": [
+            "A Trees produce more pollen there.",
+            "B There is less to absorb the tree pollen.",
+            "C There is not enough control over tree-planting."
+          ],
+          "correctAnswers": {
+            "25": "B There is less to absorb the tree pollen."
+          },
+          "multi": false,
+          "reusable": false
+        },
+        {
+          "blockId": "l4p3_26_30",
+          "type": "matching_info",
+          "subtype": "matching_statements",
+          "ids": [
+            26,
+            27,
+            28,
+            29,
+            30
+          ],
+          "points": 5,
+          "instruction": "<p style=\"margin:0\">Questions 26–30</p><p style=\"margin:0\">What comment is made about the seasonal changes in pollen in each of the following European countries?</p><p style=\"margin:0\">Choose FIVE correct answers, A–G, next to questions 26–30.</p>",
+          "text": "<p style=\"margin:0\">26 Australia</p><p style=\"margin:0\">27 France</p><p style=\"margin:0\">28 The Netherlands</p><p style=\"margin:0\">29 Switzerland</p><p style=\"margin:0\">30 UK</p>",
+          "options": [
+            "A greatest change recorded for oak pollen",
+            "B changes identified for two pollen types only",
+            "C a longer season for grass pollen",
+            "D earlier start dates for all pollen types",
+            "E significant change in start date of birch pollen",
+            "F little difference in start dates",
+            "G information only available for birch pollen"
+          ],
+          "correctAnswers": {
+            "26": "G information only available for birch pollen",
+            "27": "B changes identified for two pollen types only",
+            "28": "A greatest change recorded for oak pollen",
+            "29": "D earlier start dates for all pollen types",
+            "30": "C a longer season for grass pollen"
+          },
+          "reusable": false
+        }
+      ],
+      "audioUrl": "https://huggingface.co/datasets/lilxan03/orig-vol7-audio/resolve/main/t4.mp3"
+    },
+    {
+      "title": "Part 4",
+      "text": "",
+      "questions": [
+        {
+          "blockId": "l4p4_31_40",
+          "type": "fill_blanks",
+          "subtype": "fill_blanks",
+          "ids": [
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40
+          ],
+          "points": 10,
+          "instruction": "<p style=\"margin:0\">Questions 31–40</p><p style=\"margin:0\">Complete the notes below.</p><p style=\"margin:0\">Write ONE WORD AND/OR A NUMBER for each answer.</p>",
+          "text": "<h4>Saffron</h4><p>Saffron: a spice which comes from the crocus flower</p><p><b>Cultivation and production</b></p><ul><li>Harvested in October</li><li>Number of stigmas needed for 50 grams: {blank:31}</li><li>Method of preservation: {blank:32}</li><li>Taste and aroma: like honey</li><li>Forms in which sold: as whole stigmas and as a {blank:33}</li></ul><p><b>Uses of saffron today</b></p><p>To colour and flavour food in many countries especially for making {blank:34} dishes</p><p>In medicine</p><ul><li>as a drug in treatment of problems affecting the {blank:35}</li><li>experiments with rats as protection from exposure to some types of {blank:36}</li></ul><p><b>History of saffron use</b></p><p>Ancient Crete as a dye for {blank:37}</p><p>Roman Empire</p><ul><li>in oil used for the production of {blank:38}</li><li>as a {blank:39} in public baths</li></ul><p>Persia (Iran) as a dye used in the making of {blank:40}</p>",
+          "correctAnswers": {
+            "31": "14/000/14000",
+            "32": "drying",
+            "33": "powder",
+            "34": "rice",
+            "35": "eye",
+            "36": "lights",
+            "37": "clothes",
+            "38": "cosmetics",
+            "39": "perfume",
+            "40": "carpets"
+          },
+          "reusable": false
+        }
+      ],
+      "audioUrl": "https://huggingface.co/datasets/lilxan03/orig-vol7-audio/resolve/main/t4.mp3"
+    }
+  ],
+  "vocab": []
+}

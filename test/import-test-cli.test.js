@@ -138,6 +138,35 @@ test('all Vol reading TFNG blocks use the renderer-compatible tfng format', () =
   }
 });
 
+test('compiles legacy original Vol 9 sources without losing question content', () => {
+  for (let testNumber = 1; testNumber <= 9; testNumber++) {
+    const sourcePath = path.join(__dirname, '..', 'tests-source', `orig-vol9-reading-test${testNumber}.json`);
+    if (!fs.existsSync(sourcePath)) continue;
+    const source = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
+    const compiled = compileTestSource(source);
+
+    assert.equal(compiled.parts.length, source.parts.length);
+    for (const part of compiled.parts) {
+      assert.ok(part.questions.length > 0, `Vol 9 Test ${testNumber} should preserve question blocks`);
+      for (const question of part.questions) {
+        if (question.type === 'matching_headings') {
+          assert.ok(question.ids.length > 0);
+        }
+        if (question.type === 'matching_info') {
+          assert.ok(String(question.text || '').trim(), 'Matching information should retain its statements');
+          assert.ok((question.options || []).length > 0, 'Matching information should retain its options');
+        }
+      }
+    }
+
+    const sourcePartTwo = source.parts[1];
+    const headingBlock = compiled.parts[1]?.questions?.find(question => question.type === 'matching_headings');
+    if (sourcePartTwo?.questions?.some(question => question.type === 'matching_headings') && headingBlock) {
+      assert.match(compiled.parts[1].text, /\{drop:\d+\}/);
+    }
+  }
+});
+
 test('test player keeps legacy true_false_ng blocks renderable', () => {
   const playerPath = path.join(__dirname, '..', 'public', 'js', 'test-player.js');
   const gradingPath = path.join(__dirname, '..', 'public', 'js', 'grading-review.js');
