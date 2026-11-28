@@ -1592,8 +1592,9 @@
         const optionAttribute = value => q.latexSource ? escapeLatexOption(value) : value.replace(/'/g, "\\'");
         const optionHandlerArg = value => q.latexSource ? 'this.textContent' : `'${value.replace(/'/g, "\\'")}'`;
         
-        if(q.type === 'multiple_choice' || q.type === 'tfng' || q.type === 'ynng') {
-           const opts = q.type === 'tfng' ? ['True','False','Not Given'] : (q.type === 'ynng' ? ['Yes','No','Not Given'] : q.options);
+        if(q.type === 'multiple_choice' || q.type === 'tfng' || q.type === 'true_false_ng' || q.type === 'ynng') {
+           const isTfng = q.type === 'tfng' || q.type === 'true_false_ng';
+           const opts = isTfng ? ['True','False','Not Given'] : (q.type === 'ynng' ? ['Yes','No','Not Given'] : q.options);
            let qText = pt(rawText);
            let remainingInlineBadges = Array.from(unplacedIds).map(id => { unplacedIds.delete(id); return makeBadge(id); }).join('');
 
@@ -1607,7 +1608,9 @@
            } else {
                content = `<div class="mb-4 flex items-start">${remainingInlineBadges}<div class="pt-1">${qText}</div></div><div class="space-y-2">${opts.map(o => {
                   let oText = displayOption(o); 
-                  return `<label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-slate-50"><input type="radio" name="q-${q.ids[0]}" value="${optionAttribute(o)}" ${answers[q.ids[0]]===o?'checked':''} onchange="handleAns(${q.ids[0]}, this.value)" class="w-4 h-4 text-blue-600"><span>${oText}</span></label>`
+                  const normalizeSelected = value => isTfng ? String(value || '').trim().toUpperCase() === 'TRUE' ? 'True' : String(value || '').trim().toUpperCase() === 'FALSE' ? 'False' : String(value || '').trim().toUpperCase() === 'NOT GIVEN' ? 'Not Given' : value : value;
+                  const selectedAnswer = normalizeSelected(answers[q.ids[0]]);
+                  return `<label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-slate-50"><input type="radio" name="q-${q.ids[0]}" value="${optionAttribute(o)}" ${selectedAnswer===o?'checked':''} onchange="handleAns(${q.ids[0]}, this.value)" class="w-4 h-4 text-blue-600"><span>${oText}</span></label>`
                }).join('')}</div>`;
            }
         } else if(q.type === 'fill_blanks') {

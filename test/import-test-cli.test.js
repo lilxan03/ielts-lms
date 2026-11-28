@@ -137,3 +137,14 @@ test('all Vol reading TFNG blocks use the renderer-compatible tfng format', () =
     }
   }
 });
+
+test('test player keeps legacy true_false_ng blocks renderable', () => {
+  const playerPath = path.join(__dirname, '..', 'public', 'js', 'test-player.js');
+  const gradingPath = path.join(__dirname, '..', 'public', 'js', 'grading-review.js');
+  const player = fs.readFileSync(playerPath, 'utf8');
+  const grading = fs.readFileSync(gradingPath, 'utf8');
+
+  assert.match(player, /q\.type === 'true_false_ng'/);
+  assert.match(player, /\['True','False','Not Given'\]/);
+  assert.match(grading, /q\.type === 'true_false_ng'/);
+});

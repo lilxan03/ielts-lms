@@ -239,10 +239,11 @@
           const instructionHtml = cleanInst && cleanInst !== '<br>' && cleanInst !== '<p><br></p>' ? `<div class="text-[1.05rem] font-bold text-slate-800 mb-4">${q.instruction}</div>` : '';
 
           // 2. Build the Question Type specific UI
-          if (q.type === 'multiple_choice' || q.type === 'tfng' || q.type === 'ynng') {
+          if (q.type === 'multiple_choice' || q.type === 'tfng' || q.type === 'true_false_ng' || q.type === 'ynng') {
               const givenArr = q.ids.map(id => (answers[id] || '').toString().toLowerCase().trim()).filter(Boolean);
               const correctArr = q.ids.flatMap(id => (q.correctAnswers?.[id] || '').toString().toLowerCase().split(/[/|]/).map(x => x.trim())).filter(Boolean);
-              const reviewOpts = q.type === 'tfng' ? ['True','False','Not Given'] : (q.type === 'ynng' ? ['Yes','No','Not Given'] : (q.options || []));
+              const isTfng = q.type === 'tfng' || q.type === 'true_false_ng';
+              const reviewOpts = isTfng ? ['True','False','Not Given'] : (q.type === 'ynng' ? ['Yes','No','Not Given'] : (q.options || []));
               
               let leftoverBadges = q.ids.map(id => `<span class="inline-flex min-w-[28px] h-[28px] px-1.5 bg-slate-800 border border-slate-800 text-white text-sm font-bold items-center justify-center rounded-sm mr-3 shadow-sm">${id}</span>`).join('');
               
