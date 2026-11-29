@@ -384,3 +384,47 @@ test('test player keeps legacy true_false_ng blocks renderable', () => {
   assert.match(player, /if \(singleOrderedListItem\) rawText = singleOrderedListItem\[1\]/);
   assert.match(grading, /q\.type === 'true_false_ng'/);
 });
+test('splits inline Listening statements and rejects copied multi-question placeholders', () => {
+  const sourcePart = {
+    questions: [{
+      type: 'matching_info',
+      subtype: 'matching_statements',
+      ids: [1, 2],
+      instruction: 'Questions 1-2. Match each statement to an option.',
+      text: '1. First statement 2. Second statement',
+      options: ['A', 'B']
+    }]
+  };
+  const repeatedBlockText = '1. First statement 2. Second statement';
+  const livePart = {
+    questions: [
+      { type: 'multiple_choice', ids: [1], text: repeatedBlockText },
+      { type: 'multiple_choice', ids: [2], text: repeatedBlockText }
+    ]
+  };
+
+  const result = rebuildListeningPart(sourcePart, livePart);
+  const matching = result.part.questions[0];
+  assert.deepEqual(matching.items, [
+    { id: 1, text: 'First statement' },
+    { id: 2, text: 'Second statement' }
+  ]);
+  assert.equal(rebuildListeningPart(sourcePart, result.part).changed, false);
+
+  const placeholderSource = {
+    questions: [{
+      ...sourcePart.questions[0],
+      text: '1. Question 1 2. Question 2'
+    }]
+  };
+  const placeholders = rebuildListeningPart(placeholderSource, {
+    questions: [
+      { type: 'multiple_choice', ids: [1], text: 'Question 1 2. Question 2' },
+      { type: 'multiple_choice', ids: [2], text: 'Question 1 2. Question 2' }
+    ]
+  }).part.questions[0];
+  assert.deepEqual(placeholders.items, [
+    { id: 1, text: '' },
+    { id: 2, text: '' }
+  ]);
+});

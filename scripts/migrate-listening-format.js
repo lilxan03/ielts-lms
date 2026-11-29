@@ -11,7 +11,7 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function normalizeStatement(value, id) {
+function normalizeStatement(value, id, groupIds = []) {
   const text = String(value || '')
     .replace(/<img\b[^>]*>/gi, ' ')
     .replace(/<[^>]*>/g, ' ')
@@ -21,10 +21,15 @@ function normalizeStatement(value, id) {
     .replace(new RegExp(`^\\s*(?:Question\\s*)?${id}[.)]?\\s*`, 'i'), '')
     .trim();
 
+  const groupIdSet = new Set(groupIds.map(Number));
+  const groupMarkers = [...text.matchAll(/(?:^|\s)(\d+)[.)]\s+/g)]
+    .filter(match => groupIdSet.has(Number(match[1])));
+  const placeholdersOnly = /^(?:(?:\d+[.)]?\s*)?Question\s*\d+|\d+[.)]?)(?:\s+(?:(?:\d+[.)]?\s*)?Question\s*\d+|\d+[.)]?))*$/i;
   if (!text
     || /^\d+[.)]?$/.test(text)
     || /^SECTION\s+\d+$/i.test(text)
-    || /^Question\s*\d+$/i.test(text)) return '';
+    || placeholdersOnly.test(text)
+    || groupMarkers.length > 1) return '';
   return text.replace(/\s+(?:SECTION|PART)\s+\d+\s*$/i, '').trim();
 }
 
@@ -55,7 +60,7 @@ function getMatchingSourceItems(question, ids) {
   const items = new Map();
   const unnumbered = [];
   const setItem = (id, value) => {
-    if (!normalizeStatement(items.get(id), id) && normalizeStatement(value, id)) {
+    if (!normalizeStatement(items.get(id), id, ids) && normalizeStatement(value, id, ids)) {
       items.set(id, value);
     } else if (!items.has(id)) {
       items.set(id, value);
@@ -63,16 +68,25 @@ function getMatchingSourceItems(question, ids) {
   };
 
   for (const line of lines) {
-    const match = line.match(/^\s*(\d+)[.)]?\s+([\s\S]*)$/);
-    if (match && targetIds.has(Number(match[1]))) {
-      const nested = match[2].match(/^\s*(\d+)[.)]?\s+([\s\S]+)$/);
-      if (nested && targetIds.has(Number(nested[1])) && Number(nested[1]) !== Number(match[1])) {
+    const markers = [...line.matchAll(/(?:^|\s)(\d+)[.)]\s+/g)];
+    if (!markers.length) {
+      unnumbered.push(line);
+      continue;
+    }
+
+    for (let index = 0; index < markers.length; index++) {
+      const marker = markers[index];
+      const id = Number(marker[1]);
+      if (!targetIds.has(id)) continue;
+      const start = marker.index + marker[0].length;
+      const end = markers[index + 1]?.index ?? line.length;
+      const value = line.slice(start, end).trim();
+      const nested = value.match(/^\s*(\d+)[.)]?\s+([\s\S]+)$/);
+      if (nested && targetIds.has(Number(nested[1])) && Number(nested[1]) !== id) {
         setItem(Number(nested[1]), nested[2].trim());
       } else {
-        setItem(Number(match[1]), match[2].trim());
+        setItem(id, value);
       }
-    } else {
-      unnumbered.push(line);
     }
   }
 
@@ -89,11 +103,12 @@ function getMatchingItems(ids, questionsById, sourceQuestion) {
   return ids.map(id => {
     const question = questionsById.get(Number(id));
     const existingItem = question?.items?.find(item => Number(item.id) === Number(id));
-    const liveText = normalizeStatement(existingItem?.text, id)
-      || normalizeStatement(question?.text, id);
+    const sourceText = normalizeStatement(sourceItems.get(Number(id)), id, ids);
+    const liveText = normalizeStatement(existingItem?.text, id, ids)
+      || normalizeStatement(question?.text, id, ids);
     return {
       id: Number(id),
-      text: liveText || normalizeStatement(sourceItems.get(Number(id)), id)
+      text: sourceText || liveText
     };
   });
 }
