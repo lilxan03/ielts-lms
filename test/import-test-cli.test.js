@@ -262,11 +262,42 @@ test('restores Listening matching and map groups while preserving live answers a
   assert.equal(secondRun.changed, false);
 });
 
+test('recovers matching statements from numbered source text when live items are placeholders', () => {
+  const sourcePart = {
+    questions: [{
+      type: 'matching_info',
+      subtype: 'matching_statements',
+      ids: [8, 9, 10],
+      instruction: 'Questions 8-10. Match each item to an option.',
+      text: '8. Question 8\n9. 10 Nested recoverable statement\n10. SECTION 4',
+      options: ['A option', 'B option'],
+      correctAnswers: { 8: 'A option', 9: 'B option', 10: 'A option' }
+    }]
+  };
+  const livePart = {
+    title: 'Section 1',
+    questions: [
+      { type: 'multiple_choice', ids: [8], text: 'Question 8', correctAnswers: { 8: 'A option' } },
+      { type: 'multiple_choice', ids: [9], text: 'Question 9', correctAnswers: { 9: 'B option' } },
+      { type: 'multiple_choice', ids: [10], text: 'SECTION 4', correctAnswers: { 10: 'A option' } }
+    ]
+  };
+
+  const result = rebuildListeningPart(sourcePart, livePart);
+  const matching = result.part.questions[0];
+  assert.deepEqual(matching.items, [
+    { id: 8, text: '' },
+    { id: 9, text: '' },
+    { id: 10, text: 'Nested recoverable statement' }
+  ]);
+});
+
 test('Vol matching blocks render one complete statement per question', () => {
   const sourcesDir = path.join(__dirname, '..', 'tests-source');
   const volFiles = fs.readdirSync(sourcesDir)
     .filter(name => /^vol\d+-(reading|listening)-test\d+\.json$/.test(name));
   const player = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'test-player.js'), 'utf8');
+  const grading = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'grading-review.js'), 'utf8');
   let matchingBlockCount = 0;
 
   const getItems = value => {
@@ -323,6 +354,10 @@ test('Vol matching blocks render one complete statement per question', () => {
   assert.match(player, /<li\b[^>]*>/);
   assert.match(player, /extractNumberedInstruction/);
   assert.match(player, /Question text is missing for this item/);
+  assert.match(player, /getMatchingStatementsById\(rawText, q\.ids\)/);
+  assert.match(player, /Question\\s\*\\d\+/);
+  assert.match(grading, /sourceById\.get\(Number\(id\)\)/);
+  assert.match(grading, /Question\\s\*\\d\+/);
   assert.match(player, /Drop a heading here/);
   assert.match(player, /Kéo một tiêu đề vào ô tương ứng trong bài đọc/);
   assert.doesNotMatch(player, /Choose a heading for question/);

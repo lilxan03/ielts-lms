@@ -1578,6 +1578,48 @@
           }
           return '';
       };
+      const getMatchingStatementsById = (value, ids) => {
+          const targetIds = new Set(ids.map(Number));
+          const statements = new Map();
+          const unnumbered = [];
+          const setStatement = (id, text) => {
+              if (!hasMatchingStatementText(statements.get(id), id) && hasMatchingStatementText(text, id)) {
+                  statements.set(id, text);
+              } else if (!statements.has(id)) {
+                  statements.set(id, text);
+              }
+          };
+          for (const item of getMatchingItems(value)) {
+              const match = item.match(/^\s*(\d+)[.)]?\s+([\s\S]*)$/);
+              if (!match || !targetIds.has(Number(match[1]))) {
+                  unnumbered.push(item);
+                  continue;
+              }
+              const nested = match[2].match(/^\s*(\d+)[.)]?\s+([\s\S]+)$/);
+              if (nested && targetIds.has(Number(nested[1])) && Number(nested[1]) !== Number(match[1])) {
+                  setStatement(Number(nested[1]), nested[2].trim());
+              } else {
+                  setStatement(Number(match[1]), item);
+              }
+          }
+          if (!statements.size) {
+              ids.forEach((id, index) => {
+                  if (unnumbered[index]) statements.set(Number(id), unnumbered[index]);
+              });
+          }
+          return statements;
+      };
+      const hasMatchingStatementText = (value, id) => {
+          const text = stripMatchingQuestionNumber(value, id)
+              .replace(/<[^>]*>/g, ' ')
+              .replace(/&nbsp;/gi, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+          return Boolean(text)
+              && !/^\d+[.)]?$/.test(text)
+              && !/^Question\s*\d+$/i.test(text)
+              && !/^SECTION\s+\d+$/i.test(text);
+      };
 
       APP_DATA.parts[currentPartIdx].questions.forEach((q, i) => {
         const div = document.createElement('div'); div.id = `q-block-${i}`; div.className = 'mb-8 p-6 rounded-lg border shadow-sm cursor-pointer transition theme-q-block'; div.onclick = () => { if (isSpeakingSimulationLocked()) return; currentBlockIdx=i; activateQuestionBlock(currentPartIdx, i); updateExamUI(); };
@@ -1805,16 +1847,17 @@
            
            content = `<div class="map-grid-question-container"><div class="map-grid-question-layout">${mapHtml}<div class="map-grid-question-table">${table}</div></div></div>`;
         } else if(/^matching_/.test(q.type)) {
-           let statements = q.items?.length
-               ? q.items.map(item => String(item.text || ''))
-               : getMatchingItems(rawText);
+           const sourceStatements = getMatchingStatementsById(rawText, q.ids);
+           const statements = q.ids.map((id, index) => {
+               const item = q.items?.find(candidate => Number(candidate.id) === Number(id)) || q.items?.[index];
+               const itemText = hasMatchingStatementText(item?.text, id) ? String(item.text) : '';
+               const sourceText = sourceStatements.get(Number(id));
+               return itemText || (hasMatchingStatementText(sourceText, id) ? sourceText : '');
+           });
            const firstId = q.ids?.[0];
            const firstInstructionStatement = firstId ? extractNumberedInstruction(displayInstruction, firstId) : '';
            if (firstId && firstInstructionStatement) {
-               const placeholderIndex = statements.findIndex(statement =>
-                   new RegExp(`^\\s*(?:<[^>]+>\\s*)*Question\\s*${firstId}\\s*(?:<\\/[^>]+>\\s*)*$`, 'i').test(statement));
-               if (placeholderIndex >= 0) statements.splice(placeholderIndex, 1);
-               statements.unshift(firstInstructionStatement);
+               statements[0] = firstInstructionStatement;
                displayInstruction = getMatchingItems(displayInstruction)
                    .filter(item => !new RegExp(`^\\s*(?:<[^>]+>\\s*)*${firstId}[.)]?\\s+`, 'i').test(item))
                    .join('\n');

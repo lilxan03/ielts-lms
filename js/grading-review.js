@@ -326,13 +326,59 @@
           else if (/^matching_/.test(q.type) && !isMatchingInfoBlock) {
               const rawStatements = String(q.text || '').trim();
               const listItems = [...rawStatements.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(match => match[1].trim());
-              const statements = q.items?.length ? q.items.map(item => item.text || '') : (listItems.length ? listItems : rawStatements
+              const sourceRows = listItems.length ? listItems : rawStatements
                   .replace(/<\/p>\s*<p\b[^>]*>/gi, '\n')
                   .replace(/<br\s*\/?>/gi, '\n')
                   .replace(/^<p\b[^>]*>|<\/p>$/gi, '')
                   .split(/\n+/)
                   .map(statement => statement.trim())
-                  .filter(Boolean));
+                  .filter(Boolean);
+              const hasStatement = (value, id) => {
+                  const text = String(value || '')
+                      .replace(new RegExp(`^\\s*(?:<[^>]+>\\s*)*${id}[.)]?\\s*`, 'i'), '')
+                      .replace(/<[^>]*>/g, ' ')
+                      .replace(/&nbsp;/gi, ' ')
+                      .replace(/\s+/g, ' ')
+                      .trim();
+                  return Boolean(text)
+                      && !/^\d+[.)]?$/.test(text)
+                      && !/^Question\s*\d+$/i.test(text)
+                      && !/^SECTION\s+\d+$/i.test(text);
+              };
+              const targetIds = new Set(q.ids.map(Number));
+              const sourceById = new Map();
+              const unnumbered = [];
+              const setSource = (id, value) => {
+                  if (!hasStatement(sourceById.get(id), id) && hasStatement(value, id)) {
+                      sourceById.set(id, value);
+                  } else if (!sourceById.has(id)) {
+                      sourceById.set(id, value);
+                  }
+              };
+              for (const row of sourceRows) {
+                  const match = row.match(/^\s*(\d+)[.)]?\s+([\s\S]*)$/);
+                  if (!match || !targetIds.has(Number(match[1]))) {
+                      unnumbered.push(row);
+                      continue;
+                  }
+                  const nested = match[2].match(/^\s*(\d+)[.)]?\s+([\s\S]+)$/);
+                  if (nested && targetIds.has(Number(nested[1])) && Number(nested[1]) !== Number(match[1])) {
+                      setSource(Number(nested[1]), nested[2].trim());
+                  } else {
+                      setSource(Number(match[1]), row);
+                  }
+              }
+              if (!sourceById.size) {
+                  q.ids.forEach((id, index) => {
+                      if (unnumbered[index]) sourceById.set(Number(id), unnumbered[index]);
+                  });
+              }
+              const statements = q.ids.map((id, index) => {
+                  const item = q.items?.find(candidate => Number(candidate.id) === Number(id)) || q.items?.[index];
+                  const itemText = hasStatement(item?.text, id) ? String(item.text) : '';
+                  const sourceText = sourceById.get(Number(id));
+                  return itemText || (hasStatement(sourceText, id) ? sourceText : '');
+              });
               const rows = q.ids.map((id, index) => {
                   const statement = String(statements[index] || '').replace(new RegExp(`^\\s*(?:<[^>]+>\\s*)*${id}[.)]?\\s*`, 'i'), '');
                   const answer = String(answers[id] || '');
