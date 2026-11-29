@@ -1000,6 +1000,12 @@
                           listeningOverlay.classList.add('flex');
                       }
                   }
+                  window.setListeningAudioSegment(examAudio, p.audioStartSeconds, p.audioEndSeconds);
+                  if (listeningOverlay) {
+                      const needsPlay = examAudio.paused;
+                      listeningOverlay.classList.toggle('hidden', !needsPlay);
+                      listeningOverlay.classList.toggle('flex', needsPlay);
+                  }
               } else {
                   // ✨ NEW: Compact single-row layout. No header text, reduced padding, side-by-side elements.
                   window.listeningMediaInjection = `<div class="sticky top-0 z-30 bg-blue-50/95 backdrop-blur-sm border border-blue-200 p-1.5 rounded-lg shadow-md flex items-center gap-3"><audio id="practice-listening-audio" controls crossorigin="anonymous" src="${listeningAudioUrl}" class="w-full flex-1 h-9 outline-none"></audio><button onclick="toggleTranscript()" class="shrink-0 text-xs bg-white border border-blue-300 text-blue-700 px-3 py-1.5 rounded shadow hover:bg-blue-100 font-bold transition" title="Show/Hide Transcript">👁️ Transcript</button></div>`;
@@ -1019,6 +1025,13 @@
           `;
           const microDictationHtml = window.renderMicroDictation?.(p, Boolean(isTimeFree)) || '';
           passageContainer.innerHTML = `${window.listeningMediaInjection || ''}${studyToggles}${microDictationHtml}${transcriptPanelHtml}`;
+          if (isTimeFree && !listeningYoutubeVideoId && !listeningSoundCloudEmbedUrl) {
+              window.setListeningAudioSegment(
+                  document.getElementById('practice-listening-audio'),
+                  p.audioStartSeconds,
+                  p.audioEndSeconds
+              );
+          }
           if (microDictationHtml) window.initMicroDictation?.(p);
           const listeningPlayback = listeningYoutubeVideoId
               ? window.configureListeningMedia(listeningAudioUrl, 'practice-listening-audio', 'practice-youtube-player', { controls: Boolean(isTimeFree) })

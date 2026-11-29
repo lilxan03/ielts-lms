@@ -767,6 +767,8 @@
             audio.pause();
             audio.removeAttribute('src');
             audio.load();
+            audio.dataset.audioUrl = '';
+            window.setListeningAudioSegment?.(audio);
         }
     };
 
