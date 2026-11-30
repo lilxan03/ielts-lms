@@ -94,6 +94,12 @@
     };
     const SKILL_META = { reading: '📖 Reading', listening: '🎧 Listening', writing: '✍️ Writing', speaking: '🎤 Speaking' };
 
+    function b1QaBlockReason(quest) {
+        if (!quest || !quest.syllabus || quest.syllabus.course_key !== 'foundation') return '';
+        const matches = window.LMSGame.matchBankTestsForQuest(quest, getTestBank(), 2);
+        return matches.length ? '' : 'QA chưa đạt: cần gắn ít nhất 1 đề Test Bank khớp kỹ năng và dạng bài trước khi mở Quest.';
+    }
+
     function skillTreeHtml() {
         // Every question type that appears in a quest (so locked ones show Lv.1) + anything already earned.
         const rows = {};
@@ -160,6 +166,7 @@
 
     function questNodeHtml(entry, tierOrder) {
         const { quest, state, mastery, auto_cleared, reason_vi } = entry;
+        const qaBlockReason = state === 'completed' ? '' : b1QaBlockReason(quest);
         const meta = STATE_META[state];
         const kind = quest.is_boss_fight ? 'Boss Fight' : quest.is_side_quest ? 'Side Quest' : 'Quest';
         const session = (quest.syllabus && (quest.syllabus.level_label || quest.syllabus.session_label))
@@ -175,7 +182,7 @@
         const size = quest.is_boss_fight ? 'w-20 h-20 text-3xl' : 'w-14 h-14 text-xl';
         const shape = quest.is_boss_fight ? 'rounded-2xl rotate-3' : 'rounded-full';
         const tags = (quest.question_type_tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
-        const disabled = state === 'locked';
+        const disabled = state === 'locked' || Boolean(qaBlockReason);
         const outcome = quest.syllabus && quest.syllabus.learning_outcome ? quest.syllabus.learning_outcome : '';
         const matches = window.LMSGame.matchBankTestsForQuest(quest, getTestBank(), 2);
         const bankLinks = !disabled && matches.length
@@ -185,12 +192,12 @@
         <div class="flex flex-col items-center gap-1.5 w-48">
         <button type="button" data-game-quest="${esc(quest.id)}" ${disabled ? 'aria-disabled="true"' : ''}
             class="group flex flex-col items-center gap-2 w-full text-center ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:-translate-y-1 transition'}"
-            title="${esc(disabled ? reason_vi : (outcome || quest.title))}">
+            title="${esc(qaBlockReason || (state === 'locked' ? reason_vi : (outcome || quest.title)))}">
             <span class="flex items-center justify-center border-4 font-black ${size} ${shape} ${meta.node} ${meta.ring}">${meta.icon}</span>
             <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${esc(session)}${kind}</span>
             <span class="text-sm font-bold text-slate-800 leading-tight ${disabled ? 'blur-[0.8px]' : ''}">${esc(quest.title)}</span>
-            <span class="flex flex-wrap justify-center gap-1">${tags} ${bankBadge} ${masteryBadge} ${autoBadge}</span>
-            ${disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
+            <span class="flex flex-wrap justify-center gap-1">${tags} ${bankBadge} ${masteryBadge} ${autoBadge} ${qaBlockReason ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">QA blocked</span>' : ''}</span>
+            ${qaBlockReason ? `<span class="text-[11px] text-rose-700 leading-snug">${esc(qaBlockReason)}</span>` : disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>
         ${bankLinks}
         </div>`;
@@ -212,7 +219,8 @@
             const { quest, state, reason_vi } = entry;
             const meta = STATE_META[state];
             const syl = quest.syllabus || {};
-            const disabled = state === 'locked';
+            const qaBlockReason = state === 'completed' ? '' : b1QaBlockReason(quest);
+            const disabled = state === 'locked' || Boolean(qaBlockReason);
             const tags = (quest.question_type_tags || []).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
             const prog = cache.progress[quest.id];
             const reqPct = Math.round(((quest.bank_requirement && quest.bank_requirement.min_accuracy) || (quest.unlock_condition && quest.unlock_condition.min_accuracy) || 0.6) * 100);
@@ -234,7 +242,7 @@
                 <td class="p-3"><div class="flex flex-col gap-1.5">${bankTestButtonsHtml(quest)}</div></td>
                 <td class="p-3 whitespace-nowrap text-right">
                     ${disabled
-                        ? `<span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold" title="${esc(reason_vi)}">🔒 Khoá</span>`
+                        ? `<span class="inline-block px-2.5 py-1 rounded-lg ${qaBlockReason ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500'} text-xs font-bold" title="${esc(qaBlockReason || reason_vi)}">${qaBlockReason ? 'QA chưa đạt' : '🔒 Khoá'}</span>`
                         : `<button type="button" data-game-quest="${esc(quest.id)}" class="px-3 py-1.5 rounded-lg ${state === 'completed' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white text-xs font-black">${meta.icon} ${state === 'completed' ? 'Xem lại' : 'Vào học'}</button>`}
                 </td>
             </tr>`;

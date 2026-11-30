@@ -106,8 +106,8 @@
 
     function bankPracticeBarHtml() {
         const bank = (typeof TEST_BANK !== 'undefined' && Array.isArray(TEST_BANK)) ? TEST_BANK : (window.TEST_BANK || []);
-        const matches = G().matchBankTestsForQuest(S.quest, bank, 3);
-        if (!matches.length) return '';
+        const matches = G().matchBankTestsForQuest(S.quest, bank, 2);
+        if (!matches.length) return `<div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-900"><strong>QA chưa đạt:</strong> chưa có đề Test Bank khớp ${esc(S.quest.bank_requirement && S.quest.bank_requirement.skill || 'kỹ năng')} / ${(S.quest.question_type_tags || []).map(esc).join(', ')}. Giáo viên cần gắn ít nhất 1 đề phù hợp trước khi mở buổi này.</div>`;
         const btns = matches.map(m => `
             <button type="button" data-runner-bank-test="${esc(m.id)}" data-runner-bank-part="${m.part_index ?? ''}"
                 class="px-3 py-1.5 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">
@@ -161,7 +161,10 @@
 
     function renderCrafting() {
         const c = S.quest.stages.CRAFTING;
-        const steps = (c.steps || []).map((s, i) => `<li class="p-3 rounded-xl bg-white border border-slate-200"><p class="font-black text-slate-900">${i + 1}. ${esc(s.title)}</p><p class="text-sm text-slate-600 mt-1">${esc(s.body)}</p></li>`).join('');
+        const steps = (c.steps || []).map((s, i) => {
+            const title = /^(Bước|Step)\s*\d+\s*[:.)-]/i.test(String(s.title || '').trim()) ? s.title : `${i + 1}. ${s.title}`;
+            return `<li class="p-3 rounded-xl bg-white border border-slate-200"><p class="font-black text-slate-900">${esc(title)}</p><p class="text-sm text-slate-600 mt-1">${esc(s.body)}</p></li>`;
+        }).join('');
         const hasPairRelations = (c.paraphrase_pairs || []).some(p => p.relation_vi || p.relation);
         const pairs = (c.paraphrase_pairs || []).map(p => `<tr><td class="p-2 border border-slate-200">${esc(p.original)}</td><td class="p-2 border border-slate-200">${esc(p.paraphrase)}</td>${hasPairRelations ? `<td class="p-2 border border-slate-200 text-xs font-bold">${esc(p.relation_vi || p.relation || 'Đồng nghĩa')}</td>` : ''}</tr>`).join('');
         const syl = S.quest.syllabus || {};
@@ -198,7 +201,7 @@
                     ['80–90', 'Live Feedback & Revive', 'Chữa mẫu 1–2 bài, đánh dấu bài cần Revive và giao đề liên kết tiếp theo làm ở nhà.']
                 ];
         const guideClass = isAssessment ? 'bg-amber-50 border-amber-200' : isClinic ? 'bg-orange-50 border-orange-200' : isPairPractice ? 'bg-violet-50 border-violet-200' : 'bg-indigo-50 border-indigo-200';
-        const pacing = `<section class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black text-slate-900 mb-1">Kế hoạch buổi học · ${esc(syl.duration_minutes || 90)} phút</p><p class="text-xs text-slate-500 mb-3">${esc(topic)}</p><div class="grid sm:grid-cols-2 gap-2 text-sm">${guideItems.map(([time, title, body]) => `<div class="p-3 rounded-lg border ${guideClass}"><b>${time}' · ${esc(title)}</b><p class="text-slate-600 mt-1">${esc(body)}</p></div>`).join('')}</div>${!isClinic && !isPairPractice ? `<div class="mt-3">${bankPracticeBarHtml()}</div>` : ''}</section>`;
+        const pacing = `<section class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black text-slate-900 mb-1">Kế hoạch buổi học · ${esc(syl.duration_minutes || 90)} phút</p><p class="text-xs text-slate-500 mb-3">${esc(topic)}</p><div class="grid sm:grid-cols-2 gap-2 text-sm">${guideItems.map(([time, title, body]) => `<div class="p-3 rounded-lg border ${guideClass}"><b>${time}' · ${esc(title)}</b><p class="text-slate-600 mt-1">${esc(body)}</p></div>`).join('')}</div><div class="mt-3"><p class="text-xs font-bold text-slate-600 mb-1">Đề Test Bank liên kết · dùng cho Deep Practice hoặc giao luyện tập tiếp theo</p>${bankPracticeBarHtml()}</div></section>`;
         el('game-quest-body').innerHTML = `
             ${pacing}
             <ol class="space-y-3 mb-5">${steps}</ol>
@@ -230,6 +233,7 @@
         const locked = sub && ['submitted', 'completed'].includes(sub.status);
         const text = locked ? sub.text : (S.draft || (isRevive ? (sub.text || '') : ''));
         const check = G().checkCombat(text, lootItems(), c);
+        const wordTarget = c.min_words ? `${c.min_words}${c.max_words ? `–${c.max_words}` : '+'} từ` : 'không yêu cầu số từ';
         const submitLabel = isRevive
             ? `🔄 Nộp lại bài (Revive #${(Number(sub.attempt_number) || 1) + 1})`
             : '⚔️ Nộp Combat';
@@ -240,7 +244,7 @@
                     <p class="text-sm font-bold text-indigo-700 mb-2">${esc(c.instructions_vi)}</p>
                     <p class="p-4 rounded-xl bg-amber-50 border border-amber-200 font-semibold text-slate-800 mb-3">${esc(c.prompt)}</p>
                     <textarea id="game-combat-text" rows="14" ${locked ? 'disabled' : ''} class="w-full border-2 border-slate-300 rounded-xl p-3 text-sm leading-relaxed outline-none focus:border-indigo-500 disabled:bg-slate-100" placeholder="Viết bài của bạn ở đây...">${esc(text)}</textarea>
-                    <p class="mt-2 text-xs font-bold text-slate-600"><span id="game-combat-words">${check.words}</span>/${esc(c.min_words)} từ · Loot đã dùng: <span id="game-combat-loot">${check.lootUsed.length}</span>/${esc(Math.min(c.min_loot_used == null ? 3 : Number(c.min_loot_used), lootItems().length))}</p>
+                    <p class="mt-2 text-xs font-bold text-slate-600"><span id="game-combat-words">${check.words}</span> từ · Mục tiêu: ${esc(wordTarget)} · Loot đã dùng: <span id="game-combat-loot">${check.lootUsed.length}</span>/${esc(Math.min(c.min_loot_used == null ? 3 : Number(c.min_loot_used), lootItems().length))}</p>
                     <p id="game-combat-problems" class="mt-1 text-xs text-red-600 font-bold"></p>
                     <div class="mt-3 flex justify-end">${locked
                         ? `<span class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-black text-sm">${sub.status === 'completed' ? `Đã hoàn thành${sub.band != null ? ` · Band ${esc(sub.band)}` : ''}` : 'Đã nộp — chờ Game Master chấm'}</span>`
