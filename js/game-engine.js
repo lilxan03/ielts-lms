@@ -625,7 +625,7 @@
                     band_range: meta.band,
                     contexts: meta.contexts,
                     unlock_rules: prevTierId
-                        ? { type: 'boss_fight_passed', tier_id: prevTierId, min_accuracy: courseKey === 'foundation' ? 0.65 : 0.7 }
+                        ? { type: 'boss_fight_passed', tier_id: prevTierId, min_accuracy: 0.7 }
                         : { type: 'none' },
                     syllabus_summary: m.title,
                     exit_goal: m.goal
@@ -635,7 +635,7 @@
                 (m.sessions || []).forEach(s => {
                     const qid = `${tierId}_b${s.b}`;
                     const info = inferSessionMeta(s);
-                    const minAcc = info.isBoss ? (courseKey === 'foundation' ? 0.65 : 0.7) : 0.6;
+                    const minAcc = info.isBoss ? 0.7 : 0.6;
                     quests.push({
                         id: qid,
                         tier_id: tierId,
