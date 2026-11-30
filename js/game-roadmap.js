@@ -174,19 +174,55 @@
     }
 
     function render() {
-        const body = document.getElementById('game-roadmap-body');
-        if (!body || !window.LMSGame) return;
+        if (!window.LMSGame) return;
         const road = window.LMSGame.computeRoadmap(cache.tiers, cache.quests, cache.progress);
-        body.innerHTML = road.length
+        const html = road.length
             ? reviveInboxHtml() + skillTreeHtml() + vocabBankHtml() + road.map(tierHtml).join('')
             : '<p class="text-center text-slate-500 py-10">Chưa có dữ liệu Game Roadmap.</p>';
+        const inlineBody = document.getElementById('student-game-home-body');
+        const modalBody = document.getElementById('game-roadmap-body');
+        if (inlineBody) inlineBody.innerHTML = html;
+        if (modalBody) modalBody.innerHTML = html;
     }
 
     function setPanelVisible(visible) {
         document.getElementById('game-roadmap-panel')?.classList.toggle('hidden', !visible);
     }
 
+    let loadingPromise = null;
+    window.renderInlineGameRoadmap = async function (forceRefresh = false) {
+        const inlineBody = document.getElementById('student-game-home-body');
+        if (!inlineBody) return;
+        if (cache.tiers.length && !forceRefresh) {
+            render();
+        } else {
+            inlineBody.innerHTML = '<p class="text-center text-slate-500 py-8">Đang tải bản đồ Spiral-Curriculum LMS...</p>';
+        }
+        if (loadingPromise && !forceRefresh) return loadingPromise;
+        loadingPromise = (async () => {
+            try {
+                cache = await loadGameData();
+                render();
+            } catch (error) {
+                console.error('Inline game roadmap failed to load', error);
+                if (!cache.tiers.length) {
+                    inlineBody.innerHTML = '<p class="text-center text-red-600 py-8 font-bold">Không tải được Game Roadmap. Vui lòng thử lại.</p>';
+                }
+            } finally {
+                loadingPromise = null;
+            }
+        })();
+        return loadingPromise;
+    };
+
     window.openGameRoadmap = async function () {
+        const inlineSec = document.getElementById('student-game-home-section');
+        if (inlineSec) {
+            setPanelVisible(false);
+            await window.renderInlineGameRoadmap(true);
+            inlineSec.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+            return;
+        }
         setPanelVisible(true);
         const body = document.getElementById('game-roadmap-body');
         if (body) body.innerHTML = '<p class="text-center text-slate-500 py-10">Đang tải bản đồ...</p>';

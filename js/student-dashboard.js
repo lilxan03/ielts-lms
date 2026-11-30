@@ -510,10 +510,11 @@
       const testBankPracticeActions = document.getElementById('student-test-bank-practice-actions');
       const dashboardSidebarContent = document.getElementById('student-dashboard-sidebar-content');
       const routeSection = normalizeAppRoute().section;
+      const isGameRoute = routeSection === 'game';
       const isClassRoute = routeSection === 'class' || routeSection === 'timetable';
       const isTestBankRoute = routeSection === 'test-bank';
       const isStudyToolsRoute = routeSection === 'study-tools' || routeSection === 'flashcards';
-      const activeTopTab = isTestBankRoute ? 'test-bank' : isClassRoute ? 'class' : isStudyToolsRoute ? 'study-tools' : 'dashboard';
+      const activeTopTab = isGameRoute ? 'game' : isTestBankRoute ? 'test-bank' : isClassRoute ? 'class' : isStudyToolsRoute ? 'study-tools' : 'dashboard';
       if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
           document.querySelectorAll('[data-student-top-tab]').forEach(tabBtn => {
               const isActive = tabBtn.getAttribute('data-student-top-tab') === activeTopTab;
@@ -528,7 +529,11 @@
           window.navigateAppRoute('student/test-bank');
       };
       const studyToolsSection = document.getElementById('student-study-tools-section');
-      overviewSection?.classList.toggle('hidden', isClassRoute || isTestBankRoute || isStudyToolsRoute);
+      const gameHomeSection = document.getElementById('student-game-home-section');
+      const showGameHome = !isClassRoute && !isTestBankRoute && !isStudyToolsRoute;
+      gameHomeSection?.classList.toggle('hidden', !showGameHome);
+      if (showGameHome && typeof window.renderInlineGameRoadmap === 'function') window.renderInlineGameRoadmap();
+      overviewSection?.classList.toggle('hidden', isClassRoute || isTestBankRoute || isStudyToolsRoute || isGameRoute);
       classOverviewSection?.classList.toggle('hidden', !isClassRoute);
       testBankSection?.classList.toggle('hidden', !isTestBankRoute);
       studyToolsSection?.classList.toggle('hidden', !isStudyToolsRoute);

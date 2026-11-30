@@ -553,7 +553,7 @@
       // ✨ SMART RESTORE: Read memory to see where the teacher was before refreshing
       const savedSub = sessionStorage.getItem('lms_grading_sub');
       const savedTest = sessionStorage.getItem('lms_editing_test');
-      let savedTab = sessionStorage.getItem('lms_teacher_tab') || 'overview';
+      let savedTab = sessionStorage.getItem('lms_teacher_tab') || 'gamemaster';
       if (savedTab === 'payments' && !isAdmin) savedTab = 'overview';
 
       if (savedSub && currentUser.role === 'teacher') {

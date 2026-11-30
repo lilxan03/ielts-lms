@@ -1905,7 +1905,10 @@
       <!-- Always-Visible Student Horizontal Quick Navigation Bar -->
       <nav id="student-top-nav" class="max-w-[1400px] mx-auto mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4 relative z-10" aria-label="Điều hướng học viên">
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button type="button" data-student-top-tab="dashboard" onclick="window.navigateFromSidebar('student','student/dashboard')" class="inline-flex items-center gap-2 rounded-xl bg-white text-blue-950 px-3.5 py-2 text-xs sm:text-sm font-black shadow-sm transition">
+          <button type="button" data-student-top-tab="game" onclick="window.navigateFromSidebar('student','student/game')" class="inline-flex items-center gap-2 rounded-xl bg-amber-400 text-slate-950 px-3.5 py-2 text-xs sm:text-sm font-black shadow-sm transition">
+            <span>🗺️</span><span>Game Roadmap</span>
+          </button>
+          <button type="button" data-student-top-tab="dashboard" onclick="window.navigateFromSidebar('student','student/dashboard')" class="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-bold transition">
             <span>🏠</span><span data-student-en="Overview" data-student-vi="Tổng quan">Overview</span>
           </button>
           <button type="button" data-student-top-tab="test-bank" onclick="window.navigateFromSidebar('student','student/test-bank')" class="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-bold transition">
@@ -1937,11 +1940,11 @@
         <button type="button" class="app-sidebar-toggle w-9 h-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" onclick="window.closeAppSidebar('student')" aria-label="Close navigation menu">✕</button>
       </div>
       <nav class="flex flex-col gap-1 p-3">
+        <button type="button" class="app-sidebar-link" data-sidebar-item="student-game" onclick="window.navigateFromSidebar('student','student/game')"><span>🗺️</span><span class="sidebar-label">Game Roadmap</span></button>
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-dashboard" onclick="window.navigateFromSidebar('student','student/dashboard')"><span>🏠</span><span class="sidebar-label" data-student-en="Overview" data-student-vi="Tổng quan">Overview</span></button>
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-test-bank" onclick="window.navigateFromSidebar('student','student/test-bank')"><span>📚</span><span class="sidebar-label" data-student-en="Test Bank" data-student-vi="Ngân hàng đề">Test Bank</span></button>
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-class" onclick="window.navigateFromSidebar('student','student/class')"><span>🏫</span><span class="sidebar-label" data-student-en="Class" data-student-vi="Lớp học">Class</span></button>
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-study-tools" onclick="window.navigateFromSidebar('student','student/study-tools')"><span>🧠</span><span class="sidebar-label" data-student-en="Study Tools" data-student-vi="Công cụ học tập">Study Tools</span></button>
-        <button type="button" class="app-sidebar-link" data-sidebar-item="student-game" onclick="window.navigateFromSidebar('student','student/game')"><span>🗺️</span><span class="sidebar-label">Game Roadmap</span></button>
         <button type="button" class="app-sidebar-link" onclick="window.closeAppSidebar('student'); window.openStudentProfile()"><span>⚙️</span><span class="sidebar-label">Profile & Goals</span></button>
       </nav>
     </aside>
@@ -2025,6 +2028,18 @@
 
       <!-- MAIN DASHBOARD GRID -->
     <div id="student-main-content" class="grid grid-cols-1 lg:grid-cols-12 gap-4 xl:gap-5 hidden animate-fade-in-up items-start">
+          <section id="student-game-home-section" class="col-span-full bg-white border border-indigo-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-5 py-5 sm:px-7 text-white flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-[10px] font-black uppercase tracking-[0.22em] text-amber-300">Spiral-Curriculum LMS · Player Mode</p>
+                <h2 class="mt-1 text-xl sm:text-2xl font-black tracking-tight">🗺️ Game Roadmap &amp; Skill Tree</h2>
+                <p class="mt-1 text-xs sm:text-sm text-indigo-100/80">Chinh phục Quest (Briefing → Crafting → Combat), thu thập Loot và vượt Boss Fight để mở khoá Tier mới.</p>
+              </div>
+              <button type="button" onclick="window.renderInlineGameRoadmap?.(true)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-black text-white transition">↻ Làm mới</button>
+            </div>
+            <div id="student-game-home-body" class="p-4 sm:p-6 bg-slate-50 space-y-5"></div>
+          </section>
+
           <section id="student-overview-section" class="col-span-full bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
             <div class="relative overflow-hidden border-b border-blue-100 bg-gradient-to-r from-blue-50 via-white to-indigo-50 px-5 py-5 sm:px-7">
               <div class="absolute -right-8 -top-12 h-36 w-36 rounded-full bg-blue-200/30 blur-2xl pointer-events-none"></div>
@@ -2313,13 +2328,13 @@
         <button type="button" class="app-sidebar-toggle w-9 h-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" onclick="window.closeAppSidebar('teacher')" aria-label="Close navigation menu">✕</button>
       </div>
       <nav class="flex flex-col gap-1 p-3">
+        <button type="button" id="tab-btn-gamemaster" class="app-sidebar-link" data-sidebar-item="teacher-gamemaster" onclick="window.navigateFromSidebar('teacher','teacher/gamemaster')"><span>🎮</span><span class="sidebar-label">Game Master</span></button>
         <button type="button" id="tab-btn-overview" class="app-sidebar-link" data-sidebar-item="teacher-overview" onclick="window.navigateFromSidebar('teacher','teacher/overview')"><span>📊</span><span class="sidebar-label">Overview</span></button>
         <button type="button" id="tab-btn-bank" class="app-sidebar-link is-active" data-sidebar-item="teacher-bank" onclick="window.navigateFromSidebar('teacher','teacher/bank/tests')"><span>📚</span><span class="sidebar-label">Test Bank</span></button>
         <button type="button" id="sidebar-btn-classes" class="app-sidebar-link" data-sidebar-item="teacher-classes" onclick="window.navigateFromSidebar('teacher','teacher/bank/classes')"><span>👥</span><span class="sidebar-label">Classes & Subs</span></button>
         <button type="button" id="tab-btn-students" class="app-sidebar-link" data-sidebar-item="teacher-students" onclick="window.navigateFromSidebar('teacher','teacher/students')"><span>🎓</span><span class="sidebar-label">Students</span></button>
         <button type="button" id="tab-btn-payments" class="app-sidebar-link" data-sidebar-item="teacher-payments" onclick="window.navigateFromSidebar('teacher','teacher/payments')"><span>💳</span><span class="sidebar-label">Payments</span></button>
         <button type="button" id="tab-btn-timetable" class="app-sidebar-link" data-sidebar-item="teacher-timetable" onclick="window.navigateFromSidebar('teacher','teacher/timetable')"><span>🗓️</span><span class="sidebar-label">Timetable</span></button>
-        <button type="button" id="tab-btn-gamemaster" class="app-sidebar-link" data-sidebar-item="teacher-gamemaster" onclick="window.navigateFromSidebar('teacher','teacher/gamemaster')"><span>🎮</span><span class="sidebar-label">Game Master</span></button>
         <button type="button" id="tab-btn-landing" class="app-sidebar-link" data-sidebar-item="teacher-landing" onclick="window.navigateFromSidebar('teacher','teacher/landing')"><span>🌐</span><span class="sidebar-label">Landing Page</span></button>
       </nav>
     </aside>
