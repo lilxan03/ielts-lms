@@ -1941,6 +1941,7 @@
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-test-bank" onclick="window.navigateFromSidebar('student','student/test-bank')"><span>📚</span><span class="sidebar-label" data-student-en="Test Bank" data-student-vi="Ngân hàng đề">Test Bank</span></button>
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-class" onclick="window.navigateFromSidebar('student','student/class')"><span>🏫</span><span class="sidebar-label" data-student-en="Class" data-student-vi="Lớp học">Class</span></button>
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-study-tools" onclick="window.navigateFromSidebar('student','student/study-tools')"><span>🧠</span><span class="sidebar-label" data-student-en="Study Tools" data-student-vi="Công cụ học tập">Study Tools</span></button>
+        <button type="button" class="app-sidebar-link" data-sidebar-item="student-game" onclick="window.navigateFromSidebar('student','student/game')"><span>🗺️</span><span class="sidebar-label">Game Roadmap</span></button>
         <button type="button" class="app-sidebar-link" onclick="window.closeAppSidebar('student'); window.openStudentProfile()"><span>⚙️</span><span class="sidebar-label">Profile & Goals</span></button>
       </nav>
     </aside>
@@ -3346,6 +3347,20 @@
   </div>
 
   <!-- ✨ GLOBAL: Flashcard Immersive Modal (Student) -->
+  <div id="game-roadmap-panel" class="hidden fixed inset-0 bg-slate-900/80 z-[800] flex items-center justify-center backdrop-blur-md md:p-6 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="game-roadmap-title">
+    <div class="bg-slate-50 md:rounded-[2rem] shadow-2xl flex flex-col w-full max-w-5xl h-full md:h-[90vh] overflow-hidden border border-slate-200">
+      <div class="p-5 md:p-6 bg-gradient-to-r from-slate-900 to-indigo-900 flex justify-between items-center shrink-0 shadow-md">
+        <div>
+          <h2 id="game-roadmap-title" class="font-black text-xl md:text-2xl text-white tracking-tight">🗺️ Game Roadmap</h2>
+          <p class="text-xs text-white/70 mt-1">Hoàn thành Quest, vượt Boss Fight để mở khoá Tier tiếp theo.</p>
+        </div>
+        <button type="button" onclick="window.closeAppRouteView()" class="text-white/70 hover:text-white font-black text-4xl leading-none" aria-label="Đóng">&times;</button>
+      </div>
+      <p id="game-roadmap-hint" class="px-5 pt-3 text-sm font-bold text-indigo-700" aria-live="polite"></p>
+      <div id="game-roadmap-body" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-5"></div>
+    </div>
+  </div>
+
   <div id="student-fc-panel" class="hidden fixed inset-0 bg-slate-900/80 z-[800] flex items-center justify-center backdrop-blur-md md:p-6 animate-fade-in">
     <div class="bg-white md:rounded-[2rem] shadow-2xl flex flex-col w-full max-w-5xl h-full md:h-[90vh] overflow-hidden border border-slate-200 animate-scale-up">
       <div class="p-5 md:p-6 bg-gradient-to-r from-indigo-700 to-blue-800 flex justify-between items-center shrink-0 z-20 shadow-md">
@@ -3438,6 +3453,8 @@
   <script src="js/class-schedules.js"></script>
   <script src="js/templates.js"></script>
   <script src="js/latex-import.js"></script>
+  <script src="js/game-engine.js"></script>
+  <script src="js/game-roadmap.js"></script>
 <!-- SECURITY: Anti-Inspect and View Source Protection -->
   <script src="js/admin-actions.js"></script>
 <script type="module" src="js/app-events.js"></script>

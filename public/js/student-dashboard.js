@@ -1273,6 +1273,7 @@
         if (route.section !== 'history') document.getElementById('student-history-modal')?.classList.add('hidden');
         if (route.section !== 'flashcards') document.getElementById('student-fc-panel')?.classList.add('hidden');
         if (route.section !== 'leaderboard') document.getElementById('test-leaderboard-modal')?.classList.add('hidden');
+        if (route.section !== 'game') document.getElementById('game-roadmap-panel')?.classList.add('hidden');
         document.getElementById('chat-panel')?.classList.add('hidden');
         if (route.section !== 'peer-review' && route.section !== 'leaderboard') document.getElementById('custom-modal')?.classList.add('hidden');
         if (route.section === 'hall-of-fame') {
@@ -1387,7 +1388,7 @@
         if (route.section === 'timetable' || route.section === 'class') {
           if (typeof window.renderStudentDashboard === 'function') window.renderStudentDashboard();
           requestAnimationFrame(() => document.getElementById('student-schedule-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-        } else if (route.section === 'dashboard' || !['class', 'test-bank', 'study-tools', 'history', 'flashcards', 'peer-review', 'leaderboard', 'review', 'timetable'].includes(route.section)) {
+        } else if (route.section === 'dashboard' || !['class', 'test-bank', 'study-tools', 'history', 'flashcards', 'peer-review', 'leaderboard', 'review', 'timetable', 'game'].includes(route.section)) {
           route = { role: 'student', section: 'dashboard' };
           if (typeof window.renderStudentDashboard === 'function') window.renderStudentDashboard();
         } else if (route.section === 'study-tools') {
@@ -1409,6 +1410,9 @@
             }
             window.showPeerReviewList();
           }
+        } else if (route.section === 'game') {
+          if (typeof window.renderStudentDashboard === 'function') window.renderStudentDashboard();
+          if (typeof window.openGameRoadmap === 'function') window.openGameRoadmap();
         } else if (route.section === 'leaderboard') {
           window.showLeaderboardModal();
         } else if (route.section === 'review') {
@@ -1450,6 +1454,8 @@
         document.getElementById('student-fc-panel')?.classList.add('hidden');
       } else if (route.section === 'history') {
         document.getElementById('student-history-modal')?.classList.add('hidden');
+      } else if (route.section === 'game') {
+        document.getElementById('game-roadmap-panel')?.classList.add('hidden');
       } else if (route.section === 'leaderboard') {
         document.getElementById('custom-modal')?.classList.add('hidden');
         document.getElementById('test-leaderboard-modal')?.classList.add('hidden');

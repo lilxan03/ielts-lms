@@ -129,7 +129,98 @@
         });
     }
 
+    // ---------------- Unlock engine (Phase 2) ----------------
+    // progress: { [questId]: { status: 'in_progress'|'completed', best_accuracy: 0..1 } }
+
+    function questTitle(quests, id) {
+        const found = (quests || []).find(q => q.id === id);
+        return found ? found.title : id;
+    }
+
+    function isCompleted(progress, questId, minAccuracy) {
+        const p = progress && progress[questId];
+        if (!p || p.status !== 'completed') return false;
+        return (Number(p.best_accuracy) || 0) >= (Number(minAccuracy) || 0);
+    }
+
+    /** Evaluates one unlock_condition. Returns { met, reason_vi }. */
+    function evaluateCondition(condition, quest, quests, progress) {
+        const c = condition || { type: 'none' };
+        const min = Number(c.min_accuracy) || 0;
+        const pct = Math.round(min * 100);
+        if (c.type === 'none') return { met: true, reason_vi: '' };
+        if (c.type === 'previous_quest') {
+            const met = isCompleted(progress, c.quest_id, min);
+            return { met, reason_vi: met ? '' : `Hoàn thành "${questTitle(quests, c.quest_id)}"${pct ? ` với độ chính xác ≥ ${pct}%` : ''}` };
+        }
+        if (c.type === 'all_quests_completed') {
+            const missing = (c.quest_ids || []).filter(id => !isCompleted(progress, id, min));
+            return { met: !missing.length, reason_vi: missing.length ? `Hoàn thành: ${missing.map(id => questTitle(quests, id)).join(', ')}${pct ? ` (≥ ${pct}%)` : ''}` : '' };
+        }
+        if (c.type === 'min_accuracy') {
+            const done = (quests || []).filter(q => q.tier_id === quest.tier_id && !q.is_boss_fight && !q.is_side_quest && progress && progress[q.id] && progress[q.id].status === 'completed');
+            const avg = done.length ? done.reduce((s, q) => s + (Number(progress[q.id].best_accuracy) || 0), 0) / done.length : 0;
+            const met = done.length > 0 && avg >= min;
+            return { met, reason_vi: met ? '' : `Cần độ chính xác trung bình ≥ ${pct}% trong Tier này` };
+        }
+        return { met: false, reason_vi: 'Điều kiện mở khoá không hợp lệ' };
+    }
+
+    function bossOf(tierId, quests) {
+        return (quests || []).find(q => q.tier_id === tierId && q.is_boss_fight);
+    }
+
+    /** Returns { unlocked, reason_vi } for a tier. */
+    function evaluateTierUnlock(tier, tiers, quests, progress) {
+        const rule = (tier && tier.unlock_rules) || { type: 'none' };
+        if (rule.type === 'none') return { unlocked: true, reason_vi: '' };
+        if (rule.type === 'boss_fight_passed') {
+            const prevTier = (tiers || []).find(t => t.id === rule.tier_id);
+            const boss = bossOf(rule.tier_id, quests);
+            if (!boss) return { unlocked: false, reason_vi: 'Tier trước chưa có Boss Fight' };
+            const ok = isCompleted(progress, boss.id, rule.min_accuracy);
+            const pct = Math.round((Number(rule.min_accuracy) || 0) * 100);
+            return { unlocked: ok, reason_vi: ok ? '' : `Vượt qua Boss Fight của ${prevTier ? prevTier.name : 'Tier trước'}${pct ? ` (≥ ${pct}%)` : ''}` };
+        }
+        return { unlocked: false, reason_vi: 'Điều kiện mở khoá không hợp lệ' };
+    }
+
+    /**
+     * Computes the whole roadmap state. Pure.
+     * Returns [{ tier, state: 'locked'|'unlocked'|'completed', reason_vi, quests:[{quest, state, reason_vi}] }]
+     */
+    function computeRoadmap(tiers, quests, progress) {
+        const prog = progress || {};
+        return [...(tiers || [])].sort((a, b) => a.order - b.order).map(tier => {
+            const tierUnlock = evaluateTierUnlock(tier, tiers, quests, prog);
+            const tierQuests = (quests || []).filter(q => q.tier_id === tier.id).sort((a, b) => a.order - b.order);
+            const questStates = tierQuests.map(quest => {
+                if (isCompleted(prog, quest.id, 0)) return { quest, state: 'completed', reason_vi: '' };
+                if (!tierUnlock.unlocked) return { quest, state: 'locked', reason_vi: tierUnlock.reason_vi };
+                const cond = evaluateCondition(quest.unlock_condition, quest, quests, prog);
+                return { quest, state: cond.met ? 'unlocked' : 'locked', reason_vi: cond.reason_vi };
+            });
+            const boss = tierQuests.find(q => q.is_boss_fight);
+            const bossDone = boss ? isCompleted(prog, boss.id, 0) : false;
+            const required = tierQuests.filter(q => !q.is_side_quest && !q.is_boss_fight);
+            const allRequiredDone = required.every(q => isCompleted(prog, q.id, 0));
+            let state = 'locked';
+            if (tierUnlock.unlocked) state = (bossDone && allRequiredDone) ? 'completed' : 'unlocked';
+            return { tier, state, reason_vi: tierUnlock.reason_vi, quests: questStates };
+        });
+    }
+
+    /** Can the student open this quest? */
+    function canStartQuest(questId, tiers, quests, progress) {
+        for (const entry of computeRoadmap(tiers, quests, progress)) {
+            const hit = entry.quests.find(item => item.quest.id === questId);
+            if (hit) return hit.state !== 'locked';
+        }
+        return false;
+    }
+
     return Object.freeze({
+        evaluateCondition, evaluateTierUnlock, computeRoadmap, canStartQuest,
         STAGES, SUBMISSION_STATUSES, LOOT_MIN, LOOT_MAX, COMBAT_MIN_LOOT_USED,
         TIERS, LEVEL_XP, levelFromXp, applySkillResult, validateQuest, findLootUsed
     });
