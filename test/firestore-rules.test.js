@@ -303,6 +303,77 @@ test('staff retain access to all tests, classes, schedules, and submissions', as
   await assertSucceeds(getDocs(collection(db, 'submissions')));
 });
 
+const gameSubmission = (overrides = {}) => ({
+  uid: 'alice-uid',
+  quest_id: 'quest-1',
+  stage: 'COMBAT',
+  attempt_number: 1,
+  status: 'submitted',
+  text: 'My essay',
+  loot_used: [],
+  band: null,
+  teacher_feedback: null,
+  ...overrides
+});
+
+test('game content is readable by signed-in users but writable only by staff', async () => {
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'game_tiers/t1'), { name: 'Tier 1' });
+  });
+  const student = testEnv.authenticatedContext('alice-uid').firestore();
+  const teacher = testEnv.authenticatedContext('teacher-uid').firestore();
+  await assertSucceeds(getDoc(doc(student, 'game_tiers/t1')));
+  await assertFails(getDoc(doc(testEnv.unauthenticatedContext().firestore(), 'game_tiers/t1')));
+  await assertFails(setDoc(doc(student, 'game_tiers/t2'), { name: 'Hack' }));
+  await assertFails(setDoc(doc(student, 'game_quests/q1'), { title: 'Hack' }));
+  await assertSucceeds(setDoc(doc(teacher, 'game_quests/q1'), { title: 'Quest' }));
+});
+
+test('game progress and vocab bank are private to the owner, staff can read', async () => {
+  const alice = testEnv.authenticatedContext('alice-uid').firestore();
+  const teacher = testEnv.authenticatedContext('teacher-uid').firestore();
+  await assertSucceeds(setDoc(doc(alice, 'game_skill_progress/alice-uid/skills/writing'), { level: 3 }));
+  await assertFails(setDoc(doc(alice, 'game_skill_progress/alice-uid/skills/writing'), { level: 6 }));
+  await assertFails(setDoc(doc(alice, 'game_skill_progress/bob-uid/skills/writing'), { level: 1 }));
+  await assertSucceeds(setDoc(doc(alice, 'game_vocab_bank/alice-uid/items/i1'), { text: 'word', note: 'n' }));
+  await assertFails(setDoc(doc(alice, 'game_vocab_bank/alice-uid/items/i2'), { text: 'x'.repeat(501) }));
+  await assertSucceeds(setDoc(doc(alice, 'game_quest_progress/alice-uid/quests/q1'), { status: 'done' }));
+  const bob = testEnv.authenticatedContext('bob-uid').firestore();
+  await assertFails(getDoc(doc(bob, 'game_skill_progress/alice-uid/skills/writing')));
+  await assertFails(getDoc(doc(bob, 'game_vocab_bank/alice-uid/items/i1')));
+  await assertSucceeds(getDoc(doc(teacher, 'game_skill_progress/alice-uid/skills/writing')));
+  await assertSucceeds(deleteDoc(doc(alice, 'game_vocab_bank/alice-uid/items/i1')));
+});
+
+test('game submissions: students cannot self-grade/complete; revive flow is staff-triggered', async () => {
+  const alice = testEnv.authenticatedContext('alice-uid').firestore();
+  const bob = testEnv.authenticatedContext('bob-uid').firestore();
+  const teacher = testEnv.authenticatedContext('teacher-uid').firestore();
+  const ref = doc(alice, 'game_submissions/s1');
+
+  await assertSucceeds(setDoc(ref, gameSubmission()));
+  await assertFails(setDoc(doc(alice, 'game_submissions/s2'), gameSubmission({ status: 'completed' })));
+  await assertFails(setDoc(doc(alice, 'game_submissions/s3'), gameSubmission({ band: 9 })));
+  await assertFails(setDoc(doc(alice, 'game_submissions/s4'), gameSubmission({ uid: 'bob-uid' })));
+  await assertFails(setDoc(doc(alice, 'game_submissions/s5'), gameSubmission({ text: 'x'.repeat(20001) })));
+  await assertSucceeds(getDoc(ref));
+  await assertFails(getDoc(doc(bob, 'game_submissions/s1')));
+
+  // Student cannot update while merely 'submitted'
+  await assertFails(updateDoc(ref, { status: 'completed', band: 9 }));
+  await assertFails(updateDoc(ref, { attempt_number: 2 }));
+
+  // Staff triggers revive
+  await assertSucceeds(updateDoc(doc(teacher, 'game_submissions/s1'), { status: 'revive_requested', band: 5.5, teacher_feedback: 'Fix it' }));
+
+  // Student resubmits correctly
+  await assertFails(updateDoc(ref, { status: 'submitted' })); // attempt not incremented
+  await assertFails(updateDoc(ref, { status: 'completed', attempt_number: 2 }));
+  await assertFails(updateDoc(ref, { status: 'submitted', attempt_number: 2, band: 9 }));
+  await assertSucceeds(updateDoc(ref, { status: 'submitted', attempt_number: 2, text: 'Better essay' }));
+  await assertFails(updateDoc(ref, { status: 'submitted', attempt_number: 3 }));
+});
+
 test('students can submit HKD tax payer fields with a pending tuition notification but cannot self-approve payment', async () => {
   await testEnv.withSecurityRulesDisabled(async context => {
     await setDoc(doc(context.firestore(), 'users/alice'), {

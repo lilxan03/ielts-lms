@@ -56,6 +56,18 @@ service cloud.firestore {
     // 12. game_leaderboards/{recordId}
     //     - Study game records { id, student, listId, time, date }; create-only for paid
     //       students; update and delete restricted to staff.
+     //
+     // 13. game_tiers/{tierId}, game_quests/{questId}
+     //     - Gamified-LMS content; read by any signed-in user, write by staff only.
+     //
+     // 14. game_skill_progress/{uid}/skills/{questType},
+     //     game_quest_progress/{uid}/quests/{questId}, game_vocab_bank/{uid}/items/{itemId}
+     //     - Per-student game state; owner full access with type/size validation, staff read.
+     //
+     // 15. game_submissions/{id}
+     //     - Combat submissions { uid, quest_id, stage, attempt_number, status, text,
+     //       loot_used, band, teacher_feedback }. Students create as 'submitted' without
+     //       grades and may only resubmit after staff set 'revive_requested'.
     // ===============================================================
 
     function signedIn() {
@@ -608,6 +620,119 @@ service cloud.firestore {
           && request.resource.data.listId.size() <= 120
           && request.resource.data.date is number);
       allow update, delete: if isStaff();
+    }
+
+    // ---------------- Gamified LMS ----------------
+
+    function gameStr(data, field, maxLen) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function validGameSkill() {
+      let data = request.resource.data;
+      return data.keys().size() <= 30
+        && (!('level' in data) || (data.level is int && data.level >= 1 && data.level <= 5))
+        && gameStr(data, 'quest_type', 500)
+        && gameStr(data, 'uid', 128);
+    }
+
+    function validGameQuestProgress() {
+      let data = request.resource.data;
+      return data.keys().size() <= 30
+        && gameStr(data, 'quest_id', 500)
+        && gameStr(data, 'status', 500)
+        && gameStr(data, 'uid', 128);
+    }
+
+    function validGameVocabItem() {
+      let data = request.resource.data;
+      return data.keys().size() <= 20
+        && gameStr(data, 'text', 500)
+        && gameStr(data, 'note', 500)
+        && gameStr(data, 'quest_id', 500)
+        && gameStr(data, 'source', 500);
+    }
+
+    function validGameSubmissionShape() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'uid', 'quest_id', 'stage', 'attempt_number', 'status', 'text',
+          'loot_used', 'band', 'teacher_feedback', 'created_at', 'updated_at'
+        ])
+        && data.get('uid', null) is string
+        && data.get('quest_id', null) is string
+        && data.quest_id.size() <= 200
+        && data.get('stage', null) == 'COMBAT'
+        && data.get('attempt_number', null) is int
+        && data.attempt_number >= 1
+        && data.get('status', null) in ['submitted', 'revive_requested', 'completed']
+        && data.get('text', null) is string
+        && data.text.size() <= 20000
+        && data.get('loot_used', []) is list
+        && data.get('loot_used', []).size() <= 20
+        && (data.get('band', null) == null || data.band is number)
+        && gameStr(data, 'teacher_feedback', 20000);
+    }
+
+    function studentGameSubmissionCreate() {
+      let data = request.resource.data;
+      return validGameSubmissionShape()
+        && data.uid == request.auth.uid
+        && data.status == 'submitted'
+        && data.get('band', null) == null
+        && data.get('teacher_feedback', null) == null;
+    }
+
+    function studentGameSubmissionRevive() {
+      let data = request.resource.data;
+      let old = resource.data;
+      return validGameSubmissionShape()
+        && old.get('uid', null) == request.auth.uid
+        && old.get('status', null) == 'revive_requested'
+        && data.status == 'submitted'
+        && data.attempt_number == old.attempt_number + 1
+        && data.uid == old.uid
+        && data.quest_id == old.quest_id
+        && data.stage == old.stage
+        && data.get('band', null) == old.get('band', null)
+        && data.get('teacher_feedback', null) == old.get('teacher_feedback', null);
+    }
+
+    match /game_tiers/{tierId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isStaff();
+    }
+
+    match /game_quests/{questId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isStaff();
+    }
+
+    match /game_skill_progress/{uid}/skills/{questType} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow create, update: if signedIn() && request.auth.uid == uid && validGameSkill();
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /game_quest_progress/{uid}/quests/{questId} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow create, update: if signedIn() && request.auth.uid == uid && validGameQuestProgress();
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /game_vocab_bank/{uid}/items/{itemId} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow create, update: if signedIn() && request.auth.uid == uid && validGameVocabItem();
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /game_submissions/{id} {
+      allow read: if signedIn() && (resource.data.get('uid', null) == request.auth.uid || isStaff());
+      allow create: if signedIn() && (isStaff() || studentGameSubmissionCreate());
+      allow update: if signedIn() && (isStaff() || studentGameSubmissionRevive());
+      allow delete: if isStaff();
     }
 
     match /{document=**} {
