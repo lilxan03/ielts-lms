@@ -1,3 +1,4 @@
+    const ADMIN_STUDENT_DEMO_KEY = 'lms_admin_student_demo';
     let studentTestAccessSyncPromise = Promise.resolve();
     let studentTestAccessInitialized = false;
     let inheritedClassAssignmentsSyncPromise = Promise.resolve();
@@ -242,6 +243,12 @@
     window.bootLMS = async function() {
         try {
             document.getElementById('cloud-loader-text').textContent = "Initializing App...";
+            if (currentUser?.isDemo && sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY) && !window.isAdminUser?.()) {
+                throw new Error('The saved student demo is no longer authorized for this account.');
+            }
+            const isAdminStudentDemo = currentUser?.isDemo
+                && sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY)
+                && window.isAdminUser?.();
             
             // Only teachers can seed initial data; student Rules do not allow querying users.
             if (currentUser?.role === 'teacher') {
@@ -258,7 +265,7 @@
 
             // 2. Attach PUBLIC real-time listeners (Safe data everyone needs to see)
             await Promise.all([
-                currentUser?.role === 'student'
+                currentUser?.role === 'student' && !isAdminStudentDemo
                   ? Promise.resolve()
                   : waitForInitialSnapshot('tests', window.fsCollection(window.db, window.fPath('tests')), snap => {
                       TEST_BANK = snap.docs.map(d => d.data());
@@ -266,7 +273,7 @@
                   }),
                 waitForInitialSnapshot(
                   'classes',
-                  currentUser?.role === 'student'
+                  currentUser?.role === 'student' && !isAdminStudentDemo
                     ? window.fsQuery(
                         window.fsCollection(window.db, window.fPath('classes')),
                         window.fsWhere('enrolledStudents', 'array-contains', currentUser.user)
@@ -785,7 +792,12 @@
 
         const isAdminEmail = [currentUser.email, currentUser.user, window.auth?.currentUser?.email]
             .some(email => typeof email === 'string' && email.trim().toLowerCase() === 'lyquockhanh03@gmail.com');
-        if (currentUser.role === 'teacher' || isAdminEmail) {
+        const isAdminStudentDemo = currentUser.isDemo
+            && sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY)
+            && window.isAdminUser?.();
+        window.isAdminStudentDemo = Boolean(isAdminStudentDemo);
+        document.getElementById('student-demo-banner')?.classList.toggle('hidden', !isAdminStudentDemo);
+        if ((currentUser.role === 'teacher' || isAdminEmail) && !isAdminStudentDemo) {
             openEditor();
         } else { 
             // ✨ SMART RESTORE: Did the student refresh while reviewing a test?
@@ -978,6 +990,7 @@
     }
 
     function prepareDemoSession(user = currentUser) {
+      window.isLocalStudentDemo = true;
       const demoUser = {
         ...(user?.isDemo ? user : {}),
         user: 'demo_student',
@@ -1028,6 +1041,99 @@
       CHAT_MESSAGES = [];
       return demoUser;
     }
+
+    window.startAdminStudentDemo = function() {
+      if (!currentUser || currentUser.role !== 'teacher' || !window.isAdminUser?.()) {
+        window.showToast?.('Access restricted', 'Only the administrator account can open the student demo.', 'error');
+        return false;
+      }
+
+      const returnState = {
+        profile: sanitizeUserProfile(currentUser),
+        route: window.location.hash || '#/teacher/bank/tests'
+      };
+      try {
+        sessionStorage.setItem(ADMIN_STUDENT_DEMO_KEY, JSON.stringify(returnState));
+        prepareDemoSession({ isDemo: true });
+        sessionStorage.setItem('ielts_session', JSON.stringify(currentUser));
+        window.isAdminStudentDemo = true;
+        document.getElementById('student-demo-banner')?.classList.remove('hidden');
+        window.initStudentDashboard?.();
+        window.navigateAppRoute('student/dashboard', true);
+        return true;
+      } catch (error) {
+        console.error('Unable to start the administrator student demo:', error);
+        sessionStorage.removeItem(ADMIN_STUDENT_DEMO_KEY);
+        window.isLocalStudentDemo = false;
+        window.isAdminStudentDemo = false;
+        currentUser = returnState.profile;
+        sessionStorage.setItem('ielts_session', JSON.stringify(currentUser));
+        window.showToast?.('Student demo unavailable', error.message || 'Please try again.');
+        return false;
+      }
+    };
+
+    window.exitAdminStudentDemo = function() {
+      if (!currentUser?.isDemo) return false;
+      let returnState;
+      try {
+        returnState = JSON.parse(sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY) || 'null');
+      } catch (error) {
+        console.error('Unable to restore the administrator session after the student demo:', error);
+        window.showToast?.('Could not return to admin', 'The saved administrator session is invalid.', 'error');
+        return false;
+      }
+      if (!returnState?.profile || returnState.profile.role !== 'teacher' || !window.isAdminUser?.(returnState.profile)) {
+        window.showToast?.('Access restricted', 'The saved administrator session could not be verified.', 'error');
+        return false;
+      }
+
+      currentUser = returnState.profile;
+      sessionStorage.setItem('ielts_session', JSON.stringify(currentUser));
+      sessionStorage.removeItem(ADMIN_STUDENT_DEMO_KEY);
+      window.isLocalStudentDemo = false;
+      window.isAdminStudentDemo = false;
+      window.history.replaceState(
+        { lmsRoute: 'teacher' },
+        '',
+        returnState.route || '#/teacher/bank/tests'
+      );
+      window.location.reload();
+      return true;
+    };
+
+    window.restoreAdminStudentDemoSession = function(authenticatedProfile, firebaseUser) {
+      if (!sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY)) return authenticatedProfile;
+      let returnState;
+      try {
+        returnState = JSON.parse(sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY) || 'null');
+      } catch (error) {
+        console.error('Unable to restore the saved administrator demo session:', error);
+        window.showToast?.('Student demo unavailable', 'The saved administrator session is invalid.', 'error');
+        return authenticatedProfile;
+      }
+
+      const profile = returnState?.profile;
+      if (!profile || profile.role !== 'teacher' || profile.uid !== firebaseUser?.uid ||
+          !window.isAdminUser?.(profile, firebaseUser)) {
+        return authenticatedProfile;
+      }
+
+      let demoProfile = { isDemo: true };
+      try {
+        const savedDemoProfile = JSON.parse(sessionStorage.getItem('ielts_session') || 'null');
+        if (savedDemoProfile?.isDemo && savedDemoProfile.user === 'demo_student') {
+          demoProfile = savedDemoProfile;
+        }
+      } catch (error) {
+        console.error('Unable to restore the saved student demo profile:', error);
+      }
+
+      currentUser = profile;
+      window.isLocalStudentDemo = true;
+      window.isAdminStudentDemo = true;
+      return prepareDemoSession(demoProfile);
+    };
 
     async function handleAuthSubmit() {
       const enteredUsername = document.getElementById('auth-user').value.trim();
@@ -1301,6 +1407,9 @@
         return;
       }
       try {
+        if (currentUser?.isDemo) sessionStorage.removeItem(ADMIN_STUDENT_DEMO_KEY);
+        window.isLocalStudentDemo = false;
+        window.isAdminStudentDemo = false;
         if (window.auth?.currentUser) {
           await window.fsAuthSignOut(window.auth);
         }

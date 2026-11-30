@@ -335,6 +335,57 @@ test('teacher can switch to a read-only student dashboard and return to the save
     assert.equal(elements.get('student-preview-banner').classList.contains('hidden'), true);
 });
 
+test('admin can switch to a local student demo profile and return to the admin session', () => {
+    const { context, storedValues } = createAuthContext();
+    const admin = { user: 'lyquockhanh03@gmail.com', email: 'lyquockhanh03@gmail.com', role: 'teacher', uid: 'admin-uid' };
+    const routeChanges = [];
+    context.currentUser = admin;
+    context.location = { hash: '#/teacher/students', reloadCount: 0 };
+    context.history = {
+        replaceState: (state, title, route) => routeChanges.push({ state, route })
+    };
+    context.location.reload = () => { context.location.reloadCount += 1; };
+    context.CLASSES = [];
+    context.TEST_BANK = [{ id: 'reading-demo', title: 'Reading Demo' }];
+    context.isTemplateClass = () => false;
+    context.isSchedulableClass = () => false;
+    context.isAdminUser = profile => {
+        const account = profile || context.currentUser;
+        return account?.email === 'lyquockhanh03@gmail.com' || account?.user === 'lyquockhanh03@gmail.com';
+    };
+    context.initStudentDashboard = () => {};
+    context.navigateAppRoute = (route, replace) => routeChanges.push({ route, replace });
+
+    context.currentUser = { user: 'teacher_01', role: 'teacher' };
+    assert.equal(context.startAdminStudentDemo(), false);
+    assert.equal(storedValues.has('lms_admin_student_demo'), false);
+
+    context.currentUser = admin;
+    assert.equal(context.startAdminStudentDemo(), true);
+    assert.equal(context.currentUser.user, 'demo_student');
+    assert.equal(context.currentUser.role, 'student');
+    assert.equal(context.currentUser.isDemo, true);
+    assert.equal(context.isLocalStudentDemo, true);
+    assert.equal(JSON.stringify(JSON.parse(storedValues.get('ielts_session'))), JSON.stringify(context.currentUser));
+    assert.equal(routeChanges.at(-1).route, 'student/dashboard');
+    assert.equal(routeChanges.at(-1).replace, true);
+
+    const restoredProfile = context.restoreAdminStudentDemoSession(
+        { user: admin.user, role: 'teacher', uid: admin.uid },
+        { uid: admin.uid, email: admin.email }
+    );
+    assert.equal(restoredProfile.user, 'demo_student');
+    assert.equal(restoredProfile.isDemo, true);
+    assert.equal(context.isLocalStudentDemo, true);
+
+    assert.equal(context.exitAdminStudentDemo(), true);
+    assert.deepEqual(context.currentUser, admin);
+    assert.equal(context.isLocalStudentDemo, false);
+    assert.equal(storedValues.has('lms_admin_student_demo'), false);
+    assert.deepEqual(routeChanges.at(-1).route, '#/teacher/students');
+    assert.equal(context.location.reloadCount, 1);
+});
+
 test('test grammar flashcards use the app lexical grammar data', () => {
     const elements = new Map([
         ['panel-fc-list-select', {

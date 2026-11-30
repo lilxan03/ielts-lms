@@ -43,50 +43,61 @@
                 window.showToast?.('Read-only preview', 'Student data cannot be changed while previewing this dashboard.', 'info');
                 throw error;
             };
+            const assertNoStudentDemoAction = action => {
+                if (!window.isLocalStudentDemo) return;
+                const error = new Error(`This action is not available in the local student demo: ${action}.`);
+                error.code = 'lms/demo-local-only';
+                window.showToast?.('Demo profile', 'This operation is unavailable in the local demo profile.', 'info');
+                throw error;
+            };
+            const assertStudentWriteAllowed = action => {
+                assertNotStudentPreview(action);
+                assertNoStudentDemoAction(action);
+            };
             
             // Expose globally
             window.db = db;
             window.storage = storage;
             window.sRef = ref;
             window.sUpload = (...args) => {
-                assertNotStudentPreview('upload files');
+                assertStudentWriteAllowed('upload files');
                 return uploadBytes(...args);
             };
             window.sGetUrl = getDownloadURL;
             window.fsDoc = doc;
             window.fsSetDoc = (...args) => {
-                assertNotStudentPreview('save data');
+                assertStudentWriteAllowed('save data');
                 return setDoc(...args);
             };
             window.fsGetDoc = getDoc;
             window.fsUpdateDoc = (...args) => {
-                assertNotStudentPreview('update data');
+                assertStudentWriteAllowed('update data');
                 return updateDoc(...args);
             };
             window.fsDeleteField = deleteField;
             window.fsTimestamp = Timestamp;
             window.fsServerTimestamp = serverTimestamp;
             window.fsWriteBatch = database => {
-                assertNotStudentPreview('save data');
+                assertStudentWriteAllowed('save data');
                 const batch = writeBatch(database);
                 return {
                     set(...args) {
-                        assertNotStudentPreview('save data');
+                        assertStudentWriteAllowed('save data');
                         batch.set(...args);
                         return this;
                     },
                     update(...args) {
-                        assertNotStudentPreview('update data');
+                        assertStudentWriteAllowed('update data');
                         batch.update(...args);
                         return this;
                     },
                     delete(...args) {
-                        assertNotStudentPreview('delete data');
+                        assertStudentWriteAllowed('delete data');
                         batch.delete(...args);
                         return this;
                     },
                     commit() {
-                        assertNotStudentPreview('save data');
+                        assertStudentWriteAllowed('save data');
                         return batch.commit();
                     }
                 };
@@ -94,7 +105,7 @@
             window.fsCollection = collection;
             window.fsGetDocs = getDocs;
             window.fsDeleteDoc = (...args) => {
-                assertNotStudentPreview('delete data');
+                assertStudentWriteAllowed('delete data');
                 return deleteDoc(...args);
             };
             window.fsOnSnapshot = onSnapshot;
@@ -112,18 +123,22 @@
             };
             window.fsAuthSignIn = (...args) => {
                 assertNotStudentPreview('sign in');
+                assertNoStudentDemoAction('sign in');
                 return signInWithEmailAndPassword(...args);
             };
             window.fsAuthCreate = (...args) => {
                 assertNotStudentPreview('create accounts');
+                assertNoStudentDemoAction('create accounts');
                 return createUserWithEmailAndPassword(...args);
             };
             window.fsAuthCreateSecondary = (...args) => {
                 assertNotStudentPreview('create accounts');
+                assertNoStudentDemoAction('create accounts');
                 return createUserWithEmailAndPassword(...args);
             };
             window.fsAuthDeleteUser = (...args) => {
                 assertNotStudentPreview('delete accounts');
+                assertNoStudentDemoAction('delete accounts');
                 return deleteUser(...args);
             };
             window.fsAuthSecondarySignOut = (...args) => {
@@ -134,10 +149,12 @@
             window.onAuthStateChanged = onAuthStateChanged;
             window.fsUpdatePassword = (...args) => {
                 assertNotStudentPreview('change passwords');
+                assertNoStudentDemoAction('change passwords');
                 return updatePassword(...args);
             };
             window.fsSendPasswordResetEmail = (...args) => {
                 assertNotStudentPreview('reset passwords');
+                assertNoStudentDemoAction('reset passwords');
                 return sendPasswordResetEmail(...args);
             };
         
@@ -145,6 +162,7 @@
             window.fsGoogleProvider = new GoogleAuthProvider();
             window.fsSignInWithPopup = (...args) => {
                 assertNotStudentPreview('sign in');
+                assertNoStudentDemoAction('sign in');
                 return signInWithPopup(...args);
             };
             
@@ -155,7 +173,7 @@
 
             // NEW: Global Storage Uploader Helper with Timeout Anti-Hang Protection
             window.uploadMediaToStorage = async function(fileOrBlob, pathString, timeoutMs = 3000) {
-                assertNotStudentPreview('upload files');
+                assertStudentWriteAllowed('upload files');
                 const storageRef = window.sRef(window.storage, pathString);
                 
                 const uploadTask = async () => {
@@ -282,6 +300,9 @@
                         const access = await window.loadTrustedAccountAccess(user.uid, user.email);
                         currentUser.accountAccess = access;
                         currentUser.role = access.role;
+                        if (typeof window.restoreAdminStudentDemoSession === 'function') {
+                            currentUser = window.restoreAdminStudentDemoSession(currentUser, user);
+                        }
                         if (currentUser.role === 'student') {
                             currentUser.lastLoginAt = new Date().toISOString();
                             try {
@@ -306,7 +327,8 @@
                         document.getElementById('auth-ui')?.classList.add('hidden');
                         document.getElementById('public-landing-ui')?.classList.add('hidden');
 
-                        if (role === 'teacher' || user.email?.trim().toLowerCase() === window.ADMIN_EMAIL) {
+                        if ((role === 'teacher' || user.email?.trim().toLowerCase() === window.ADMIN_EMAIL)
+                            && !window.isAdminStudentDemo) {
                             document.getElementById('awaiting-approval-ui')?.classList.add('hidden');
                             document.getElementById('student-payment-warning')?.classList.add('hidden');
                             document.getElementById('start-screen')?.classList.add('hidden');

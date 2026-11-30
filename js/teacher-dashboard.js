@@ -549,6 +549,7 @@
     function openEditor() {
       document.getElementById('editor-ui').classList.remove('hidden');
       const isAdmin = typeof window.applyAdminRoleUI === 'function' ? window.applyAdminRoleUI() : false;
+      document.getElementById('editor-student-demo')?.classList.toggle('hidden', !isAdmin);
       
       // ✨ SMART RESTORE: Read memory to see where the teacher was before refreshing
       const savedSub = sessionStorage.getItem('lms_grading_sub');
