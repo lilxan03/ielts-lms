@@ -430,71 +430,323 @@
   <script>
     const SYLLABUS_DATA = {
       foundation: {
-        badge: 'KHÓA 1 • TRÌNH ĐỘ B1 → ĐẦU RA 4.5 – 5.5',
-        title: 'IELTS Foundation — 3 Tháng (12 Tuần • 36 Buổi)',
-        ratioText: 'Tỷ trọng: 70% Reading & Listening (Nạp từ vựng/ngữ pháp & kéo điểm nhanh) • 30% Writing & Speaking nền tảng',
-        rlPct: 70,
-        wsPct: 30,
-        months: [
-          {
-            month: 1,
-            title: 'Tháng 1 (Tuần 1–4 • Buổi 1–12): Xây Gốc Reading & Listening Part 1 + Câu Chuẩn',
-            goal: 'Làm chủ kỹ thuật tách cụm S-V-O (Syntax Chunking), nghe số/tên riêng/ngày tháng Part 1 không sai và trả lời trôi chảy Speaking Part 1.',
-            sessions: [
-              { w: 1, b: 1, mode: 'Live 1', focus: 'Reading Core (70%) + Grammar (30%)', topic: 'Cấu trúc câu & Syntax Chunking', detail: 'Tách Subject – Main Verb – Object trong câu dài IELTS Reading; Skimming tìm ý chính đoạn văn; viết câu đơn & câu ghép chuẩn.' },
-              { w: 1, b: 2, mode: 'Live 2', focus: 'Listening Core (70%) + IPA/Speaking (30%)', topic: 'Spelling, Numbers & Part 1 Form Fill', detail: 'Chuẩn hóa IPA âm cuối; nghe bảng chữ cái, số điện thoại, mã bưu điện, ngày tháng (Part 1); mở rộng câu trả lời Speaking Part 1.' },
-              { w: 1, b: 3, mode: 'LMS Lab 1', focus: 'Thực chiến R & L Tự Chấm', topic: 'Education & Daily Life', detail: 'Micro-Dictation (2 bài bắt tên riêng & số) + Reading Syntax Chunking (Passage 1 ngắn) + Flashcards 30 từ vựng Tuần 1.' },
-              { w: 2, b: 4, mode: 'Live 1', focus: 'Reading Core', topic: 'Scanning & Note/Table Completion', detail: 'Dự đoán từ loại cần điền (Noun/Verb/Adj/Number) và Scanning tìm vị trí thông tin trong Reading Passage 1.' },
-              { w: 2, b: 5, mode: 'Live 2', focus: 'Listening Core + Speaking Part 1', topic: 'Predicting Answers & Self-Correction Traps', detail: 'Đọc trước câu hỏi 30s; bắt bẫy tự sửa thông tin ("Oh wait, make that 15th"); luyện Speaking Part 1 chủ đề Work & Study.' },
-              { w: 2, b: 6, mode: 'LMS Lab 2', focus: 'Thực chiến R & L Tự Chấm', topic: 'Work & Campus', detail: '2 đề Listening Part 1 (tự bắt lỗi chính tả & số ít/nhiều) + 2 bài Reading Gap-fill Passage 1 (13 câu/bài).' },
-              { w: 3, b: 7, mode: 'Live 1', focus: 'Reading Core + Writing Intro', topic: 'True / False / Not Given (Passage 1)', detail: 'Công thức phân biệt rõ False (ngược nghĩa) và Not Given (thiếu dữ kiện); cách viết câu Topic Sentence rõ ý.' },
-              { w: 3, b: 8, mode: 'Live 2', focus: 'Listening Core + Speaking Part 1', topic: 'Places, Accommodation & Number Traps', detail: 'Phân biệt các cặp số dễ nhầm (15 vs 50, 13 vs 30), giá tiền, kích thước trong Listening Part 1; Speaking Part 1 Hometown.' },
-              { w: 3, b: 9, mode: 'LMS Lab 3', focus: 'Thực chiến R & L + Viết Đoạn Ngắn', topic: 'Housing & Cities', detail: '1 Passage Reading (TFNG + Gap-fill) + 1 Micro-Dictation + ghép 1 đoạn văn 90 từ với Scaffolded Writing.' },
-              { w: 4, b: 10, mode: 'Live 1', focus: 'Reading Core', topic: 'Short Answer Questions & Paraphrasing', detail: 'Nhận diện 4 kiểu Paraphrase phổ biến nhất trong Reading; tổng ôn chiến thuật lấy trọn điểm Reading Passage 1.' },
-              { w: 4, b: 11, mode: 'Live 2', focus: 'Listening Core', topic: 'Tăng tốc Listening Part 1 (Mục tiêu 8–10/10)', detail: 'Chạy liền đề Listening Part 1 tốc độ 1.0x; phân tích bảng Signposts & Distractors; ôn phản xạ Speaking Part 1.' },
-              { w: 4, b: 12, mode: 'LMS Lab 4', focus: 'Kiểm tra Cuối Tháng 1 (Progress Test 01)', topic: 'Đánh giá R/L nền tảng', detail: 'Timed Reading Passage 1 + Listening Part 1–2 trên LMS + nộp 1 đoạn Scaffolded Writing & 4 câu ghi âm Speaking Part 1.' }
-            ]
-          },
-          {
-            month: 2,
-            title: 'Tháng 2 (Tuần 5–8 • Buổi 13–24): Chinh Phục Reading Passage 2 & Listening Part 2',
-            goal: 'Xử lý gọn các dạng Map Labelling, Matching Headings, Diagram/Flowchart và làm quen khung Writing Task 1 / Speaking Part 2.',
-            sessions: [
-              { w: 5, b: 13, mode: 'Live 1', focus: 'Reading Core + Writing Task 1 Intro', topic: 'Flowchart/Diagram & Đọc Biểu Đồ', detail: 'Điền từ vào sơ đồ/quy trình trong Reading; cách đọc trục số liệu và viết Introduction + Overview cho Writing Task 1.' },
-              { w: 5, b: 14, mode: 'Live 2', focus: 'Listening Core (Part 2)', topic: 'Monologue Multiple Choice (1 đáp án)', detail: 'Gạch chân từ khóa khác biệt giữa A/B/C trong độc thoại Part 2 và tránh bẫy "nghe thấy từ y hệt" (Word-matching trap).' },
-              { w: 5, b: 15, mode: 'LMS Lab 5', focus: 'Thực chiến R & L Tự Chấm', topic: 'Tourism & Events', detail: '2 bài Listening Part 2 MCQ kèm Transcript Highlights + 1 bài Reading Diagram & TFNG hoàn chỉnh.' },
-              { w: 6, b: 16, mode: 'Live 1', focus: 'Reading Core', topic: 'Matching Headings cơ bản (Passage 1–2)', detail: 'Đọc câu mở đầu – câu chuyển ý – câu kết để nắm Main Idea cho Matching Headings mà không sa đà chi tiết phụ.' },
-              { w: 6, b: 17, mode: 'Live 2', focus: 'Listening Core + Speaking Part 2 Intro', topic: 'Map Labelling & Mô tả địa điểm', detail: '20 cụm từ chỉ vị trí/hướng đi (clockwise, opposite, just past) cho Listening Map; lập dàn ý 1 phút cho Speaking Part 2.' },
-              { w: 6, b: 18, mode: 'LMS Lab 6', focus: 'Thực chiến Map & Headings', topic: 'Town Planning & Places', detail: '2 bài Listening Map Grid/Hotspots + 1 bài Reading Matching Headings kéo thả + 1 bài thu âm Speaking Part 2 Sim (90s).' },
-              { w: 7, b: 19, mode: 'Live 1', focus: 'Reading Core + Writing Task 1', topic: 'Matching Features & Ngôn ngữ Xu hướng', detail: 'Nối tên chuyên gia/địa điểm với phát biểu trong Reading; công thức viết đoạn Body mô tả xu hướng tăng/giảm Task 1.' },
-              { w: 7, b: 20, mode: 'Live 2', focus: 'Listening Core (Part 2)', topic: 'Matching Information (Kéo thả thông tin)', detail: 'Chiến thuật nghe Paraphrase cho dạng nối danh sách A–G trong Listening Part 2 trên trình kéo thả LMS.' },
-              { w: 7, b: 21, mode: 'LMS Lab 7', focus: 'Thực chiến R & L + Task 1', topic: 'Technology & History', detail: '2 bài Listening Matching Drag-and-Drop + Reading Passage 1 & 2 (26 câu / 38 phút) + 1 bài Line Graph 150 từ.' },
-              { w: 8, b: 22, mode: 'Live 1', focus: 'Reading Core + Writing Task 2 Intro', topic: 'Summary Completion & Khung đoạn PEEL', detail: 'Giải dạng Summary Completion (Reading P2); cách viết 1 đoạn Body nghị luận theo công thức P-E-E-L cho Task 2.' },
-              { w: 8, b: 23, mode: 'Live 2', focus: 'Listening Core + Speaking Part 2', topic: 'Chạy liền Part 1 + Part 2 (20 câu)', detail: 'Giữ sự tập trung đạt ≥15/20 câu đúng ở nửa đầu đề Listening; cách kể chuyện quá khứ cho Speaking Part 2.' },
-              { w: 8, b: 24, mode: 'LMS Lab 8', focus: 'Kiểm tra Giữa Khóa (Tháng 2)', topic: 'Mid-Course Assessment (Target 4.5–5.0)', detail: 'Listening Part 1–2 (20 câu) + Reading Passage 1–2 (26 câu) + 1 bài Writing Task 1 + 1 bản thu Speaking Part 2.' }
-            ]
-          },
-          {
-            month: 3,
-            title: 'Tháng 3 (Tuần 9–12 • Buổi 25–36): Mở Rộng Part 3–4 / Passage 3 & Chốt Đầu Ra 5.0–5.5',
-            goal: 'Ăn điểm chắc ở Listening Part 4 & Reading Passage 1–2 (đạt 20–23/40 câu đúng = Band 5.5–6.0 R/L) để kéo Overall đạt 5.0–5.5.',
-            sessions: [
-              { w: 9, b: 25, mode: 'Live 1', focus: 'Reading Core', topic: 'Multiple Choice (1 đáp án) & Chiến thuật P2', detail: 'Khoanh vùng đoạn văn chứa câu hỏi MCQ trong Reading Passage 2 và loại trừ 3 phương án nhiễu.' },
-              { w: 9, b: 26, mode: 'Live 2', focus: 'Listening Core (Part 4)', topic: 'Academic Lecture Note Completion', detail: 'Cách bám theo tiêu đề phụ và từ nối chuyển đoạn của bài giảng Part 4 để điền đúng 1 từ vào chỗ trống.' },
-              { w: 9, b: 27, mode: 'LMS Lab 9', focus: 'Thực chiến Part 4 & Passage 2', topic: 'Nature & Wildlife', detail: '2 bài Micro-Dictation & Note Fill Part 4 + 1 bài Reading Passage 2 hoàn chỉnh bấm giờ 20 phút.' },
-              { w: 10, b: 28, mode: 'Live 1', focus: 'Reading Core + Writing Task 2', topic: 'Nhặt điểm chắc ở Passage 3 & Opinion Essay', detail: 'Chiến thuật ưu tiên làm Gap-fill/TFNG ở Passage 3 trước; hoàn chỉnh bố cục 4 đoạn bài Writing Task 2 cơ bản.' },
-              { w: 10, b: 29, mode: 'Live 2', focus: 'Listening Core (Part 3) + Speaking Part 3 Intro', topic: 'Hội thoại học thuật 2–3 người', detail: 'Phân biệt giọng nhân vật và bắt cụm từ đồng tình/bác bỏ trong Listening Part 3; mở rộng câu trả lời Speaking Part 3.' },
-              { w: 10, b: 30, mode: 'LMS Lab 10', focus: 'Thực chiến Đề R & L + Task 2', topic: 'Society & Media', detail: 'Listening Part 3 + Part 4 (20 câu) + hoàn thành bài luận Scaffolded Writing Task 2 (250 từ) trên LMS.' },
-              { w: 11, b: 31, mode: 'Live 1', focus: 'Reading Full Test Strategy', topic: 'Phân bổ 60 phút lấy chắc 20–23/40 câu', detail: 'Chiến thuật 18 phút (P1) – 22 phút (P2) – 20 phút (P3) giúp học viên B1 đạt Band 5.5–6.0 Reading không bị hết giờ.' },
-              { w: 11, b: 32, mode: 'Live 2', focus: 'Listening Full Test Strategy + Speaking', topic: 'Công thức gom 23/40 câu đúng Listening', detail: 'Mục tiêu P1 (8/10) + P2 (6/10) + P3 (4/10) + P4 (5/10) = 23/40 (Band 6.0); tổng duyệt Speaking Part 1 & 2.' },
-              { w: 11, b: 33, mode: 'LMS Lab 11', focus: 'Thực chiến Full R + L Bấm Giờ', topic: 'Luyện sức bền phòng thi máy', detail: 'Full Listening Test (40 câu) + Full Reading Test (40 câu) liên tiếp trên LMS kèm thống kê dạng câu còn yếu.' },
-              { w: 12, b: 34, mode: 'Live 1', focus: 'Chữa Đề Chuyên Sâu & Khung An Toàn Writing', topic: 'Rà soát lỗi R/L & giới thiệu 3D Map/Process', detail: 'Chữa chi tiết đề Lab 11; tổng hợp bộ khung câu an toàn cho Writing Task 1 (bao gồm 3D Map/Process) & Task 2.' },
-              { w: 12, b: 35, mode: 'LMS Lab 12', focus: 'Full Mock Exam Cuối Khóa (3 Kỹ năng)', topic: 'Listening + Reading + Writing', detail: 'Thi thử liên hoàn Full Mock Exam trên giao diện máy tính LMS để chốt điểm đầu ra Khóa 1.' },
-              { w: 12, b: 36, mode: 'Live 2', focus: 'Speaking Final 1-1 & Tổng Kết Lên Intensive', topic: 'Đánh giá đầu ra 5.0–5.5', detail: 'Thi Speaking 1-1; trả bảng điểm 4 kỹ năng (R/L 5.5–6.0, W/S 4.5–5.0 → Overall 5.0–5.5) và lên lộ trình Intensive.' }
-            ]
-          }
+        "badge": "KHÓA 1 • TRÌNH ĐỘ B1 → ĐẦU RA 4.0 – 5.5",
+        "title": "IELTS Foundation — 3 Tháng (12 Tuần • 36 Buổi)",
+        "ratioText": "Tỷ trọng: 70% Reading & Listening • 30% Writing & Speaking • Combat chủ đề với từ vựng vừa loot",
+        "rlPct": 70,
+        "wsPct": 30,
+        "months": [
+                {
+                        "month": 1,
+                        "title": "Tháng 1 — THE CAMP: Xây nền & phản xạ cơ bản (Buổi 1–12)",
+                        "goal": "Mục tiêu Bloom: Remember & Understand. Ngữ cảnh: đời sống cá nhân. Tháng 1 cung cấp giàn giáo câu và từ nối tối đa.",
+                        "sessions": [
+                                {
+                                        "w": 1,
+                                        "b": 1,
+                                        "mode": "Live 1",
+                                        "focus": "Reading + Grammar",
+                                        "topic": "Cấu trúc câu & Syntax Chunking",
+                                        "detail": "Briefing: đọc 5 câu dài chủ đề Daily Life. Crafting: cắt cụm S–V–O, nhận diện mệnh đề phụ. Combat: viết lại 5 câu đơn thành câu ghép đúng ngữ pháp."
+                                },
+                                {
+                                        "w": 1,
+                                        "b": 2,
+                                        "mode": "Live 2",
+                                        "focus": "Listening + Speaking",
+                                        "topic": "Spelling, Number & Part 1 Form Fill",
+                                        "detail": "Briefing: nghe hội thoại thuê phòng và đăng ký CLB. Crafting: lọc số 13/30, đuôi -s và chính tả tên riêng. Combat: đóng vai điền form thông tin của bản thân."
+                                },
+                                {
+                                        "w": 1,
+                                        "b": 3,
+                                        "mode": "LMS Lab 1",
+                                        "focus": "Combat Output",
+                                        "topic": "Education & Daily Life (Combat)",
+                                        "detail": "Briefing: ôn 10 collocations loot từ buổi 1–2. Crafting: dùng khung Direct Answer + Reason. Combat: trả lời 6 câu Speaking Part 1 bằng because và especially."
+                                },
+                                {
+                                        "w": 2,
+                                        "b": 4,
+                                        "mode": "Live 1",
+                                        "focus": "Reading Core",
+                                        "topic": "Scanning & Note/Table Completion",
+                                        "detail": "Briefing: bài đọc 300 từ về lịch trình hoặc khóa học. Crafting: gạch từ khóa và dự đoán từ loại. Combat: hoàn thành 10 câu Note/Table NO MORE THAN TWO WORDS."
+                                },
+                                {
+                                        "w": 2,
+                                        "b": 5,
+                                        "mode": "Live 2",
+                                        "focus": "Listening Core",
+                                        "topic": "Predicting Answers & Self-Correction Traps",
+                                        "detail": "Briefing: nghe Part 1 có từ báo hiệu người nói đổi ý. Crafting: phân tích sorry, I mean, used to và actually. Combat: bắt đáp án cuối sau khi người nói tự sửa."
+                                },
+                                {
+                                        "w": 2,
+                                        "b": 6,
+                                        "mode": "LMS Lab 2",
+                                        "focus": "Combat Output",
+                                        "topic": "Work & Leisure (Combat)",
+                                        "detail": "Briefing: review loot nghề nghiệp và sở thích. Crafting: mở rộng câu bằng When, If và Although. Combat: Speaking Part 1 và đoạn viết 60 từ."
+                                },
+                                {
+                                        "w": 3,
+                                        "b": 7,
+                                        "mode": "Live 1",
+                                        "focus": "Reading Core",
+                                        "topic": "True / False / Not Given (Passage 1)",
+                                        "detail": "Briefing: Passage 1 ngắn. Crafting: phân biệt khớp nghĩa, trái nghĩa hoàn toàn và thiếu căn cứ. Combat: làm 7 câu TFNG và gạch dòng chứa bằng chứng."
+                                },
+                                {
+                                        "w": 3,
+                                        "b": 8,
+                                        "mode": "Live 2",
+                                        "focus": "Listening Core",
+                                        "topic": "Places, Accommodation & Number Traps",
+                                        "detail": "Briefing: nghe chủ đề thuê nhà và đặt khách sạn. Crafting: phân biệt giá tiền, mã bưu, ngày tháng và địa chỉ. Combat: điền 10 chỗ trống ở tốc độ 1.0x."
+                                },
+                                {
+                                        "w": 3,
+                                        "b": 9,
+                                        "mode": "LMS Lab 3",
+                                        "focus": "Combat Output",
+                                        "topic": "Housing & Cities (Combat)",
+                                        "detail": "Briefing: loot 7 tính từ mô tả nơi ở. Crafting: so sánh nơi ở hiện tại và quê hương. Combat: Speaking Hometown/Accommodation và 5 câu mô tả nhà ở."
+                                },
+                                {
+                                        "w": 4,
+                                        "b": 10,
+                                        "mode": "Live 1",
+                                        "focus": "Reading Core",
+                                        "topic": "Short Answer Questions & Paraphrasing",
+                                        "detail": "Briefing: bài đọc chủ đề đời sống. Crafting: đối chiếu câu hỏi với bài đọc bằng đồng nghĩa và đổi từ loại. Combat: trả lời 8 câu Short Answer."
+                                },
+                                {
+                                        "w": 4,
+                                        "b": 11,
+                                        "mode": "Live 2",
+                                        "focus": "Listening Core",
+                                        "topic": "Tăng tốc Listening Part 1",
+                                        "detail": "Briefing: 2 bài Listening Part 1 liên tiếp. Crafting: phân tích âm, chính tả và bẫy ở từng câu sai. Combat: shadowing nhẹ 3 câu khó và đạt mục tiêu 8–10/10."
+                                },
+                                {
+                                        "w": 4,
+                                        "b": 12,
+                                        "mode": "LMS Lab 4",
+                                        "focus": "Boss Fight",
+                                        "topic": "BOSS FIGHT: Đánh giá Nền tảng",
+                                        "detail": "Test: Listening Part 1 10 câu + Reading Passage 1 13 câu + Speaking Part 1 5 phút. Unlock: đạt 70%; Mastery: đạt 80%. Revive 60–69%: sửa lỗi và làm lại phần sai."
+                                }
+                        ]
+                },
+                {
+                        "month": 2,
+                        "title": "Tháng 2 — THE FRONTIER: Kỹ thuật trung cấp & đoạn văn (Buổi 13–24)",
+                        "goal": "Mục tiêu Bloom: Apply. Ngữ cảnh xã hội và cộng đồng. Giảm 50% giàn giáo hỗ trợ so với Tháng 1.",
+                        "sessions": [
+                                {
+                                        "w": 5,
+                                        "b": 13,
+                                        "mode": "Live 1",
+                                        "focus": "Reading + Writing Intro",
+                                        "topic": "Flowchart/Diagram & Đọc biểu đồ",
+                                        "detail": "Briefing: quy trình và biểu đồ cột/đường. Crafting: thứ tự, mũi tên, từ vựng tăng và giảm. Combat: hoàn thành 1 Diagram và viết 3 câu mô tả số liệu."
+                                },
+                                {
+                                        "w": 5,
+                                        "b": 14,
+                                        "mode": "Live 2",
+                                        "focus": "Listening Core",
+                                        "topic": "Chiến thuật Multiple Choice 1 đáp án",
+                                        "detail": "Briefing: Listening Part 2 và MCQ ngắn. Crafting: loại hai distractor nửa đúng nửa sai hoặc sai thì. Combat: làm 8 câu và giải thích vì sao loại."
+                                },
+                                {
+                                        "w": 5,
+                                        "b": 15,
+                                        "mode": "LMS Lab 5",
+                                        "focus": "Combat Output",
+                                        "topic": "Tourism & Events (Combat)",
+                                        "detail": "Briefing: loot 8 cụm du lịch và lễ hội. Crafting: khung Who–Where–What happened–Feeling. Combat: Speaking Part 2 rút gọn 1–1.5 phút."
+                                },
+                                {
+                                        "w": 6,
+                                        "b": 16,
+                                        "mode": "Live 1",
+                                        "focus": "Reading Core",
+                                        "topic": "Matching Headings cơ bản",
+                                        "detail": "Briefing: 4 đoạn văn 100–120 từ. Crafting: tìm Topic Sentence và gạch ví dụ/số liệu phụ. Combat: nối 4–5 tiêu đề, phân biệt Main idea và Detail."
+                                },
+                                {
+                                        "w": 6,
+                                        "b": 17,
+                                        "mode": "Live 2",
+                                        "focus": "Listening + Speaking",
+                                        "topic": "Map Labelling & Mô tả địa điểm",
+                                        "detail": "Briefing: Listening Part 2 dạng Map. Crafting: nạp 10 giới từ phương hướng. Combat: điền 6 vị trí và tự miêu tả đường đi."
+                                },
+                                {
+                                        "w": 6,
+                                        "b": 18,
+                                        "mode": "LMS Lab 6",
+                                        "focus": "Combat Output",
+                                        "topic": "Town Planning & Places (Combat)",
+                                        "detail": "Briefing: ôn vị trí và cơ sở hạ tầng. Crafting: was replaced by và was expanded. Combat: nói về nơi công cộng và viết 4 câu mô tả thay đổi."
+                                },
+                                {
+                                        "w": 7,
+                                        "b": 19,
+                                        "mode": "Live 1",
+                                        "focus": "Reading + Listening",
+                                        "topic": "Matching Features & Nghe Ngắt/Nối",
+                                        "detail": "Briefing: Listening Part 3 và Reading Matching Names. Crafting: phân biệt giọng nói và ý kiến đồng ý hoặc phản đối. Combat: hoàn thành Matching Features 5–6 câu."
+                                },
+                                {
+                                        "w": 7,
+                                        "b": 20,
+                                        "mode": "Live 2",
+                                        "focus": "Reading + Writing",
+                                        "topic": "Matching Information & Câu phức",
+                                        "detail": "Briefing: bài Reading 4 đoạn. Crafting: chuyển câu đơn thành câu phức bằng Although, Which và Because. Combat: tìm 5 thông tin và viết 5 câu phức."
+                                },
+                                {
+                                        "w": 7,
+                                        "b": 21,
+                                        "mode": "LMS Lab 7",
+                                        "focus": "Combat Output",
+                                        "topic": "Technology & History (Combat)",
+                                        "detail": "Briefing: loot 8 từ công nghệ và lịch sử. Crafting: lập luận một chiều về lợi ích hoặc tác hại. Combat: nói về món đồ công nghệ yêu thích và 3 câu Speaking Part 3."
+                                },
+                                {
+                                        "w": 8,
+                                        "b": 22,
+                                        "mode": "Live 1",
+                                        "focus": "Reading + Writing",
+                                        "topic": "Summary Completion & Khung đoạn PEEL",
+                                        "detail": "Briefing: Summary Completion. Crafting: phân tích logic Point–Explain–Example–Link. Combat: viết đoạn Body Paragraph 80–100 từ."
+                                },
+                                {
+                                        "w": 8,
+                                        "b": 23,
+                                        "mode": "Live 2",
+                                        "focus": "Listening Stamina",
+                                        "topic": "Duy trì Listening Part 1 → Part 2",
+                                        "detail": "Briefing: Listening Part 1 và 2 bấm giờ. Crafting: tận dụng 30 giây chuyển đoạn để đọc câu hỏi. Combat: chữa lỗi và đạt mục tiêu 14–16/20 câu."
+                                },
+                                {
+                                        "w": 8,
+                                        "b": 24,
+                                        "mode": "LMS Lab 8",
+                                        "focus": "Boss Fight",
+                                        "topic": "BOSS FIGHT: Mid-Course Assessment",
+                                        "detail": "Test: Listening P1–P2 20 câu + Reading P1–P2 26 câu + đoạn PEEL + Speaking P1–P2. Học viên phải sửa PEEL theo feedback trước khi qua Tháng 3. Unlock mục tiêu >=70%."
+                                }
+                        ]
+                },
+                {
+                        "month": 3,
+                        "title": "Tháng 3 — THE CITADEL: Tăng tốc & chốt đầu ra 5.0–5.5 (Buổi 25–36)",
+                        "goal": "Mục tiêu Bloom: Analyze. Gỡ giàn giáo, tối ưu Reading/Listening và dùng khung Writing an toàn.",
+                        "sessions": [
+                                {
+                                        "w": 9,
+                                        "b": 25,
+                                        "mode": "Live 1",
+                                        "focus": "Listening Part 2–3",
+                                        "topic": "Multiple Choice 2 đáp án & chiến thuật P2",
+                                        "detail": "Briefing: dạng chọn 2 trong 5 đáp án. Crafting: gom nhóm lựa chọn cùng trường nghĩa. Combat: hoàn thành 3 bài Pick from a list."
+                                },
+                                {
+                                        "w": 9,
+                                        "b": 26,
+                                        "mode": "Live 2",
+                                        "focus": "Listening Part 4",
+                                        "topic": "Academic Lecture Note Completion",
+                                        "detail": "Briefing: bài giảng học thuật chậm vừa. Crafting: bám Signposting language. Combat: điền 10 chỗ trống, mục tiêu 5–6/10 câu dễ."
+                                },
+                                {
+                                        "w": 9,
+                                        "b": 27,
+                                        "mode": "LMS Lab 9",
+                                        "focus": "Combat Output",
+                                        "topic": "Nature & Wildlife (Combat)",
+                                        "detail": "Briefing: loot 8 collocations môi trường và động vật. Crafting: brainstorm 2 ý bảo vệ môi trường. Combat: Speaking Part 2 + đoạn PEEL về thiên nhiên."
+                                },
+                                {
+                                        "w": 10,
+                                        "b": 28,
+                                        "mode": "Live 1",
+                                        "focus": "Reading + Writing",
+                                        "topic": "Cấu trúc Passage 3 & Opinion Essay",
+                                        "detail": "Briefing: Passage 3 làm câu dễ. Crafting: khung 4 đoạn Agree/Disagree. Combat: lập dàn ý, viết Mở bài và 1 Thân bài."
+                                },
+                                {
+                                        "w": 10,
+                                        "b": 29,
+                                        "mode": "Live 2",
+                                        "focus": "Writing Task 1",
+                                        "topic": "Mô tả xu hướng Task 1 (Line/Bar)",
+                                        "detail": "Briefing: Line Graph và Bar Chart. Crafting: công thức xu hướng và Overview 2 câu. Combat: viết bài Task 1 150 từ trong 25 phút."
+                                },
+                                {
+                                        "w": 10,
+                                        "b": 30,
+                                        "mode": "LMS Lab 10",
+                                        "focus": "Combat Output",
+                                        "topic": "Society & Media (Combat)",
+                                        "detail": "Briefing: tin ngắn về mạng xã hội. Crafting: ghép 2 đoạn PEEL. Combat: viết Opinion Essay khoảng 250 từ và thảo luận Part 3."
+                                },
+                                {
+                                        "w": 11,
+                                        "b": 31,
+                                        "mode": "Live 1",
+                                        "focus": "Reading Sprint",
+                                        "topic": "Phân bổ 60 phút đạt 20–23/40 Reading",
+                                        "detail": "Briefing: Full Reading 40 câu. Crafting: P1 18 phút, P2 22 phút, P3 20 phút và làm câu dễ trước. Combat: thi 60 phút và phân tích theo dạng bài."
+                                },
+                                {
+                                        "w": 11,
+                                        "b": 32,
+                                        "mode": "Live 2",
+                                        "focus": "Listening Sprint",
+                                        "topic": "Tăng tốc gom 23/40 câu đúng Listening",
+                                        "detail": "Briefing: Full Listening 40 câu. Crafting: mục tiêu P1 8/10, P2 6/10, P3 4/10, P4 5/10. Combat: thi 30 phút và soát chính tả và số nhiều."
+                                },
+                                {
+                                        "w": 11,
+                                        "b": 33,
+                                        "mode": "LMS Lab 11",
+                                        "focus": "Computer Test",
+                                        "topic": "Luyện nối âm & giao diện thi máy",
+                                        "detail": "Briefing: mô phỏng highlight, notes, copy và paste. Crafting: sửa linking sounds ở P1 và P4. Combat: mini-test trên máy tính."
+                                },
+                                {
+                                        "w": 12,
+                                        "b": 34,
+                                        "mode": "Live 1",
+                                        "focus": "Error Analysis",
+                                        "topic": "Rà soát lỗi R/L & giới thiệu Map/Process",
+                                        "detail": "Briefing: tổng hợp Error Log 3 tháng. Crafting: nhận diện Map/Process cơ bản. Combat: làm bài Error Correction Challenge."
+                                },
+                                {
+                                        "w": 12,
+                                        "b": 35,
+                                        "mode": "Live 2",
+                                        "focus": "Mini-Boss",
+                                        "topic": "MINI-BOSS: Listening + Reading + Writing",
+                                        "detail": "Test liên hoàn 3 kỹ năng trong 2 tiếng 30 phút. GV trả feedback 1-1 để chỉnh chiến thuật lần cuối."
+                                },
+                                {
+                                        "w": 12,
+                                        "b": 36,
+                                        "mode": "LMS Lab 12",
+                                        "focus": "Final Boss Fight",
+                                        "topic": "BOSS FIGHT: Đánh giá đầu ra 5.0–5.5",
+                                        "detail": "Test: Full Mock 4 kỹ năng chuẩn phòng thi. Reward: Skill Tree trước–sau, chứng nhận hoàn thành Tier 1 và mở khóa Khóa B2."
+                                }
+                        ]
+                }
         ]
-      },
+},
       intensive: {
         badge: 'KHÓA 2 • TRÌNH ĐỘ B2 → ĐẦU RA 5.5 – 6.5',
         title: 'IELTS Intensive — 3 Tháng (12 Tuần • 36 Buổi)',
