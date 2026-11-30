@@ -490,4 +490,7 @@ test('B2/C1 Writing quests use granular task1/task2 tags and still match Writing
     const peerStep = c15.stages.CRAFTING.steps.find(step => step.title === '4. Peer Review Rubric (Band 7.0+)');
     assert.ok(peerStep, 'C1 Session 15 includes Band 7.0+ Peer Review Rubric step');
     assert.match(peerStep.body, /Over-generalization/);
+
+    const miniCheckStep = b22.stages.CRAFTING.steps.find(step => step.title === 'Pre-class Mini-Check (5 phút)');
+    assert.ok(miniCheckStep, 'B2 Session 22 includes Pre-class Mini-Check step');
 });

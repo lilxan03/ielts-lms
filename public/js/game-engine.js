@@ -683,7 +683,7 @@
         24:'Hoàn thành Listening P1–P2, Reading P1–P2, một đoạn PEEL và Speaking P1–P2.',
         25:'Hoàn thành 3 bài Listening Pick from a List và chọn đủ 2 đáp án mỗi bài.',
         26:'Điền 10 chỗ trống trong Listening Part 4, ưu tiên đạt 5–6 câu dễ.',
-        27:'Nói 1–2 phút về một loài vật hoặc nơi thiên nhiên, rồi nêu 2 cách bảo vệ.',
+        27:'Nói 1–2 phút về thiên nhiên và viết ghép 2 đoạn thân bài PEEL (140–160 từ).',
         28:'Lập dàn ý Opinion Essay 4 đoạn và viết mở bài cùng một thân bài rõ luận điểm.',
         29:'Viết Task 1 Line/Bar tối thiểu 150 từ, có Overview và so sánh số liệu chính.',
         30:'Viết đoạn Opinion 120–150 từ về truyền thông, dùng dẫn chứng và ý kiến cân bằng.',
@@ -1376,6 +1376,10 @@
             { title: '1. Map the task and its trap', body: trapMechanic },
             { title: '2. Compare structural paraphrases', body: 'Match the claim by meaning, grammar and reference; note changes in word form, comparison target or speaker position.' },
             { title: '3. Rehearse under time pressure', body: `Use the linked ${info.skill.toUpperCase()} Test Bank section and apply the method to a fresh item; record the evidence before selecting an answer.` },
+            ...(/mini-check/i.test(String(session.detail || '')) ? [{
+                title: 'Pre-class Mini-Check (5 phút)',
+                body: 'Hoàn thành 3 câu kiểm tra nhanh kiến thức nền trên LMS trước giờ Live để vào thẳng phần thực hành.'
+            }] : []),
             ...(Array.isArray(session.speaking_part3_questions) && session.speaking_part3_questions.length ? [{
                 title: 'Speaking Part 3 — Thảo luận mở rộng',
                 body: session.speaking_part3_questions.map((question, index) => `${index + 1}. ${question}`).join('\n')
