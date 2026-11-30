@@ -28,7 +28,7 @@
  * @property {boolean} is_side_quest
  * @property {boolean} is_boss_fight
  * @property {{type:'none'|'previous_quest'|'min_accuracy'|'all_quests_completed',
- *             quest_id?:string, quest_ids?:string[], min_accuracy?:number}} unlock_condition
+ *             quest_id?:string, quest_ids?:string[], min_accuracy?:number, allow_attempted?:boolean}} unlock_condition
  * @property {{BRIEFING:Object, CRAFTING:Object, COMBAT:Object}} stages
  *
  * @typedef {Object} UserSkillProgress   // doc id = question type
@@ -151,7 +151,11 @@
         const pct = Math.round(min * 100);
         if (c.type === 'none') return { met: true, reason_vi: '' };
         if (c.type === 'previous_quest') {
-            const met = isCompleted(progress, c.quest_id, min);
+            const previous = progress && progress[c.quest_id];
+            const attempted = c.allow_attempted && previous && (
+                Number(previous.bank_attempts) > 0 || previous.combat_submitted === true || previous.status === 'submitted'
+            );
+            const met = Boolean(attempted) || isCompleted(progress, c.quest_id, min);
             return { met, reason_vi: met ? '' : `Hoàn thành "${questTitle(quests, c.quest_id)}"${pct ? ` với độ chính xác ≥ ${pct}%` : ''}` };
         }
         if (c.type === 'all_quests_completed') {
@@ -625,8 +629,8 @@
             31: ['In the first reading passage, answers usually follow the order of the text.', 'The second passage contains headings and paragraph details.', 'The third passage is more difficult and should be managed with strict time limits.', 'Easy question types should be completed before harder questions.', 'At least 20 minutes should remain for review and unknown answers.'],
             32: ['The first listening section includes names, numbers and addresses.', 'Part 2 is usually a monologue giving information about places or events.', 'Part 3 contains a discussion between several speakers.', 'Part 4 is a short lecture with signposting language.', 'The target is 23 correct answers out of 40.'],
             33: ['The computer test interface allows students to highlight useful words.', 'Notes can be written while listening or reading, if the platform permits.', 'Candidates should copy the exact spelling for names and numbers.', 'Students must learn to divide the screen and scroll carefully.', 'A mini-test should be completed before the full mock exam.'],
-            34: ['A personal error log separates vocabulary, grammar and listening mistakes.', 'Repeated -s omissions should be corrected through short drills.', 'Students should check word limits before transferring Reading answers.', 'For a map, locations are described from a fixed starting point.', 'For a process, arrows show the order of transformation.'],
-            35: ['The mini-boss includes Listening, Reading and Writing under timed conditions.', 'Listening answers should be checked for spelling and number accuracy.', 'Reading answers require evidence from the passage.', 'Writing should follow a clear introduction, body and conclusion.', 'Feedback must be used to revise weak sections before the final mock.'],
+            34: ['The mini-boss includes Listening, Reading and Writing under timed conditions.', 'Listening answers should be checked for spelling and number accuracy.', 'Reading answers require evidence from the passage.', 'Writing should follow a clear introduction, body and conclusion.', 'Feedback must be used to revise weak sections before the final mock.'],
+            35: ['A personal error log separates vocabulary, grammar and listening mistakes.', 'Repeated -s omissions should be corrected through short drills.', 'Students should check word limits before transferring Reading answers.', 'For a map, locations are described from a fixed starting point.', 'For a process, arrows show the order of transformation.'],
             36: ['The final mock exam assesses all four IELTS skills.', 'Listening and Reading results should be checked against the band target.', 'The writing task is scored for task response, cohesion, vocabulary and grammar.', 'Speaking is evaluated for fluency, vocabulary, grammar and pronunciation.', 'A completed Tier 1 is the gateway to the B2 Intensive course.']
         };
         const loot = {
@@ -663,8 +667,8 @@
             31:['follow the order','strict time limits','complete easy questions','review','unknown answers'],
             32:['form-completion','monologue','discussion','signposting language','23 correct answers'],
             33:['highlight useful words','notes','spelling','divide the screen','mini-test'],
-            34:['error log','-s omission','word limits','fixed starting point','order of transformation'],
-            35:['timed conditions','spelling and numbers','evidence','clear conclusion','revise weak sections'],
+            34:['timed conditions','spelling and numbers','evidence','clear conclusion','revise weak sections'],
+            35:['error log','-s omission','word limits','fixed starting point','order of transformation'],
             36:['final mock exam','band target','task response','pronunciation','gateway to B2']
         };
         const choices = s.question_type_tags || [];
@@ -753,11 +757,14 @@
                     const qid = `${tierId}_b${s.b}`;
                     const info = inferSessionMeta(s);
                     const minAcc = info.isBoss ? 0.7 : 0.6;
+                    const fluencyWarmup = courseKey === 'foundation'
+                        ? 'Fluency Warm-up (6 phút): đọc lại một đoạn quen thuộc của buổi trước 3 lượt có bấm giờ; dùng từ đã biết, không thêm từ mới.'
+                        : '';
                     let stages = {
                         BRIEFING: {
                             skill: info.skill === 'writing' || info.skill === 'speaking' ? 'reading' : info.skill,
                             question_type: info.tags[0],
-                            instructions_vi: 'Buổi ' + s.b + ': ' + s.detail,
+                            instructions_vi: [fluencyWarmup, 'Buổi ' + s.b + ': ' + s.detail].filter(Boolean).join(' '),
                             passage: 'Chủ đề buổi học: ' + s.topic + '. ' + s.detail,
                             questions: [
                                 { id: 1, text: 'Mục tiêu chính của buổi học là: ' + s.topic, answer: 'TRUE' },
@@ -791,6 +798,7 @@
 
                     if (courseKey === 'foundation') {
                         stages = buildFoundationB1Stages(s);
+                        stages.BRIEFING.instructions_vi = [fluencyWarmup, stages.BRIEFING.instructions_vi].filter(Boolean).join(' ');
                     }
 
                     quests.push({
@@ -803,14 +811,19 @@
                         is_side_quest: false,
                         is_boss_fight: info.isBoss,
                         unlock_condition: prevQuestId
-                            ? { type: 'previous_quest', quest_id: prevQuestId, min_accuracy: minAcc }
+                            ? {
+                                type: 'previous_quest',
+                                quest_id: prevQuestId,
+                                min_accuracy: courseKey === 'foundation' ? 0 : minAcc,
+                                ...(courseKey === 'foundation' && s.b !== 36 ? { allow_attempted: true } : {})
+                            }
                             : { type: 'none' },
                         syllabus: {
                             course_key: courseKey,
                             chapter_label: `Tháng ${m.month} · Tuần ${s.w}`,
                             level_label: `Buổi ${s.b} (${s.mode})`,
                             session_label: `Buổi ${s.b} · Tuần ${s.w} (${s.mode})`,
-                            lesson_content: s.detail,
+                            lesson_content: [fluencyWarmup, s.detail].filter(Boolean).join(' '),
                             learning_outcome: `${s.focus} — Đạt ≥ ${Math.round(minAcc * 100)}% bài Test Bank / Quest`
                         },
                         bank_requirement: { skill: info.skill, question_types: info.tags, min_accuracy: minAcc },

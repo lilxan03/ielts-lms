@@ -63,8 +63,8 @@
               { w: 11, b: 31, mode: 'Live 1', focus: 'Reading Sprint', topic: 'Phân bổ 60 phút đạt 20–23/40 Reading', detail: 'Briefing: Full Reading 40 câu. Crafting: P1 18 phút, P2 22 phút, P3 20 phút và làm câu dễ trước. Combat: thi 60 phút và phân tích theo dạng bài.' },
               { w: 11, b: 32, mode: 'Live 2', focus: 'Listening Sprint', topic: 'Tăng tốc gom 23/40 câu đúng Listening', detail: 'Briefing: Full Listening 40 câu. Crafting: mục tiêu P1 8/10, P2 6/10, P3 4/10, P4 5/10. Combat: thi 30 phút và soát chính tả và số nhiều.' },
               { w: 11, b: 33, mode: 'LMS Lab 11', focus: 'Computer Test', topic: 'Luyện nối âm & giao diện thi máy', detail: 'Briefing: mô phỏng highlight, notes, copy và paste. Crafting: sửa linking sounds ở P1 và P4. Combat: mini-test trên máy tính.' },
-              { w: 12, b: 34, mode: 'Live 1', focus: 'Error Analysis', topic: 'Rà soát lỗi R/L & giới thiệu Map/Process', detail: 'Briefing: tổng hợp Error Log 3 tháng. Crafting: nhận diện Map/Process cơ bản. Combat: làm bài Error Correction Challenge.' },
-              { w: 12, b: 35, mode: 'Live 2', focus: 'Mini-Boss', topic: 'MINI-BOSS: Listening + Reading + Writing', detail: 'Test liên hoàn 3 kỹ năng trong 2 tiếng 30 phút. GV trả feedback 1-1 để chỉnh chiến thuật lần cuối.' },
+              { w: 12, b: 34, mode: 'Live 1', focus: 'Mini-Boss', topic: 'MINI-BOSS: Listening + Reading + Writing', detail: 'Test liên hoàn 3 kỹ năng trong 2 tiếng 30 phút. GV trả feedback 1-1 để xác định lỗi cần sửa trước Final Boss.' },
+              { w: 12, b: 35, mode: 'Live 2', focus: 'Error Clinic', topic: 'Error Clinic: R/L, Map/Process & Mini-Boss Remediation', detail: 'Briefing: rà feedback Mini-Boss và phân loại lỗi. Crafting: luyện tập đích điểm R/L, Map/Process. Combat: sửa lỗi ưu tiên và lập kế hoạch làm lại trước Final Boss.' },
               { w: 12, b: 36, mode: 'LMS Lab 12', focus: 'Final Boss Fight', topic: 'BOSS FIGHT: Đánh giá đầu ra 5.0–5.5', detail: 'Test: Full Mock 4 kỹ năng chuẩn phòng thi. Reward: Skill Tree trước–sau, chứng nhận hoàn thành Tier 1 và mở khóa Khóa B2.' }
             ]
           }

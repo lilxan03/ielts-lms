@@ -298,6 +298,65 @@ test('B1 Foundation Boss Fight unlocks next Month at 70% and grants Mastery badg
     assert.equal(roadMastery[0].quests.find(q => q.quest.id === 'foundation_m1_b12').mastery, true);
 });
 
+test('B1 keeps 70% thresholds for month bosses while opening later quests after completion', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    const b1 = cur.quests.filter(q => q.tier_id.startsWith('foundation_m'));
+    const b7 = b1.find(q => q.order === 7);
+    assert.equal(b7.unlock_condition.min_accuracy, 0);
+    assert.equal(b7.unlock_condition.allow_attempted, true);
+    assert.match(b7.stages.BRIEFING.instructions_vi, /Fluency Warm-up \(6 phút\)/);
+
+    const completedBelowThreshold = G.computeRoadmap(
+        cur.tiers,
+        cur.quests,
+        { foundation_m1_b6: { status: 'completed', best_accuracy: 0.35 } }
+    );
+    assert.equal(
+        completedBelowThreshold.find(row => row.tier.id === 'foundation_m1').quests.find(item => item.quest.id === b7.id).state,
+        'unlocked'
+    );
+
+    const incomplete = G.computeRoadmap(
+        cur.tiers,
+        cur.quests,
+        { foundation_m1_b6: { status: 'in_progress', best_accuracy: 0.95 } }
+    );
+    assert.equal(
+        incomplete.find(row => row.tier.id === 'foundation_m1').quests.find(item => item.quest.id === b7.id).state,
+        'locked'
+    );
+    const submittedAttempt = G.computeRoadmap(
+        cur.tiers,
+        cur.quests,
+        { foundation_m1_b6: { status: 'in_progress', bank_attempts: 1, best_accuracy: 0.2 } }
+    );
+    assert.equal(
+        submittedAttempt.find(row => row.tier.id === 'foundation_m1').quests.find(item => item.quest.id === b7.id).state,
+        'unlocked'
+    );
+    cur.tiers.filter(tier => tier.id.startsWith('foundation_m')).slice(1).forEach(tier => {
+        assert.equal(tier.unlock_rules.min_accuracy, 0.7);
+    });
+    b1.forEach(quest => assert.match(quest.syllabus.lesson_content, /Fluency Warm-up \(6 phút\)/));
+});
+
+test('B1 final month sequence gives students a remediation session between Mini-Boss and Final Boss', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const monthThree = syllabus.foundation.months.find(month => month.month === 3);
+    const lastThree = monthThree.sessions.slice(-3);
+    assert.deepEqual(lastThree.map(session => session.b), [34, 35, 36]);
+    assert.match(lastThree[0].focus, /Mini-Boss/i);
+    assert.match(lastThree[1].focus, /Error Clinic/i);
+    assert.match(lastThree[2].focus, /Final Boss/i);
+
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    assert.equal(cur.quests.find(quest => quest.id === 'foundation_m3_b34').is_boss_fight, true);
+    assert.equal(cur.quests.find(quest => quest.id === 'foundation_m3_b35').is_boss_fight, false);
+    assert.equal(cur.quests.find(quest => quest.id === 'foundation_m3_b36').is_boss_fight, true);
+    assert.equal(cur.quests.find(quest => quest.id === 'foundation_m3_b36').unlock_condition.allow_attempted, undefined);
+});
+
 test('B2 Intensive: Placement Bypass unlocks B2 Month 1 directly and Month 3 has only 2 Boss Fights (b32, b36)', () => {
     const syllabus = require('../js/syllabus-data.js');
     const cur = G.buildCurriculumFromSyllabus(syllabus);

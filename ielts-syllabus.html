@@ -723,17 +723,17 @@
                                         "w": 12,
                                         "b": 34,
                                         "mode": "Live 1",
-                                        "focus": "Error Analysis",
-                                        "topic": "Rà soát lỗi R/L & giới thiệu Map/Process",
-                                        "detail": "Briefing: tổng hợp Error Log 3 tháng. Crafting: nhận diện Map/Process cơ bản. Combat: làm bài Error Correction Challenge."
+                                        "focus": "Mini-Boss",
+                                        "topic": "MINI-BOSS: Listening + Reading + Writing",
+                                        "detail": "Test liên hoàn 3 kỹ năng trong 2 tiếng 30 phút. GV trả feedback 1-1 để xác định lỗi cần sửa trước Final Boss."
                                 },
                                 {
                                         "w": 12,
                                         "b": 35,
                                         "mode": "Live 2",
-                                        "focus": "Mini-Boss",
-                                        "topic": "MINI-BOSS: Listening + Reading + Writing",
-                                        "detail": "Test liên hoàn 3 kỹ năng trong 2 tiếng 30 phút. GV trả feedback 1-1 để chỉnh chiến thuật lần cuối."
+                                        "focus": "Error Clinic",
+                                        "topic": "Error Clinic: R/L, Map/Process & Mini-Boss Remediation",
+                                        "detail": "Briefing: rà feedback Mini-Boss và phân loại lỗi. Crafting: luyện tập đích điểm R/L, Map/Process. Combat: sửa lỗi ưu tiên và lập kế hoạch làm lại trước Final Boss."
                                 },
                                 {
                                         "w": 12,
@@ -982,7 +982,7 @@
                         <div class="focus-text">${s.focus}</div>
                         <div class="topic-title">${s.topic}</div>
                       </td>
-                      <td class="cell-detail">${s.detail}</td>
+                      <td class="cell-detail">${activeCourse === 'foundation' ? '<strong>Fluency Warm-up (5–7 phút):</strong> đọc lại một đoạn quen thuộc của buổi trước 3 lượt có bấm giờ; dùng từ đã biết, không thêm từ mới.<br>' : ''}${s.detail}</td>
                     </tr>
                   `;
                 }).join('')}
