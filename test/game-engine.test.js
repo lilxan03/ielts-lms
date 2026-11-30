@@ -373,6 +373,27 @@ test('B2 Intensive: Placement Bypass unlocks B2 Month 1 directly and Month 3 has
     assert.deepEqual(bosses, [32, 36]);
 });
 
+test('B2 topic labs label Combat and bridge Speaking Part 2 into abstract Part 3 discussion', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const monthTwo = syllabus.intensive.months.find(month => month.month === 2);
+    const sessions = [15, 18, 21].map(session => monthTwo.sessions.find(item => item.b === session));
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+
+    sessions.forEach(session => {
+        assert.match(session.topic, /\(Combat\)$/);
+        assert.equal(session.speaking_part3_questions.length, 3);
+        const quest = cur.quests.find(item => item.id === `intensive_m2_b${session.b}`);
+        const speakingStep = quest.stages.CRAFTING.steps.find(step => step.title === 'Speaking Part 3 — Thảo luận mở rộng');
+        assert.ok(speakingStep, `Buổi ${session.b} includes a Part 3 crafting step`);
+        session.speaking_part3_questions.forEach(question => assert.ok(speakingStep.body.includes(question)));
+    });
+
+    [6, 9].forEach(sessionNumber => {
+        const session = syllabus.intensive.months[0].sessions.find(item => item.b === sessionNumber);
+        assert.match(session.topic, /\(Combat\)$/);
+    });
+});
+
 test('C1 Mastery: masteredSkills (8.0+) auto-clears non-boss Reading/Listening quests so students focus on weak skills', () => {
     const syllabus = require('../js/syllabus-data.js');
     const cur = G.buildCurriculumFromSyllabus(syllabus);

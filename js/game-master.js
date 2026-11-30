@@ -176,7 +176,7 @@
                 return `<button type="button" data-gm-skip-uid="${esc(st.uid)}" data-gm-skip-skill="${sk}" class="px-2 py-1 rounded-lg text-[10px] font-black border ${on ? 'bg-cyan-100 border-cyan-300 text-cyan-800' : 'bg-white border-slate-200 text-slate-500 hover:bg-cyan-50'}">${on ? '⚡' : '+'} 8.0+ ${sk[0].toUpperCase()}</button>`;
             }).join('');
             const bypassBtns = `
-                <button type="button" data-gm-unlock-uid="${esc(st.uid)}" data-gm-unlock-tier="intensive_m1" class="px-2 py-1 rounded-lg text-[11px] font-black border ${hasB2 ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50'}">${hasB2 ? '✔ B2 Unlocked' : '🔓 Unlock B2'}</button>
+                <button type="button" data-gm-unlock-uid="${esc(st.uid)}" data-gm-unlock-tier="intensive_m1" title="Mở thẳng B2 Tháng 1 cho học viên đã đạt Placement Band 5.5+" aria-label="${hasB2 ? 'Tắt Placement Bypass B2 Tháng 1' : 'Mở B2 Tháng 1 cho học viên đạt Placement Band 5.5+'}" class="px-2 py-1 rounded-lg text-[11px] font-black border ${hasB2 ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50'}">${hasB2 ? '✔ B2 M1 đã mở' : '🎯 Mở B2 M1 (≥5.5)'}</button>
                 <button type="button" data-gm-unlock-uid="${esc(st.uid)}" data-gm-unlock-tier="mastery_m1" class="px-2 py-1 rounded-lg text-[11px] font-black border ${hasC1 ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50'}">${hasC1 ? '✔ C1 Unlocked' : '🔓 Unlock C1'}</button>
                 ${skillSkipBtns}`;
             return `<tr class="border-t border-slate-100">
@@ -199,7 +199,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-[11px] font-black uppercase tracking-widest text-slate-500">
-                        <tr><th class="p-3">Học viên</th><th class="p-3">Quests xong</th><th class="p-3">Boss Pass</th><th class="p-3">Điểm nghẽn (Skill Tree)</th><th class="p-3">Character Build</th><th class="p-3">Placement Bypass</th></tr>
+                        <tr><th class="p-3">Học viên</th><th class="p-3">Quests xong</th><th class="p-3">Boss Pass</th><th class="p-3">Điểm nghẽn (Skill Tree)</th><th class="p-3">Character Build</th><th class="p-3">Placement Bypass (B2 ≥5.5)</th></tr>
                     </thead>
                     <tbody>${rows}</tbody>
                 </table>
@@ -473,12 +473,13 @@
         if (!st || !st.user) return;
         const cur = Array.isArray(st.placement_unlocked_tiers) ? st.placement_unlocked_tiers : [];
         const next = cur.includes(tierId) ? cur.filter(t => t !== tierId) : [...cur, tierId];
+        const tierLabel = tierId === 'intensive_m1' ? 'B2 Tháng 1 (Placement Band 5.5+)' : tierId;
         try {
             await window.fsUpdateDoc(window.fsDoc(window.db, window.fPath('users'), st.user), { placement_unlocked_tiers: next });
             st.placement_unlocked_tiers = next;
             gmState.msg = next.includes(tierId)
-                ? `Đã mở khoá "${tierId}" qua Placement Test cho ${st.name}.`
-                : `Đã tắt Placement Bypass "${tierId}" của ${st.name}.`;
+                ? `Đã mở khoá "${tierLabel}" cho ${st.name}.`
+                : `Đã tắt Placement Bypass "${tierLabel}" của ${st.name}.`;
             render();
         } catch (error) {
             console.error('Placement unlock failed', error);

@@ -781,7 +781,13 @@
                         CRAFTING: {
                             steps: [
                                 { title: s.topic, body: s.detail },
-                                { title: 'Thực hành trên Test Bank', body: 'Mở đề ' + info.skill.toUpperCase() + ' (' + info.tags.join(', ') + ') từ Ngân hàng đề để luyện trực tiếp.' }
+                                { title: 'Thực hành trên Test Bank', body: 'Mở đề ' + info.skill.toUpperCase() + ' (' + info.tags.join(', ') + ') từ Ngân hàng đề để luyện trực tiếp.' },
+                                ...(Array.isArray(s.speaking_part3_questions) && s.speaking_part3_questions.length
+                                    ? [{
+                                        title: 'Speaking Part 3 — Thảo luận mở rộng',
+                                        body: s.speaking_part3_questions.map((question, index) => `${index + 1}. ${question}`).join('\n')
+                                    }]
+                                    : [])
                             ],
                             paraphrase_pairs: [],
                             tone_note: s.focus
@@ -823,7 +829,7 @@
                             chapter_label: `Tháng ${m.month} · Tuần ${s.w}`,
                             level_label: `Buổi ${s.b} (${s.mode})`,
                             session_label: `Buổi ${s.b} · Tuần ${s.w} (${s.mode})`,
-                            lesson_content: [fluencyWarmup, s.detail].filter(Boolean).join(' '),
+                            lesson_content: [fluencyWarmup, s.detail, ...(s.speaking_part3_questions || [])].filter(Boolean).join(' '),
                             learning_outcome: `${s.focus} — Đạt ≥ ${Math.round(minAcc * 100)}% bài Test Bank / Quest`
                         },
                         bank_requirement: { skill: info.skill, question_types: info.tags, min_accuracy: minAcc },
