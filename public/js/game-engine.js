@@ -64,10 +64,10 @@
     const COMBAT_MIN_LOOT_USED = 3;
 
     const TIERS = Object.freeze([
-        { id: 'tier_1_camp', order: 1, name: 'The Camp', band_range: [4.5, 5.5], contexts: ['personal', 'daily_life'], unlock_rules: { type: 'none' } },
-        { id: 'tier_2_frontier', order: 2, name: 'The Frontier', band_range: [5.5, 6.5], contexts: ['social'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_1_camp', min_accuracy: 0.7 } },
-        { id: 'tier_3_citadel', order: 3, name: 'The Citadel', band_range: [6.5, 7.5], contexts: ['academic', 'macro'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_2_frontier', min_accuracy: 0.7 } },
-        { id: 'tier_4_endgame', order: 4, name: 'Endgame', band_range: [7.5, null], contexts: ['abstract', 'nuanced'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_3_citadel', min_accuracy: 0.7 } }
+        { id: 'tier_1_camp', order: 1, name: 'The Camp', band_range: [4.5, 5.5], contexts: ['personal', 'daily_life'], unlock_rules: { type: 'none' }, syllabus_summary: 'Nền tảng từ vựng đời sống, đọc hiểu T/F/NG & Matching Headings, viết đoạn/bài Task 2 cơ bản.', exit_goal: 'Band 4.5–5.5 · Vượt Boss Fight ≥ 70%' },
+        { id: 'tier_2_frontier', order: 2, name: 'The Frontier', band_range: [5.5, 6.5], contexts: ['social'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_1_camp', min_accuracy: 0.7 }, syllabus_summary: 'Chủ đề xã hội, tăng tốc độ paraphrase & lập luận Task 2.', exit_goal: 'Band 5.5–6.5 · Vượt Boss Fight ≥ 70%' },
+        { id: 'tier_3_citadel', order: 3, name: 'The Citadel', band_range: [6.5, 7.5], contexts: ['academic', 'macro'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_2_frontier', min_accuracy: 0.7 }, syllabus_summary: 'Ngữ cảnh học thuật & kinh tế – môi trường, xử lý bẫy nâng cao.', exit_goal: 'Band 6.5–7.5 · Vượt Boss Fight ≥ 70%' },
+        { id: 'tier_4_endgame', order: 4, name: 'Endgame', band_range: [7.5, null], contexts: ['abstract', 'nuanced'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_3_citadel', min_accuracy: 0.7 }, syllabus_summary: 'Chủ đề trừu tượng & sắc thái học thuật cao, tối ưu Band 7.5+.', exit_goal: 'Band 7.5+ · Hoàn thành toàn bộ lộ trình' }
     ]);
 
     // Cumulative XP needed to reach Lv.1..Lv.5
@@ -378,7 +378,56 @@
         };
     }
 
+    /**
+     * Resolves explicit linked_tests on a Quest, or recommends matching entries from TEST_BANK.
+     * Returns [{ id, title, module, part_index, label, is_suggested }].
+     */
+    function matchBankTestsForQuest(quest, testBank, maxSuggested = 3) {
+        const bank = Array.isArray(testBank) ? testBank : [];
+        if (!quest || !bank.length) return [];
+        const explicit = Array.isArray(quest.linked_tests) ? quest.linked_tests : [];
+        if (explicit.length) {
+            return explicit.map(link => {
+                const tid = typeof link === 'string' ? link : link.test_id;
+                const found = bank.find(t => t.id === tid);
+                if (!found) return null;
+                return {
+                    id: found.id,
+                    title: found.title || found.id,
+                    module: found.module || 'reading',
+                    part_index: link && Number.isInteger(link.part_index) ? link.part_index : null,
+                    label: (link && link.label) || found.title || found.id,
+                    is_suggested: false
+                };
+            }).filter(Boolean);
+        }
+        const bSkill = quest.stages && quest.stages.BRIEFING && quest.stages.BRIEFING.skill;
+        const cSkill = quest.stages && quest.stages.COMBAT && quest.stages.COMBAT.skill;
+        const wantedSkills = new Set([bSkill, cSkill].filter(Boolean).map(s => String(s).toLowerCase()));
+        const tokens = [quest.topic_tag, ...(quest.question_type_tags || []), quest.title]
+            .filter(Boolean).join(' ').toLowerCase().split(/[\s_,/-]+/).filter(w => w.length >= 3);
+
+        return bank
+            .filter(t => !wantedSkills.size || wantedSkills.has(String(t.module || '').toLowerCase()))
+            .map(t => {
+                const hay = `${t.title || ''} ${t.module || ''} ${(t.parts || []).map(p => p.title || '').join(' ')}`.toLowerCase();
+                const score = tokens.reduce((s, tok) => s + (hay.includes(tok) ? 2 : 0), 0) + (t.module === bSkill ? 1 : 0);
+                return { test: t, score };
+            })
+            .sort((a, b) => b.score - a.score)
+            .slice(0, maxSuggested)
+            .map(({ test }) => ({
+                id: test.id,
+                title: test.title || test.id,
+                module: test.module || 'reading',
+                part_index: null,
+                label: test.title || test.id,
+                is_suggested: true
+            }));
+    }
+
     return Object.freeze({
+        matchBankTestsForQuest,
         buildReviveResubmission, applyTeacherDecision, computePlayerAnalytics,
         scoreBriefing, levelProgress, lootRequired, checkCombat, nextQuestProgress, combatXp,
         evaluateCondition, evaluateTierUnlock, computeRoadmap, canStartQuest,

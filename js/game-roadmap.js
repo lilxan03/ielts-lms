@@ -13,6 +13,7 @@
     };
 
     let cache = { tiers: [], quests: [], progress: {}, skills: {}, vocab: [], submissions: [] };
+    let viewMode = 'map'; // 'map' | 'syllabus'
 
     function esc(value) {
         return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -130,20 +131,63 @@
         const { quest, state, reason_vi } = entry;
         const meta = STATE_META[state];
         const kind = quest.is_boss_fight ? 'Boss Fight' : quest.is_side_quest ? 'Side Quest' : 'Quest';
+        const session = quest.syllabus && quest.syllabus.session_label ? `${quest.syllabus.session_label} · ` : '';
         const size = quest.is_boss_fight ? 'w-20 h-20 text-3xl' : 'w-14 h-14 text-xl';
         const shape = quest.is_boss_fight ? 'rounded-2xl rotate-3' : 'rounded-full';
         const tags = (quest.question_type_tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
         const disabled = state === 'locked';
+        const outcome = quest.syllabus && quest.syllabus.learning_outcome ? quest.syllabus.learning_outcome : '';
         return `
         <button type="button" data-game-quest="${esc(quest.id)}" ${disabled ? 'aria-disabled="true"' : ''}
-            class="group flex flex-col items-center gap-2 w-40 text-center ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:-translate-y-1 transition'}"
-            title="${esc(disabled ? reason_vi : quest.title)}">
+            class="group flex flex-col items-center gap-2 w-44 text-center ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:-translate-y-1 transition'}"
+            title="${esc(disabled ? reason_vi : (outcome || quest.title))}">
             <span class="flex items-center justify-center border-4 font-black ${size} ${shape} ${meta.node} ${meta.ring}">${meta.icon}</span>
-            <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${kind}</span>
+            <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${esc(session)}${kind}</span>
             <span class="text-sm font-bold text-slate-800 leading-tight ${disabled ? 'blur-[0.8px]' : ''}">${esc(quest.title)}</span>
             <span class="flex flex-wrap justify-center gap-1">${tags}</span>
             ${disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>`;
+    }
+
+    function bankTestButtonsHtml(quest) {
+        const bank = Array.isArray(window.TEST_BANK) ? window.TEST_BANK : [];
+        const matches = window.LMSGame.matchBankTestsForQuest(quest, bank, 2);
+        if (!matches.length) return '<span class="text-xs text-slate-400">Tích hợp trong Quest</span>';
+        return matches.map(m => `
+            <button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold transition text-left">
+                <span>📚</span><span>${esc(m.label)}</span>
+            </button>`).join(' ');
+    }
+
+    function syllabusRowsHtml(quests) {
+        if (!quests.length) return '<p class="text-sm text-slate-500 text-center py-6">Chưa có buổi học trong Tier này.</p>';
+        const rows = quests.map(entry => {
+            const { quest, state, reason_vi } = entry;
+            const meta = STATE_META[state];
+            const syl = quest.syllabus || {};
+            const disabled = state === 'locked';
+            const tags = (quest.question_type_tags || []).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
+            return `<tr class="border-t border-slate-100 align-top">
+                <td class="p-3 whitespace-nowrap">
+                    <span class="block text-xs font-black text-indigo-700">${esc(syl.session_label || `Buổi ${quest.order}`)}</span>
+                    <span class="text-[10px] font-bold uppercase ${quest.is_boss_fight ? 'text-rose-600' : 'text-slate-400'}">${quest.is_boss_fight ? 'Boss Fight' : quest.is_side_quest ? 'Side Quest' : 'Quest'}</span>
+                </td>
+                <td class="p-3">
+                    <p class="font-bold text-slate-900 text-sm">${esc(quest.title)}</p>
+                    <p class="text-xs text-slate-600 mt-1">${esc(syl.lesson_content || `Chủ đề: ${quest.topic_tag}`)}</p>
+                    <div class="mt-1.5 flex flex-wrap gap-1">${tags}</div>
+                </td>
+                <td class="p-3 text-xs text-slate-700">${esc(syl.learning_outcome || 'Hoàn thành Briefing + nộp Combat dùng tối thiểu 3 Loot.')}</td>
+                <td class="p-3"><div class="flex flex-col gap-1.5">${bankTestButtonsHtml(quest)}</div></td>
+                <td class="p-3 whitespace-nowrap text-right">
+                    ${disabled
+                        ? `<span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold" title="${esc(reason_vi)}">🔒 Khoá</span>`
+                        : `<button type="button" data-game-quest="${esc(quest.id)}" class="px-3 py-1.5 rounded-lg ${state === 'completed' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white text-xs font-black">${meta.icon} ${state === 'completed' ? 'Xem lại' : 'Vào học'}</button>`}
+                </td>
+            </tr>`;
+        }).join('');
+        return `<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500"><tr><th class="p-3">Buổi</th><th class="p-3">Nội dung buổi học</th><th class="p-3">Mục tiêu đầu ra</th><th class="p-3">Ngân hàng đề</th><th class="p-3 text-right">Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
 
     function tierHtml(entry) {
@@ -152,32 +196,45 @@
         const band = tier.band_range ? `Band ${tier.band_range[0]}${tier.band_range[1] ? '–' + tier.band_range[1] : '+'}` : '';
         const done = quests.filter(q => q.state === 'completed').length;
         const nodes = quests.map(q => questNodeHtml(q, tier.order)).join('<div class="hidden sm:block h-1 w-8 bg-slate-300 rounded self-center mt-[-3rem]"></div>');
+        const bodyContent = viewMode === 'syllabus'
+            ? syllabusRowsHtml(quests)
+            : (quests.length
+                ? `<div class="flex flex-wrap justify-center gap-y-6 gap-x-2">${nodes}</div>`
+                : '<p class="text-sm text-slate-500 text-center py-6">Chưa có Quest trong Tier này.</p>');
         return `
         <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden ${state === 'locked' ? 'opacity-90' : ''}" data-game-tier="${esc(tier.id)}" data-state="${state}">
             <header class="bg-gradient-to-r ${TIER_THEME[tier.order] || TIER_THEME[1]} text-white p-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <p class="text-[10px] font-black uppercase tracking-widest text-white/70">Tier ${esc(tier.order)} · ${esc(band)}</p>
                     <h3 class="text-xl font-black">${esc(tier.name)}</h3>
+                    ${tier.syllabus_summary ? `<p class="text-xs text-white/85 mt-1">${esc(tier.syllabus_summary)}</p>` : ''}
                 </div>
                 <div class="text-right text-xs font-bold">
                     <span class="px-2 py-1 rounded-full bg-white/20">${meta.icon} ${meta.label}</span>
                     ${state !== 'locked' ? `<p class="mt-1 text-white/80">${done}/${quests.length} Quest</p>` : ''}
+                    ${tier.exit_goal ? `<p class="mt-1 text-[11px] text-amber-200">🎯 ${esc(tier.exit_goal)}</p>` : ''}
                 </div>
             </header>
-            <div class="p-5 ${state === 'locked' ? 'blur-[1.5px] select-none' : ''}">
-                ${state === 'locked' ? `<p class="mb-4 text-sm font-bold text-slate-600">🔒 Cần: ${esc(reason_vi)}</p>` : ''}
-                ${quests.length
-                    ? `<div class="flex flex-wrap justify-center gap-y-6 gap-x-2">${nodes}</div>`
-                    : '<p class="text-sm text-slate-500 text-center py-6">Chưa có Quest trong Tier này.</p>'}
+            <div class="${viewMode === 'syllabus' ? '' : 'p-5'} ${state === 'locked' && viewMode !== 'syllabus' ? 'blur-[1.5px] select-none' : ''}">
+                ${state === 'locked' ? `<p class="p-4 pb-2 text-sm font-bold text-slate-600">🔒 Cần: ${esc(reason_vi)}</p>` : ''}
+                ${bodyContent}
             </div>
         </section>`;
+    }
+
+    function viewToggleHtml() {
+        const btn = (mode, label) => `<button type="button" data-roadmap-view="${mode}" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition ${viewMode === mode ? 'bg-slate-900 text-white shadow' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${label}</button>`;
+        return `<div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-bold text-slate-500">Roadmap tích hợp Giáo trình (Syllabus) &amp; Ngân hàng đề</p>
+            <div class="flex gap-1.5">${btn('map', '🗺️ Bản đồ (Map)')}${btn('syllabus', '📖 Giáo trình (Syllabus)')}</div>
+        </div>`;
     }
 
     function render() {
         if (!window.LMSGame) return;
         const road = window.LMSGame.computeRoadmap(cache.tiers, cache.quests, cache.progress);
         const html = road.length
-            ? reviveInboxHtml() + skillTreeHtml() + vocabBankHtml() + road.map(tierHtml).join('')
+            ? reviveInboxHtml() + skillTreeHtml() + vocabBankHtml() + viewToggleHtml() + road.map(tierHtml).join('')
             : '<p class="text-center text-slate-500 py-10">Chưa có dữ liệu Game Roadmap.</p>';
         const inlineBody = document.getElementById('student-game-home-body');
         const modalBody = document.getElementById('game-roadmap-body');
@@ -238,6 +295,21 @@
     window.closeGameRoadmap = function () { setPanelVisible(false); };
 
     document.addEventListener('click', event => {
+        const viewBtn = event.target.closest('[data-roadmap-view]');
+        if (viewBtn) {
+            viewMode = viewBtn.dataset.roadmapView;
+            render();
+            return;
+        }
+        const bankBtn = event.target.closest('[data-bank-test]');
+        if (bankBtn) {
+            const tid = bankBtn.dataset.bankTest;
+            const partRaw = bankBtn.dataset.bankPart;
+            const partIdx = partRaw !== '' && Number.isFinite(Number(partRaw)) ? Number(partRaw) : null;
+            if (typeof window.openTestModeModal === 'function') window.openTestModeModal(tid, partIdx);
+            else if (typeof window.startTest === 'function') window.startTest(tid, partIdx !== null ? [partIdx] : null);
+            return;
+        }
         const reviveBtn = event.target.closest('[data-revive-quest]');
         if (reviveBtn && typeof window.openGameQuest === 'function') {
             const qid = reviveBtn.dataset.reviveQuest;

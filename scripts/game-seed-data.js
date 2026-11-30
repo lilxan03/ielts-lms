@@ -14,6 +14,11 @@ const quest1 = {
   is_side_quest: false,
   is_boss_fight: false,
   unlock_condition: { type: 'none' },
+  syllabus: {
+    session_label: 'Buổi 1',
+    lesson_content: 'Đọc hiểu chủ đề thói quen buổi sáng, phân biệt TRUE / FALSE / NOT GIVEN và thu thập collocations chủ đề Daily Life.',
+    learning_outcome: 'Đạt ≥ 60% Briefing, lưu 5+ Loot vào Vocab Bank và hoàn thành bài viết Opinion ≥ 150 từ dùng tối thiểu 3 Loot.'
+  },
   stages: {
     BRIEFING: {
       skill: 'reading',
@@ -70,6 +75,11 @@ const quest2 = {
   is_side_quest: false,
   is_boss_fight: false,
   unlock_condition: { type: 'previous_quest', quest_id: quest1.id, min_accuracy: 0.6 },
+  syllabus: {
+    session_label: 'Buổi 2',
+    lesson_content: 'Luyện kỹ năng tìm Main Idea cho Matching Headings và viết bài Discussion về cuộc sống gia đình / tự lập.',
+    learning_outcome: 'Đạt ≥ 60% Matching Headings, nhận diện được paraphrase và viết bài Discussion ≥ 150 từ dùng tối thiểu 3 Loot.'
+  },
   stages: {
     BRIEFING: {
       skill: 'reading',
@@ -138,6 +148,11 @@ const boss = {
   is_side_quest: false,
   is_boss_fight: true,
   unlock_condition: { type: 'all_quests_completed', quest_ids: [quest1.id, quest2.id], min_accuracy: 0.6 },
+  syllabus: {
+    session_label: 'Buổi 3 · Boss Fight',
+    lesson_content: 'Tổng ôn T/F/NG + số liệu, kết hợp viết bài Task 2 Opinion về thư viện công cộng để kiểm tra đầu ra Tier 1.',
+    learning_outcome: 'Đạt ≥ 70% Briefing và được Game Master duyệt bài Combat để mở khoá Tier 2: The Frontier (Band 5.5–6.5).'
+  },
   stages: {
     BRIEFING: {
       skill: 'reading',

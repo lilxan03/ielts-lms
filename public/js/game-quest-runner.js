@@ -98,6 +98,30 @@
         if (btn) btn.disabled = S.loot.size < need;
     }
 
+    function bankPracticeBarHtml() {
+        const bank = Array.isArray(window.TEST_BANK) ? window.TEST_BANK : [];
+        const matches = G().matchBankTestsForQuest(S.quest, bank, 3);
+        if (!matches.length) return '';
+        const btns = matches.map(m => `
+            <button type="button" data-runner-bank-test="${esc(m.id)}" data-runner-bank-part="${m.part_index ?? ''}"
+                class="px-3 py-1.5 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">
+                📚 ${esc(m.label)}
+            </button>`).join('');
+        return `<div class="mb-4 p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black text-indigo-900">Ngân hàng đề liên kết (${matches[0].is_suggested ? 'Gợi ý theo kỹ năng' : 'Giáo viên gắn'}):</span>
+            <div class="flex flex-wrap gap-1.5">${btns}</div>
+        </div>`;
+    }
+
+    function syllabusBannerHtml() {
+        const syl = S.quest && S.quest.syllabus;
+        if (!syl) return '';
+        return `<div class="mb-4 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 space-y-1">
+            <p><strong class="text-indigo-800">${esc(syl.session_label || 'Nội dung buổi học')}:</strong> ${esc(syl.lesson_content || '')}</p>
+            ${syl.learning_outcome ? `<p><strong class="text-emerald-800">🎯 Mục tiêu đầu ra:</strong> ${esc(syl.learning_outcome)}</p>` : ''}
+        </div>`;
+    }
+
     // ---------- Stage renderers ----------
     function renderBriefing() {
         const b = S.quest.stages.BRIEFING;
@@ -117,6 +141,8 @@
                 </select>
             </label>`).join('');
         el('game-quest-body').innerHTML = `
+            ${syllabusBannerHtml()}
+            ${bankPracticeBarHtml()}
             <p class="text-sm font-bold text-indigo-700 mb-3">${esc(b.instructions_vi)}</p>
             <article class="p-4 rounded-xl bg-white border border-slate-200 leading-relaxed text-slate-800 mb-4">${passage}</article>
             <div class="mb-4"><p class="text-xs font-black uppercase tracking-widest text-amber-700 mb-2">💎 Loot — bấm để lưu vào Vocab Bank <span id="game-loot-count" class="ml-2 text-slate-500 normal-case tracking-normal"></span></p>
@@ -318,6 +344,15 @@
         if (t.closest('#game-goto-crafting')) return goStage('CRAFTING');
         if (t.closest('#game-crafting-next')) return finishCrafting();
         if (t.closest('#game-combat-submit')) return submitCombat();
+        const bankBtn = t.closest('[data-runner-bank-test]');
+        if (bankBtn) {
+            const tid = bankBtn.dataset.runnerBankTest;
+            const partRaw = bankBtn.dataset.runnerBankPart;
+            const partIdx = partRaw !== '' && Number.isFinite(Number(partRaw)) ? Number(partRaw) : null;
+            if (typeof window.openTestModeModal === 'function') window.openTestModeModal(tid, partIdx);
+            else if (typeof window.startTest === 'function') window.startTest(tid, partIdx !== null ? [partIdx] : null);
+            return;
+        }
         const toggle = t.closest('#game-drawer-toggle');
         if (toggle) {
             const drawer = el('game-loot-drawer');

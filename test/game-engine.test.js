@@ -203,3 +203,22 @@ test('computePlayerAnalytics calculates Boss Fight pass rate and student bottlen
     assert.equal(stats.students[0].bottleneck.question_type, 'matching_headings');
     assert.equal(stats.students[0].completedQuests, 2);
 });
+
+test('matchBankTestsForQuest resolves explicit linked_tests and suggests matching bank tests', () => {
+    const bank = [
+        { id: 't_read_1', title: 'Cambridge Reading Daily Life', module: 'reading', parts: [{ title: 'Morning Habits' }] },
+        { id: 't_list_1', title: 'Listening Test 1', module: 'listening', parts: [{ title: 'Part 1' }] },
+        { id: 't_write_1', title: 'Writing Task 2 Opinion', module: 'writing', parts: [{ title: 'Task 2' }] }
+    ];
+    const suggested = G.matchBankTestsForQuest(q1, bank, 2);
+    assert.equal(suggested.length, 2);
+    assert.equal(suggested[0].id, 't_read_1');
+    assert.equal(suggested[0].is_suggested, true);
+
+    const withExplicit = { ...q1, linked_tests: [{ test_id: 't_list_1', part_index: 0, label: 'Đề luyện nghe' }] };
+    const explicit = G.matchBankTestsForQuest(withExplicit, bank);
+    assert.equal(explicit.length, 1);
+    assert.equal(explicit[0].id, 't_list_1');
+    assert.equal(explicit[0].part_index, 0);
+    assert.equal(explicit[0].is_suggested, false);
+});

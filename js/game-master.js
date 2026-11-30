@@ -184,6 +184,7 @@
             return {
                 id: '', tier_id: 'tier_1_camp', order: gmState.quests.length + 1, title: '', topic_tag: 'daily_life',
                 question_type_tags: 'tfng', kind: 'quest', unlock_type: 'none', unlock_quest_id: '', min_accuracy: 60,
+                syl_session: `Buổi ${gmState.quests.length + 1}`, syl_content: '', syl_outcome: '', linked_tests: '',
                 b_skill: 'reading', b_qt: 'tfng', b_inst: 'Đọc đoạn văn, trả lời câu hỏi và lưu 5–7 Loot.',
                 b_passage: '', b_questions: '1 | Statement one | TRUE', b_loot: 'phrase one | collocation\nphrase two | collocation\nphrase three | collocation\nphrase four | collocation\nphrase five | collocation',
                 c_steps: 'Tìm từ khoá | Gạch chân keyword và tìm paraphrase.', c_pairs: 'original phrase | paraphrased phrase', c_tone: '',
@@ -201,6 +202,10 @@
             unlock_type: q.unlock_condition?.type || 'none',
             unlock_quest_id: q.unlock_condition?.quest_id || (q.unlock_condition?.quest_ids || []).join(', '),
             min_accuracy: Math.round((q.unlock_condition?.min_accuracy || 0) * 100),
+            syl_session: q.syllabus?.session_label || `Buổi ${q.order}`,
+            syl_content: q.syllabus?.lesson_content || '',
+            syl_outcome: q.syllabus?.learning_outcome || '',
+            linked_tests: (q.linked_tests || []).map(x => typeof x === 'string' ? x : x.test_id).join(', '),
             b_skill: b.skill || 'reading', b_qt: b.question_type || 'tfng', b_inst: b.instructions_vi || '',
             b_passage: passage,
             b_questions: (b.questions || []).map(x => `${x.id} | ${x.text} | ${x.answer}`).join('\n'),
@@ -240,6 +245,15 @@
                     <label>Unlock Rule<select name="unlock_type" class="mt-1 w-full border rounded-lg p-2"><option value="none" ${f.unlock_type === 'none' ? 'selected' : ''}>none</option><option value="previous_quest" ${f.unlock_type === 'previous_quest' ? 'selected' : ''}>previous_quest</option><option value="all_quests_completed" ${f.unlock_type === 'all_quests_completed' ? 'selected' : ''}>all_quests_completed</option><option value="min_accuracy" ${f.unlock_type === 'min_accuracy' ? 'selected' : ''}>min_accuracy</option></select></label>
                     <label>Quest ID điều kiện / Min %<div class="flex gap-1 mt-1"><input name="unlock_quest_id" value="${esc(f.unlock_quest_id)}" placeholder="quest_id" class="w-2/3 border rounded-lg p-2 font-normal"><input name="min_accuracy" type="number" min="0" max="100" value="${esc(f.min_accuracy)}" class="w-1/3 border rounded-lg p-2"></div></label>
                 </div>
+                <fieldset class="border-t pt-3 space-y-2 text-xs font-bold">
+                    <legend class="text-sm font-black text-emerald-700">📖 Syllabus &amp; Ngân hàng đề liên kết</legend>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <label>Buổi học (Session)<input name="syl_session" value="${esc(f.syl_session)}" placeholder="Buổi 1" class="mt-1 w-full border rounded-lg p-2 font-normal"></label>
+                        <label>ID đề từ Test Bank (cách nhau dấu phẩy)<input name="linked_tests" value="${esc(f.linked_tests)}" placeholder="cam18_t1_r, ..." class="mt-1 w-full border rounded-lg p-2 font-normal"></label>
+                    </div>
+                    <label class="block">Nội dung buổi học<input name="syl_content" value="${esc(f.syl_content)}" placeholder="Học kỹ năng &amp; từ vựng..." class="mt-1 w-full border rounded-lg p-2 font-normal"></label>
+                    <label class="block">Mục tiêu đầu ra (Learning Outcome)<input name="syl_outcome" value="${esc(f.syl_outcome)}" placeholder="Đạt ≥ 60% Briefing, viết ≥ 150 từ..." class="mt-1 w-full border rounded-lg p-2 font-normal"></label>
+                </fieldset>
                 <fieldset class="border-t pt-3 space-y-2 text-xs font-bold">
                     <legend class="text-sm font-black text-indigo-700">Stage 1: BRIEFING (Input &amp; Loot)</legend>
                     <div class="grid sm:grid-cols-2 gap-3">
@@ -341,6 +355,7 @@
                     ? { type: 'min_accuracy', min_accuracy: minAcc }
                     : { type: 'none' };
 
+        const linkedTests = String(fd.get('linked_tests') || '').split(',').map(s => s.trim()).filter(Boolean).map(test_id => ({ test_id }));
         const quest = {
             id: String(fd.get('id') || '').trim(),
             tier_id: String(fd.get('tier_id') || 'tier_1_camp'),
@@ -351,6 +366,12 @@
             is_side_quest: kind === 'side',
             is_boss_fight: kind === 'boss',
             unlock_condition,
+            syllabus: {
+                session_label: String(fd.get('syl_session') || '').trim(),
+                lesson_content: String(fd.get('syl_content') || '').trim(),
+                learning_outcome: String(fd.get('syl_outcome') || '').trim()
+            },
+            linked_tests: linkedTests,
             stages: {
                 BRIEFING: {
                     skill: String(fd.get('b_skill') || 'reading').trim(),
