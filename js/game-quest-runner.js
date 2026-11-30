@@ -117,7 +117,7 @@
         const syl = S.quest && S.quest.syllabus;
         if (!syl) return '';
         return `<div class="mb-4 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 space-y-1">
-            <p><strong class="text-indigo-800">${esc(syl.session_label || 'Nội dung buổi học')}:</strong> ${esc(syl.lesson_content || '')}</p>
+            <p><strong class="text-indigo-800">${esc(syl.session_label || 'Nội dung buổi học')}</strong></p>
             ${syl.learning_outcome ? `<p><strong class="text-emerald-800">🎯 Mục tiêu đầu ra:</strong> ${esc(syl.learning_outcome)}</p>` : ''}
         </div>`;
     }

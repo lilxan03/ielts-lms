@@ -636,6 +636,92 @@
                     const qid = `${tierId}_b${s.b}`;
                     const info = inferSessionMeta(s);
                     const minAcc = info.isBoss ? 0.7 : 0.6;
+                    let stages = {
+                        BRIEFING: {
+                            skill: info.skill === 'writing' || info.skill === 'speaking' ? 'reading' : info.skill,
+                            question_type: info.tags[0],
+                            instructions_vi: `Buổi ${s.b}: ${s.detail}`,
+                            passage: `Chủ đề buổi học: ${s.topic}. ${s.detail}`,
+                            questions: [
+                                { id: 1, text: `Mục tiêu chính của buổi học là: ${s.topic}`, answer: 'TRUE' },
+                                { id: 2, text: `Buổi học này thuộc hình thức ${s.mode}.`, answer: 'TRUE' }
+                            ],
+                            loot_candidates: [
+                                { text: s.topic, hint: 'Chủ đề trọng tâm' },
+                                { text: s.focus, hint: 'Kỹ năng chính' },
+                                { text: info.tags[0], hint: 'Dạng bài IELTS' },
+                                { text: `${meta.cefr} target`, hint: 'Mục tiêu band' },
+                                { text: `Buổi ${s.b}`, hint: 'Tiến độ giáo trình' }
+                            ]
+                        },
+                        CRAFTING: {
+                            steps: [
+                                { title: s.topic, body: s.detail },
+                                { title: 'Thực hành trên Test Bank', body: `Mở đề ${info.skill.toUpperCase()} (${info.tags.join(', ')}) từ Ngân hàng đề để luyện trực tiếp.` }
+                            ],
+                            paraphrase_pairs: [],
+                            tone_note: s.focus
+                        },
+                        COMBAT: {
+                            skill: 'writing',
+                            task: info.tags.includes('task1') ? 'task1' : 'task2_opinion',
+                            instructions_vi: `Tổng kết Buổi ${s.b}: viết đoạn ngắn (≥ 60 từ) hoặc hoàn thành bài tập Test Bank liên kết.`,
+                            prompt: `Tóm tắt kiến thức & viết ví dụ ứng dụng cho chủ đề: ${s.topic} (${s.detail})`,
+                            min_words: 60,
+                            min_loot_used: 3
+                        }
+                    };
+
+                    if (courseKey === 'foundation' && m.month === 1 && s.b === 1) {
+                        stages = {
+                            BRIEFING: {
+                                skill: 'reading',
+                                question_type: 'tfng',
+                                instructions_vi: 'Đọc 5 câu dài dưới đây về chủ đề Daily Life. Xác định ý chính của từng câu, sau đó bấm Loot để lưu 5 cụm từ vựng quan trọng và trả lời 3 câu hỏi kiểm tra hiểu nghĩa.',
+                                passage: [
+                                    { label: '1', text: 'Despite having a hectic schedule at university, Minh always tries to set aside thirty minutes every morning to exercise.' },
+                                    { label: '2', text: 'Many office workers in big cities have to commute to work for over an hour, which often leaves them feeling exhausted.' },
+                                    { label: '3', text: 'After a long day of studying, listening to acoustic music is my favorite way to unwind and forget about deadlines.' },
+                                    { label: '4', text: 'Although cooking at home takes more time than ordering food online, it is much healthier and helps students stick to a budget.' },
+                                    { label: '5', text: 'People who maintain a work-life balance tend to be more productive and less stressed than those who work nonstop.' }
+                                ],
+                                questions: [
+                                    { id: 1, text: 'Minh skips morning exercise whenever his university schedule gets busy.', answer: 'FALSE' },
+                                    { id: 2, text: 'Travelling to work takes a long time for many urban workers.', answer: 'TRUE' },
+                                    { id: 3, text: 'Ordering food online is always more expensive than eating at a restaurant.', answer: 'NOT GIVEN' }
+                                ],
+                                loot_candidates: [
+                                    { text: 'hectic schedule', hint: 'lịch trình bận rộn' },
+                                    { text: 'commute to work', hint: 'đi làm bằng phương tiện di chuyển' },
+                                    { text: 'unwind', hint: 'thư giãn, xả hơi' },
+                                    { text: 'stick to a budget', hint: 'chi tiêu đúng ngân sách' },
+                                    { text: 'maintain a work-life balance', hint: 'duy trì cân bằng công việc – cuộc sống' }
+                                ]
+                            },
+                            CRAFTING: {
+                                steps: [
+                                    { title: 'Cắt câu thành cụm', body: 'Tìm Subject, Main Verb và Object trong mỗi câu. Ví dụ: Minh / always tries to set aside / thirty minutes.' },
+                                    { title: 'Đối chiếu TFNG', body: 'TRUE nếu bài đọc cùng ý, FALSE nếu ngược ý, NOT GIVEN nếu bài đọc không cung cấp căn cứ.' },
+                                    { title: 'Ghép câu', body: 'Nối hai ý bằng because, although hoặc which. Giữ lại cụm collocation đã Loot.' }
+                                ],
+                                paraphrase_pairs: [
+                                    { original: 'hectic schedule', paraphrase: 'very busy timetable' },
+                                    { original: 'commute to work', paraphrase: 'travel to work' },
+                                    { original: 'work-life balance', paraphrase: 'balance between work and personal life' }
+                                ],
+                                tone_note: 'Ngữ cảnh Daily Life; ưu tiên nghĩa chính xác thay vì dịch từng từ.'
+                            },
+                            COMBAT: {
+                                skill: 'speaking',
+                                task: 'speaking_part1',
+                                instructions_vi: 'Viết 5 câu ghép về thói quen hằng ngày, sau đó đọc to câu trả lời Speaking Part 1 của bạn.',
+                                prompt: 'Describe your daily routine using at least 3 Loot phrases: hectic schedule, commute to work, unwind, stick to a budget or maintain a work-life balance.',
+                                min_words: 60,
+                                min_loot_used: 3
+                            }
+                        };
+                    }
+
                     quests.push({
                         id: qid,
                         tier_id: tierId,
@@ -657,41 +743,7 @@
                             learning_outcome: `${s.focus} — Đạt ≥ ${Math.round(minAcc * 100)}% bài Test Bank / Quest`
                         },
                         bank_requirement: { skill: info.skill, question_types: info.tags, min_accuracy: minAcc },
-                        stages: {
-                            BRIEFING: {
-                                skill: info.skill === 'writing' || info.skill === 'speaking' ? 'reading' : info.skill,
-                                question_type: info.tags[0],
-                                instructions_vi: `Buổi ${s.b}: ${s.detail}`,
-                                passage: `Chủ đề buổi học: ${s.topic}. ${s.detail}`,
-                                questions: [
-                                    { id: 1, text: `Mục tiêu chính của buổi học là: ${s.topic}`, answer: 'TRUE' },
-                                    { id: 2, text: `Buổi học này thuộc hình thức ${s.mode}.`, answer: 'TRUE' }
-                                ],
-                                loot_candidates: [
-                                    { text: s.topic, hint: 'Chủ đề trọng tâm' },
-                                    { text: s.focus, hint: 'Kỹ năng chính' },
-                                    { text: info.tags[0], hint: 'Dạng bài IELTS' },
-                                    { text: `${meta.cefr} target`, hint: 'Mục tiêu band' },
-                                    { text: `Buổi ${s.b}`, hint: 'Tiến độ giáo trình' }
-                                ]
-                            },
-                            CRAFTING: {
-                                steps: [
-                                    { title: s.topic, body: s.detail },
-                                    { title: 'Thực hành trên Test Bank', body: `Mở đề ${info.skill.toUpperCase()} (${info.tags.join(', ')}) từ Ngân hàng đề để luyện trực tiếp.` }
-                                ],
-                                paraphrase_pairs: [],
-                                tone_note: s.focus
-                            },
-                            COMBAT: {
-                                skill: 'writing',
-                                task: info.tags.includes('task1') ? 'task1' : 'task2_opinion',
-                                instructions_vi: `Tổng kết Buổi ${s.b}: viết đoạn ngắn (≥ 60 từ) hoặc hoàn thành bài tập Test Bank liên kết.`,
-                                prompt: `Tóm tắt kiến thức & viết ví dụ ứng dụng cho chủ đề: ${s.topic} (${s.detail})`,
-                                min_words: 60,
-                                min_loot_used: 3
-                            }
-                        }
+                        stages
                     });
                     prevQuestId = qid;
                 });

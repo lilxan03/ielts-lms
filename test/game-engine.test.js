@@ -251,6 +251,23 @@ test('buildCurriculumFromSyllabus converts landing-page SYLLABUS_DATA (foundatio
     assert.equal(b12.is_boss_fight, true);
 });
 
+test('B1 Session 1 uses real English Briefing content instead of system placeholders', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    const b1 = cur.quests.find(q => q.id === 'foundation_m1_b1');
+    const briefing = b1.stages.BRIEFING;
+
+    assert.equal(Array.isArray(briefing.passage), true);
+    assert.equal(briefing.passage.length, 5);
+    assert.match(briefing.passage[0].text, /hectic schedule/);
+    assert.deepEqual(briefing.loot_candidates.map(x => x.text), [
+        'hectic schedule', 'commute to work', 'unwind', 'stick to a budget', 'maintain a work-life balance'
+    ]);
+    assert.deepEqual(briefing.questions.map(q => q.answer), ['FALSE', 'TRUE', 'NOT GIVEN']);
+    assert.equal(b1.stages.CRAFTING.steps.length, 3);
+    assert.equal(b1.stages.COMBAT.min_loot_used, 3);
+});
+
 test('B1 Foundation Boss Fight unlocks next Month at 70% and grants Mastery badge at >=80%', () => {
     const syllabus = require('../js/syllabus-data.js');
     const cur = G.buildCurriculumFromSyllabus(syllabus);
