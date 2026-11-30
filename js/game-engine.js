@@ -170,8 +170,12 @@
         return (quests || []).find(q => q.tier_id === tierId && q.is_boss_fight);
     }
 
-    /** Returns { unlocked, reason_vi } for a tier. */
-    function evaluateTierUnlock(tier, tiers, quests, progress) {
+    /** Returns { unlocked, reason_vi, placement_unlocked? } for a tier. */
+    function evaluateTierUnlock(tier, tiers, quests, progress, unlockedTiers) {
+        const bypass = Array.isArray(unlockedTiers) ? unlockedTiers : [];
+        if (tier && (bypass.includes(tier.id) || (tier.course_key && bypass.includes(tier.course_key)))) {
+            return { unlocked: true, reason_vi: '', placement_unlocked: true };
+        }
         const rule = (tier && tier.unlock_rules) || { type: 'none' };
         if (rule.type === 'none') return { unlocked: true, reason_vi: '' };
         if (rule.type === 'boss_fight_passed') {
@@ -187,12 +191,12 @@
 
     /**
      * Computes the whole roadmap state. Pure.
-     * Returns [{ tier, state: 'locked'|'unlocked'|'completed', reason_vi, quests:[{quest, state, reason_vi}] }]
+     * Returns [{ tier, state: 'locked'|'unlocked'|'completed', placement_unlocked?, reason_vi, quests:[{quest, state, reason_vi}] }]
      */
-    function computeRoadmap(tiers, quests, progress) {
+    function computeRoadmap(tiers, quests, progress, unlockedTiers) {
         const prog = progress || {};
         return [...(tiers || [])].sort((a, b) => a.order - b.order).map(tier => {
-            const tierUnlock = evaluateTierUnlock(tier, tiers, quests, prog);
+            const tierUnlock = evaluateTierUnlock(tier, tiers, quests, prog, unlockedTiers);
             const tierQuests = (quests || []).filter(q => q.tier_id === tier.id).sort((a, b) => a.order - b.order);
             const questStates = tierQuests.map(quest => {
                 const mastery = Boolean(prog[quest.id] && (Number(prog[quest.id].best_accuracy) || 0) >= 0.8);
@@ -207,13 +211,13 @@
             const allRequiredDone = required.every(q => isCompleted(prog, q.id, 0));
             let state = 'locked';
             if (tierUnlock.unlocked) state = (bossDone && allRequiredDone) ? 'completed' : 'unlocked';
-            return { tier, state, reason_vi: tierUnlock.reason_vi, quests: questStates };
+            return { tier, state, placement_unlocked: !!tierUnlock.placement_unlocked, reason_vi: tierUnlock.reason_vi, quests: questStates };
         });
     }
 
     /** Can the student open this quest? */
-    function canStartQuest(questId, tiers, quests, progress) {
-        for (const entry of computeRoadmap(tiers, quests, progress)) {
+    function canStartQuest(questId, tiers, quests, progress, unlockedTiers) {
+        for (const entry of computeRoadmap(tiers, quests, progress, unlockedTiers)) {
             const hit = entry.quests.find(item => item.quest.id === questId);
             if (hit) return hit.state !== 'locked';
         }
@@ -567,7 +571,8 @@
         if (/speaking part\s*3/i.test(text)) tags.push('speaking_part3');
         if (!tags.length) tags.push(skill === 'listening' ? 'fill_blanks' : skill === 'writing' ? 'task2_opinion' : skill === 'speaking' ? 'speaking_part2' : 'tfng');
 
-        const isBoss = (session.b % 12 === 0) || /kiểm tra|mock exam|progress test|đánh giá đầu ra|final/i.test(`${session.focus || ''} ${session.topic || ''}`);
+        const isErrorClinic = /error clinic|buff cuối/i.test(`${session.focus || ''} ${session.topic || ''}`);
+        const isBoss = !isErrorClinic && ((session.b % 12 === 0) || /mini-boss|final boss|kiểm tra|mock exam|progress test|đánh giá đầu ra/i.test(`${session.focus || ''} ${session.topic || ''}`));
         return { skill, tags, isBoss };
     }
 

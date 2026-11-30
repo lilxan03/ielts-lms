@@ -264,3 +264,19 @@ test('B1 Foundation Boss Fight unlocks next Month at 65% and grants Mastery badg
     const roadMastery = G.computeRoadmap(cur.tiers, cur.quests, { foundation_m1_b12: { status: 'completed', best_accuracy: 0.85 } });
     assert.equal(roadMastery[0].quests.find(q => q.quest.id === 'foundation_m1_b12').mastery, true);
 });
+
+test('B2 Intensive: Placement Bypass unlocks B2 Month 1 directly and Month 3 has only 2 Boss Fights (b32, b36)', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    const roadLocked = G.computeRoadmap(cur.tiers, cur.quests, {});
+    assert.equal(roadLocked.find(r => r.tier.id === 'intensive_m1').state, 'locked');
+
+    const roadBypass = G.computeRoadmap(cur.tiers, cur.quests, {}, ['intensive_m1']);
+    const b2m1 = roadBypass.find(r => r.tier.id === 'intensive_m1');
+    assert.equal(b2m1.state, 'unlocked');
+    assert.equal(b2m1.placement_unlocked, true);
+
+    const b2m3Quests = cur.quests.filter(q => q.tier_id === 'intensive_m3' && q.order >= 30);
+    const bosses = b2m3Quests.filter(q => q.is_boss_fight).map(q => q.order);
+    assert.deepEqual(bosses, [32, 36]);
+});

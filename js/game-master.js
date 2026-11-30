@@ -49,6 +49,8 @@
         const byUid = new Map();
         rawUsers.forEach(u => byUid.set(u.uid, {
             uid: u.uid,
+            user: u.user || u.username || u.uid,
+            placement_unlocked_tiers: Array.isArray(u.placement_unlocked_tiers) ? u.placement_unlocked_tiers : [],
             name: typeof window.formatUserDisplayName === 'function' ? window.formatUserDisplayName(u) : (u.realName || u.displayName || u.username || u.uid)
         }));
         gmState.submissions.forEach(s => {
@@ -163,14 +165,22 @@
                 ? `<span class="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">${esc(st.bottleneck.question_type)} (Lv.${st.bottleneck.level} · ${Math.round(st.bottleneck.accuracy * 100)}%)</span>`
                 : '<span class="text-xs text-slate-400">Chưa có dữ liệu</span>';
             const skillChips = st.skills.map(s => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">${esc(s.question_type)}: Lv.${s.level}</span>`).join(' ');
+            const stMeta = gmState.students.find(x => x.uid === st.uid) || {};
+            const unlocked = Array.isArray(stMeta.placement_unlocked_tiers) ? stMeta.placement_unlocked_tiers : [];
+            const hasB2 = unlocked.includes('intensive_m1');
+            const hasC1 = unlocked.includes('mastery_m1');
+            const bypassBtns = `
+                <button type="button" data-gm-unlock-uid="${esc(st.uid)}" data-gm-unlock-tier="intensive_m1" class="px-2 py-1 rounded-lg text-[11px] font-black border ${hasB2 ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50'}">${hasB2 ? '✔ B2 Unlocked' : '🔓 Unlock B2'}</button>
+                <button type="button" data-gm-unlock-uid="${esc(st.uid)}" data-gm-unlock-tier="mastery_m1" class="px-2 py-1 rounded-lg text-[11px] font-black border ${hasC1 ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50'}">${hasC1 ? '✔ C1 Unlocked' : '🔓 Unlock C1'}</button>`;
             return `<tr class="border-t border-slate-100">
                 <td class="p-3 font-bold text-slate-900">${esc(st.name)}</td>
                 <td class="p-3 text-sm font-bold text-slate-700">${st.completedQuests}</td>
                 <td class="p-3 text-sm font-bold text-emerald-700">${st.bossPassed}</td>
                 <td class="p-3">${bn}</td>
                 <td class="p-3"><div class="flex flex-wrap gap-1">${skillChips || '<span class="text-xs text-slate-400">—</span>'}</div></td>
+                <td class="p-3"><div class="flex flex-wrap gap-1">${bypassBtns}</div></td>
             </tr>`;
-        }).join('') : '<tr><td colspan="5" class="p-6 text-center text-slate-500">Chưa có dữ liệu học viên.</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="p-6 text-center text-slate-500">Chưa có dữ liệu học viên.</td></tr>';
 
         return `
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -182,7 +192,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-[11px] font-black uppercase tracking-widest text-slate-500">
-                        <tr><th class="p-3">Học viên</th><th class="p-3">Quests xong</th><th class="p-3">Boss Pass</th><th class="p-3">Điểm nghẽn (Skill Tree)</th><th class="p-3">Character Build</th></tr>
+                        <tr><th class="p-3">Học viên</th><th class="p-3">Quests xong</th><th class="p-3">Boss Pass</th><th class="p-3">Điểm nghẽn (Skill Tree)</th><th class="p-3">Character Build</th><th class="p-3">Placement Bypass</th></tr>
                     </thead>
                     <tbody>${rows}</tbody>
                 </table>
@@ -451,9 +461,30 @@
         }
     };
 
+    async function handlePlacementUnlock(uid, tierId) {
+        const st = gmState.students.find(s => s.uid === uid);
+        if (!st || !st.user) return;
+        const cur = Array.isArray(st.placement_unlocked_tiers) ? st.placement_unlocked_tiers : [];
+        const next = cur.includes(tierId) ? cur.filter(t => t !== tierId) : [...cur, tierId];
+        try {
+            await window.fsUpdateDoc(window.fsDoc(window.db, window.fPath('users'), st.user), { placement_unlocked_tiers: next });
+            st.placement_unlocked_tiers = next;
+            gmState.msg = next.includes(tierId)
+                ? `Đã mở khoá "${tierId}" qua Placement Test cho ${st.name}.`
+                : `Đã tắt Placement Bypass "${tierId}" của ${st.name}.`;
+            render();
+        } catch (error) {
+            console.error('Placement unlock failed', error);
+            gmState.msg = 'Không cập nhật được Placement Bypass. Vui lòng thử lại.';
+            render();
+        }
+    }
+
     document.addEventListener('click', event => {
         const root = el('gm-root');
         if (!root || !root.contains(event.target)) return;
+        const unlockBtn = event.target.closest('[data-gm-unlock-uid]');
+        if (unlockBtn) return handlePlacementUnlock(unlockBtn.dataset.gmUnlockUid, unlockBtn.dataset.gmUnlockTier);
         const tabBtn = event.target.closest('[data-gm-tab]');
         if (tabBtn) { gmState.tab = tabBtn.dataset.gmTab; gmState.msg = ''; return render(); }
         const filterBtn = event.target.closest('[data-gm-filter]');
