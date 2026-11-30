@@ -494,3 +494,91 @@ test('B2/C1 Writing quests use granular task1/task2 tags and still match Writing
     const miniCheckStep = b22.stages.CRAFTING.steps.find(step => step.title === 'Pre-class Mini-Check (5 phút)');
     assert.ok(miniCheckStep, 'B2 Session 22 includes Pre-class Mini-Check step');
 });
+
+
+test('computeStreak and checkStreakShield calculate consecutive days and shield rescue', () => {
+    const dayMs = 86400000;
+    const now = new Date(2026, 11, 1, 10, 0, 0).getTime(); // 2026-12-01 10:00
+    const subs = [
+        { updated_at: now },
+        { updated_at: now - dayMs },
+        { updated_at: now - 2 * dayMs }
+    ];
+    const st = G.computeStreak(subs, { now, hasShield: false });
+    assert.equal(st.current, 3);
+    assert.equal(st.longest, 3);
+    assert.equal(st.activeToday, true);
+    assert.equal(st.nextMilestone.days, 7);
+
+    // Missed yesterday, but has Streak Shield
+    const missedYesterday = [
+        { updated_at: now - 2 * dayMs },
+        { updated_at: now - 3 * dayMs }
+    ];
+    assert.equal(G.computeStreak(missedYesterday, { now, hasShield: false }).current, 0);
+    const rescued = G.computeStreak(missedYesterday, { now, hasShield: true });
+    assert.equal(rescued.current, 2);
+    assert.equal(rescued.shieldUsed, true);
+    assert.equal(G.checkStreakShield({ streak_shield: 2 }).hasShield, true);
+    assert.equal(G.checkStreakShield({ streak_shield: 0 }).hasShield, false);
+});
+
+test('getQuestGemReward calculates base, milestone chest (Buổi 4/8), boss, and mastery bonus', () => {
+    const regular = G.getQuestGemReward({ order: 2, syllabus: { session_label: 'Buổi 2' } }, { best_accuracy: 0.7 });
+    assert.equal(regular.total, 15);
+    assert.equal(regular.isMilestone, false);
+
+    const milestone = G.getQuestGemReward({ order: 4, syllabus: { session_label: 'Buổi 4' } }, { best_accuracy: 0.85 });
+    assert.equal(milestone.isMilestone, true);
+    assert.equal(milestone.base, 15);
+    assert.equal(milestone.chest, 30);
+    assert.equal(milestone.masteryBonus, 25);
+    assert.equal(milestone.total, 70);
+
+    const boss = G.getQuestGemReward({ is_boss_fight: true, order: 12, syllabus: { session_label: 'Buổi 12' } }, null);
+    assert.equal(boss.isMilestone, false);
+    assert.equal(boss.total, 50);
+});
+
+test('computeWeeklyLeaderboard ranks students by weekly XP and masks full names', () => {
+    const now = new Date(2026, 11, 2, 12, 0, 0).getTime(); // Wed Dec 2, 2026
+    const lastWeek = now - 7 * 86400000;
+    const users = [
+        { uid: 'u1', role: 'student', name: 'Nguyen Van An', gems: 100 },
+        { uid: 'u2', role: 'student', name: 'Tran Thi Binh', gems: 200 },
+        { uid: 't1', role: 'teacher', name: 'Teacher X', gems: 999 }
+    ];
+    const subs = [
+        { uid: 'u1', updated_at: now, status: 'completed' }, // +50
+        { uid: 'u1', updated_at: now - 3600000, status: 'submitted' }, // +30 -> 80
+        { uid: 'u2', updated_at: now, status: 'submitted' }, // +30
+        { uid: 'u2', updated_at: lastWeek, status: 'completed' } // ignored
+    ];
+    const board = G.computeWeeklyLeaderboard(users, subs, now, 5, 'u2');
+    assert.equal(board.length, 2);
+    assert.equal(board[0].uid, 'u1');
+    assert.equal(board[0].displayName, 'Nguyen An');
+    assert.equal(board[0].weeklyXp, 80);
+    assert.equal(board[0].rank, 1);
+    assert.equal(board[1].uid, 'u2');
+    assert.equal(board[1].isCurrentUser, true);
+});
+
+test('estimateBandFromProgress updates estimated band as bosses and quests complete', () => {
+    const quests = [
+        { id: 'q1', is_boss_fight: false },
+        { id: 'b1', is_boss_fight: true },
+        { id: 'q2', is_boss_fight: false },
+        { id: 'b2', is_boss_fight: true }
+    ];
+    const start = G.estimateBandFromProgress({}, quests);
+    assert.equal(start.currentBand, 4.5);
+    assert.equal(start.bossCleared, 0);
+
+    const mid = G.estimateBandFromProgress({
+        q1: { status: 'completed' },
+        b1: { status: 'completed', band: 5.5 }
+    }, quests);
+    assert.equal(mid.bossCleared, 1);
+    assert.equal(mid.currentBand, 6.0);
+});

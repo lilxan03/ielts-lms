@@ -372,18 +372,38 @@
                 await window.fsSetDoc(submissionRef(), submission);
                 S.submission = submission;
             }
-            await saveProgress(G().nextQuestProgress(S.progress, { type: 'combat', isBoss: !!S.quest.is_boss_fight }));
+            const nextProg = G().nextQuestProgress(S.progress, { type: 'combat', isBoss: !!S.quest.is_boss_fight });
+            let gemGained = 0;
+            if (!isRevive && !S.progress.gems_awarded && typeof G().getQuestGemReward === 'function') {
+                const reward = G().getQuestGemReward(S.quest, nextProg);
+                gemGained = reward.total;
+                nextProg.gems_awarded = gemGained;
+                const curUser = typeof currentUser !== 'undefined' ? currentUser : window.currentUser;
+                if (curUser && curUser.user) {
+                    curUser.gems = (Number(curUser.gems) || 0) + gemGained;
+                    try {
+                        await window.fsUpdateDoc(window.fsDoc(window.db, window.fPath('users'), curUser.user), { gems: curUser.gems });
+                    } catch (gemErr) { console.warn('Could not persist user gems', gemErr); }
+                    const shopBal = el('shop-gem-balance');
+                    if (shopBal) shopBal.textContent = curUser.gems.toLocaleString();
+                    const hdrBal = el('header-gem-balance');
+                    if (hdrBal) hdrBal.textContent = curUser.gems.toLocaleString();
+                }
+            }
+            await saveProgress(nextProg);
             await awardSkill(c.task, c.skill, { correct: 0, total: 0, xp: G().combatXp(check.lootUsed.length) });
+            S._lastGemGained = gemGained;
         } catch (error) {
             console.error('Combat submit failed', error);
             return setMessage('Không nộp được bài. Vui lòng thử lại.', 'error');
         }
+        const gemNote = S._lastGemGained ? ` (+${S._lastGemGained} 💎)` : '';
         render();
         setMessage(isRevive
             ? 'Đã nộp lại bài (Revive)! Chờ Game Master chấm điểm.'
             : S.quest.is_boss_fight
-                ? 'Đã nộp Boss Fight! Chờ Game Master chấm để mở Tier tiếp theo.'
-                : 'Quest hoàn thành! Quest tiếp theo đã được mở khoá.', 'ok');
+                ? `Đã nộp Boss Fight${gemNote}! Chờ Game Master chấm để mở Tier tiếp theo.`
+                : `Quest hoàn thành${gemNote}! Quest tiếp theo đã được mở khoá.`, 'ok');
     }
 
     // ---------- Public API ----------

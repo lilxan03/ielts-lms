@@ -17,7 +17,7 @@
         3: 'from-slate-950 via-amber-700 to-yellow-600'
     };
 
-    let cache = { tiers: [], quests: [], progress: {}, skills: {}, vocab: [], submissions: [] };
+    let cache = { tiers: [], quests: [], progress: {}, skills: {}, vocab: [], submissions: [], bankSubs: [], allSubmissions: [], uid: '' };
     let viewMode = 'map'; // 'map' | 'syllabus'
     let activeCourse = 'foundation'; // 'foundation' | 'intensive' | 'mastery' | 'all'
 
@@ -85,7 +85,14 @@
         const mergedProgress = window.LMSGame && typeof window.LMSGame.mergeBankSubmissionsIntoProgress === 'function'
             ? window.LMSGame.mergeBankSubmissionsIntoProgress(quests, getTestBank(), bankSubs, progress)
             : progress;
-        return { tiers, quests, progress: mergedProgress, skills, vocab, submissions };
+        let allSubmissions = [...submissions];
+        try {
+            const allSubSnap = await window.fsGetDocs(window.fsCollection(db, window.fPath('game_submissions')));
+            allSubmissions = allSubSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        } catch (err) {
+            console.warn('Weekly leaderboard submissions fallback:', err && err.message ? err.message : err);
+        }
+        return { tiers, quests, progress: mergedProgress, skills, vocab, submissions, bankSubs, allSubmissions, uid: uid || '' };
     }
 
     const QT_LABEL = {
@@ -98,6 +105,86 @@
         if (!quest || !quest.syllabus || !['foundation', 'intensive', 'mastery'].includes(quest.syllabus.course_key)) return '';
         const matches = window.LMSGame.matchBankTestsForQuest(quest, getTestBank(), 2);
         return matches.length ? '' : 'QA chưa đạt: cần gắn ít nhất 1 đề Test Bank khớp kỹ năng và dạng bài trước khi mở Quest.';
+    }
+
+    function streakBannerHtml() {
+        const G = window.LMSGame;
+        if (!G || typeof G.computeStreak !== 'function') return '';
+        const curUser = getCurrentUser();
+        const shield = G.checkStreakShield(curUser);
+        const activity = [
+            ...(cache.submissions || []),
+            ...Object.values(cache.progress || {}),
+            ...(cache.bankSubs || [])
+        ];
+        const st = G.computeStreak(activity, { hasShield: shield.hasShield });
+        const shieldBadge = st.shieldUsed
+            ? '<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-black">🛡️ Shield đã cứu chuỗi</span>'
+            : st.shieldActive
+                ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">🛡️ Streak Shield (${shield.count})</span>`
+                : '<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-bold">🛡️ Chưa có Shield</span>';
+        const nextNote = st.nextMilestone
+            ? `Mốc tiếp theo: ${st.nextMilestone.days} ngày (+${st.nextMilestone.gems} 💎)`
+            : 'Đã đạt toàn bộ mốc Streak!';
+        return `<section class="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3" aria-label="Learning Streak">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-2xl shadow">🔥</div>
+                <div>
+                    <p class="text-sm font-black text-slate-900">${st.current} ngày liên tiếp <span class="text-xs font-bold text-slate-500 ml-1">· Kỷ lục: ${st.longest} ngày</span></p>
+                    <p class="text-xs text-slate-600 mt-0.5">${st.activeToday ? '✅ Hôm nay đã giữ chuỗi!' : '⚡ Hoàn thành 1 Quest hoặc đề hôm nay để giữ chuỗi.'} · ${esc(nextNote)}</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">${shieldBadge}</div>
+        </section>`;
+    }
+
+    function bandTrajectoryHtml(allRoad) {
+        const G = window.LMSGame;
+        if (!G || typeof G.estimateBandFromProgress !== 'function') return '';
+        const est = G.estimateBandFromProgress(cache.progress, cache.quests, cache.tiers);
+        const stepPills = est.steps.map((s, idx) => {
+            const cls = s.current
+                ? 'bg-indigo-600 text-white ring-4 ring-indigo-200 scale-105 shadow'
+                : s.reached
+                    ? 'bg-emerald-500 text-white'
+                    : 'bg-slate-100 text-slate-400';
+            const arrow = idx < est.steps.length - 1 ? '<span class="text-slate-300 font-black text-xs">→</span>' : '';
+            return `<span class="px-2.5 py-1 rounded-xl text-xs font-black transition ${cls}">${s.band.toFixed(1)}</span>${arrow}`;
+        }).join('');
+        return `<section class="rounded-2xl border border-indigo-200 bg-white p-4 shadow-sm" aria-label="Estimated Band Trajectory">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-indigo-600">📈 Lộ trình Band ước tính</p>
+                    <p class="text-sm font-black text-slate-900">Band hiện tại: <span class="text-indigo-700 text-base">${est.currentBand.toFixed(1)}</span> <span class="text-xs font-bold text-slate-500 ml-1">· Boss Fight đã vượt: ${est.bossCleared}/${est.totalBosses}</span></p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-black">Mục tiêu kế tiếp: Band ${est.nextMilestoneBand.toFixed(1)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">${stepPills}</div>
+        </section>`;
+    }
+
+    function leaderboardHtml() {
+        const G = window.LMSGame;
+        if (!G || typeof G.computeWeeklyLeaderboard !== 'function') return '';
+        const users = typeof USERS !== 'undefined' && Array.isArray(USERS) ? USERS : (window.USERS || []);
+        const rows = G.computeWeeklyLeaderboard(users, cache.allSubmissions || [], Date.now(), 6, cache.uid);
+        const rankIcon = r => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : `#${r}`);
+        const listHtml = rows.length
+            ? rows.map(r => `<li class="flex items-center justify-between px-3 py-2 rounded-xl border ${r.isCurrentUser ? 'bg-indigo-50 border-indigo-300' : 'bg-slate-50 border-slate-100'}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-6 text-center font-black text-sm">${rankIcon(r.rank)}</span>
+                    <span class="font-bold text-sm text-slate-800 truncate">${esc(r.displayName)}${r.isCurrentUser ? ' <span class="text-[10px] font-black text-indigo-600">(Bạn)</span>' : ''}</span>
+                </div>
+                <span class="text-xs font-black text-amber-600 shrink-0">${r.weeklyXp} XP</span>
+            </li>`).join('')
+            : '<p class="text-sm text-slate-500">Chưa có dữ liệu XP tuần này.</p>';
+        return `<section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="Weekly XP Leaderboard">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-black text-slate-900">🏆 Bảng xếp hạng XP Tuần</h3>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Tuần này</span>
+            </div>
+            <ul class="space-y-1.5">${listHtml}</ul>
+        </section>`;
     }
 
     function skillTreeHtml() {
@@ -174,6 +261,9 @@
             : '';
         const prog = cache.progress[quest.id];
         const bankPct = prog && prog.bank_attempts ? Math.round((prog.bank_accuracy || 0) * 100) : null;
+        const reward = window.LMSGame && typeof window.LMSGame.getQuestGemReward === 'function' ? window.LMSGame.getQuestGemReward(quest, prog) : { total: quest.is_boss_fight ? 50 : 15, isMilestone: false };
+        const gemBadge = `<span class="px-2 py-0.5 rounded-full ${state === 'completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700 border border-sky-200'} text-[10px] font-black">${state === 'completed' ? '✔ ' : '+'}${reward.total} 💎</span>`;
+        const chestBadge = reward.isMilestone ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-black">🎁 Rương mốc</span>' : '';
         const autoBadge = auto_cleared ? '<span class="px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-[10px] font-black">⚡ Auto-clear (8.0+)</span>' : '';
         const masteryBadge = mastery ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">⭐⭐⭐ Mastery</span>' : '';
         const bankBadge = bankPct !== null
@@ -196,7 +286,7 @@
             <span class="flex items-center justify-center border-4 font-black ${size} ${shape} ${meta.node} ${meta.ring}">${meta.icon}</span>
             <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${esc(session)}${kind}</span>
             <span class="text-sm font-bold text-slate-800 leading-tight ${disabled ? 'blur-[0.8px]' : ''}">${esc(quest.title)}</span>
-            <span class="flex flex-wrap justify-center gap-1">${tags} ${bankBadge} ${masteryBadge} ${autoBadge} ${qaReason ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">QA blocked</span>' : ''}</span>
+            <span class="flex flex-wrap justify-center gap-1">${gemBadge} ${chestBadge} ${tags} ${bankBadge} ${masteryBadge} ${autoBadge} ${qaReason ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">QA blocked</span>' : ''}</span>
             ${qaReason ? `<span class="text-[11px] text-rose-700 leading-snug">${esc(qaReason)}</span>` : disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>
         ${bankLinks}
@@ -318,7 +408,7 @@
             ? allRoad
             : allRoad.filter(r => r.tier.course_key === activeCourse);
         const html = allRoad.length
-            ? reviveInboxHtml() + skillTreeHtml() + vocabBankHtml() + viewToggleHtml() + road.map(tierHtml).join('')
+            ? streakBannerHtml() + bandTrajectoryHtml(allRoad) + reviveInboxHtml() + '<div class="grid lg:grid-cols-2 gap-4">' + skillTreeHtml() + leaderboardHtml() + '</div>' + vocabBankHtml() + viewToggleHtml() + road.map(tierHtml).join('')
             : '<p class="text-center text-slate-500 py-10">Chưa có dữ liệu Game Roadmap.</p>';
         const inlineBody = document.getElementById('student-game-home-body');
         const modalBody = document.getElementById('game-roadmap-body');

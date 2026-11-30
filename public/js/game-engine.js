@@ -73,6 +73,209 @@
     // Cumulative XP needed to reach Lv.1..Lv.5
     const LEVEL_XP = Object.freeze([0, 100, 250, 500, 900]);
 
+    const STREAK_MILESTONES = Object.freeze([
+        { days: 7, gems: 30, label: '7-Day Flame' },
+        { days: 14, gems: 60, label: '14-Day Blaze' },
+        { days: 30, gems: 120, label: '30-Day Legend' }
+    ]);
+
+    const QUEST_GEM_REWARDS = Object.freeze({
+        quest: 15,
+        side_quest: 20,
+        boss: 50,
+        mastery_bonus: 25,
+        milestone_chest: 30
+    });
+
+    function toDateKey(ts) {
+        if (!ts) return '';
+        const d = ts instanceof Date ? ts : new Date(ts);
+        if (Number.isNaN(d.getTime())) return '';
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    function shiftDateKey(dateKey, deltaDays) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + deltaDays);
+        return toDateKey(dt);
+    }
+
+    /** Checks whether a user has an active Streak Shield. */
+    function checkStreakShield(user) {
+        if (!user) return { hasShield: false, count: 0 };
+        const raw = user.streak_shield;
+        const count = typeof raw === 'number' ? Math.max(0, Math.floor(raw)) : (raw === true ? 1 : 0);
+        return { hasShield: count > 0, count };
+    }
+
+    /** Computes daily learning streak from submissions/progress timestamps. */
+    function computeStreak(submissions, options = {}) {
+        const now = options.now != null ? options.now : Date.now();
+        const hasShield = Boolean(options.hasShield);
+        const activeSet = new Set();
+        (submissions || []).forEach(item => {
+            const key = toDateKey(item && (item.updated_at || item.created_at || item.timestamp || item.date));
+            if (key) activeSet.add(key);
+        });
+        const sortedAsc = [...activeSet].sort();
+        let longest = 0;
+        let run = 0;
+        let prevKey = '';
+        sortedAsc.forEach(key => {
+            if (!prevKey || shiftDateKey(prevKey, 1) === key) {
+                run += 1;
+            } else {
+                run = 1;
+            }
+            if (run > longest) longest = run;
+            prevKey = key;
+        });
+
+        const todayKey = toDateKey(now);
+        const yesterdayKey = shiftDateKey(todayKey, -1);
+        const twoDaysAgoKey = shiftDateKey(todayKey, -2);
+        const activeToday = activeSet.has(todayKey);
+
+        let current = 0;
+        let shieldUsed = false;
+        let cursor = activeToday ? todayKey : (activeSet.has(yesterdayKey) ? yesterdayKey : '');
+        if (!cursor && hasShield && activeSet.has(twoDaysAgoKey)) {
+            cursor = twoDaysAgoKey;
+            shieldUsed = true;
+        }
+        while (cursor && activeSet.has(cursor)) {
+            current += 1;
+            const prev = shiftDateKey(cursor, -1);
+            if (activeSet.has(prev)) {
+                cursor = prev;
+            } else if (hasShield && !shieldUsed && activeSet.has(shiftDateKey(cursor, -2))) {
+                shieldUsed = true;
+                cursor = shiftDateKey(cursor, -2);
+            } else {
+                cursor = '';
+            }
+        }
+        if (current > longest) longest = current;
+        const nextMilestone = STREAK_MILESTONES.find(m => m.days > current) || null;
+        return {
+            current,
+            longest,
+            activeToday,
+            shieldActive: hasShield,
+            shieldUsed,
+            activeDatesCount: activeSet.size,
+            nextMilestone
+        };
+    }
+
+    /** Computes Gem reward breakdown for completing a Quest/Boss Fight. */
+    function getQuestGemReward(quest, progress) {
+        const q = quest || {};
+        const base = q.is_boss_fight
+            ? QUEST_GEM_REWARDS.boss
+            : (q.is_side_quest ? QUEST_GEM_REWARDS.side_quest : QUEST_GEM_REWARDS.quest);
+        const label = String((q.syllabus && (q.syllabus.session_label || q.syllabus.level_label)) || '');
+        const match = label.match(/Buổi\s*(\d+)/i);
+        const sessionNum = match ? Number(match[1]) : (Number(q.order) || 0);
+        const isMilestone = sessionNum > 0 && sessionNum % 4 === 0 && !q.is_boss_fight;
+        const chest = isMilestone ? QUEST_GEM_REWARDS.milestone_chest : 0;
+        const acc = progress && Number(progress.best_accuracy || 0);
+        const masteryBonus = acc >= 0.8 ? QUEST_GEM_REWARDS.mastery_bonus : 0;
+        return {
+            base,
+            chest,
+            masteryBonus,
+            isMilestone,
+            total: base + chest + masteryBonus
+        };
+    }
+
+    /** Computes weekly XP leaderboard across students from recent submissions. */
+    function computeWeeklyLeaderboard(users, submissions, now = Date.now(), limit = 8, currentUid = '') {
+        const d = new Date(now);
+        const day = d.getDay();
+        const diffToMonday = day === 0 ? -6 : 1 - day;
+        const weekStart = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMonday).getTime();
+
+        const xpByUid = new Map();
+        (submissions || []).forEach(sub => {
+            if (!sub || !sub.uid) return;
+            const ts = Number(sub.updated_at || sub.created_at || 0);
+            if (ts < weekStart) return;
+            const gained = Number.isFinite(sub.xp)
+                ? sub.xp
+                : (sub.status === 'completed' ? 50 : 30);
+            xpByUid.set(sub.uid, (xpByUid.get(sub.uid) || 0) + gained);
+        });
+
+        const students = (users || []).filter(u => u && u.role === 'student' && (u.uid || u.user));
+        const rows = students.map(u => {
+            const fullName = String(u.name || u.user || 'Học viên').trim();
+            const parts = fullName.split(/\s+/);
+            const shortName = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1]}` : fullName;
+            const weeklyXp = xpByUid.get(u.uid) || 0;
+            return {
+                uid: u.uid || u.user,
+                displayName: shortName,
+                weeklyXp,
+                gems: Number(u.gems) || 0,
+                isCurrentUser: Boolean(currentUid && u.uid === currentUid)
+            };
+        });
+
+        rows.sort((a, b) => (b.weeklyXp - a.weeklyXp) || (b.gems - a.gems));
+        return rows.slice(0, limit).map((row, idx) => ({ ...row, rank: idx + 1 }));
+    }
+
+    /** Estimates IELTS band trajectory from Boss Fight & Quest progress. */
+    function estimateBandFromProgress(progress, quests) {
+        const steps = [4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5];
+        const allQuests = quests || [];
+        const bosses = allQuests.filter(q => q.is_boss_fight);
+        const progMap = progress || {};
+        const completedQuests = allQuests.filter(q => isCompleted(progMap, q.id, 0)).length;
+        const bossCleared = bosses.filter(b => isCompleted(progMap, b.id, 0)).length;
+
+        let maxExplicitBand = 0;
+        bosses.forEach(b => {
+            const p = progMap[b.id];
+            if (p && Number.isFinite(Number(p.band)) && Number(p.band) > maxExplicitBand) {
+                maxExplicitBand = Number(p.band);
+            }
+        });
+
+        let currentBand = 4.5;
+        if (bosses.length > 0) {
+            const bossRatio = bossCleared / bosses.length;
+            const questRatio = allQuests.length ? completedQuests / allQuests.length : 0;
+            const blended = Math.max(bossRatio, questRatio * 0.85);
+            const rawBand = 4.5 + blended * 3.0;
+            currentBand = Math.round(rawBand * 2) / 2;
+        }
+        if (maxExplicitBand > currentBand) {
+            currentBand = Math.min(8.5, Math.round(maxExplicitBand * 2) / 2);
+        }
+        const nextMilestoneBand = steps.find(b => b > currentBand) || 8.0;
+        return {
+            currentBand,
+            startBand: 4.5,
+            targetBand: 7.5,
+            nextMilestoneBand,
+            bossCleared,
+            totalBosses: bosses.length,
+            completedQuests,
+            totalQuests: allQuests.length,
+            steps: steps.map(b => ({
+                band: b,
+                reached: b <= currentBand,
+                current: b === currentBand
+            }))
+        };
+    }
+
     function levelFromXp(xp) {
         const value = Number(xp) || 0;
         let level = 1;
@@ -1638,6 +1841,8 @@
         scoreBriefing, levelProgress, lootRequired, checkCombat, nextQuestProgress, combatXp,
         evaluateCondition, evaluateTierUnlock, computeRoadmap, canStartQuest,
         STAGES, SUBMISSION_STATUSES, LOOT_MIN, LOOT_MAX, COMBAT_MIN_LOOT_USED,
-        TIERS, LEVEL_XP, levelFromXp, applySkillResult, validateQuest, findLootUsed
+        TIERS, LEVEL_XP, STREAK_MILESTONES, QUEST_GEM_REWARDS,
+        checkStreakShield, computeStreak, getQuestGemReward, computeWeeklyLeaderboard, estimateBandFromProgress,
+        levelFromXp, applySkillResult, validateQuest, findLootUsed
     });
 });
