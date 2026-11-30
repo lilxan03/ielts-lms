@@ -461,7 +461,7 @@
             const overlap = wantedTypes.filter(wt => pTypes.includes(wt)
                 || (wt === 'tfng' && pTypes.includes('ynng'))
                 || (mod === 'listening' && wt === 'form_completion' && pTypes.includes('fill_blanks'))
-                || (mod === 'writing' && ['task1', 'task2_opinion'].includes(wt) && pTypes.includes('essay'))
+                || (mod === 'writing' && (wt.startsWith('task1') || wt.startsWith('task2')) && pTypes.includes('essay'))
                 || (mod === 'speaking' && wt.startsWith('speaking_part') && pTypes.includes('audio_record')));
                 if (overlap.length > bestScore) {
                     bestScore = overlap.length;
@@ -824,8 +824,8 @@
     };
 
     const ADVANCED_SKILL_TYPES = {
-        intensive: `writing:task1;speaking:speaking_part1;writing:task1;writing:task2_opinion;speaking:speaking_part3;writing:task2_opinion;reading:matching_info;listening:map_labelling_grid;writing:task1;writing:task2_opinion;speaking:speaking_part3;reading:tfng;writing:task1;listening:multiple_choice;writing:task1;reading:fill_blanks;speaking:speaking_part2;writing:task2_opinion;writing:task1;listening:fill_blanks;writing:task1;writing:task2_opinion;speaking:speaking_part1;reading:tfng;writing:task1;speaking:speaking_part3;writing:task1;reading:multiple_choice;speaking:speaking_part3;reading:ynng;writing:task1+task2_opinion;listening:fill_blanks;writing:task1+task2_opinion;writing:task1+task2_opinion;reading:tfng;reading:tfng`,
-        mastery: `writing:task2_opinion;speaking:speaking_part2;writing:task2_opinion;writing:task2_opinion;speaking:speaking_part3;reading:matching_info;writing:task1;speaking:speaking_part3;writing:task1;reading:ynng;speaking:speaking_part3;reading:tfng;writing:task2_opinion;speaking:speaking_part2;writing:task2_opinion;writing:task1;speaking:speaking_part3;writing:task1;writing:task2_opinion;speaking:speaking_part3;writing:task1+task2_opinion;writing:task2_opinion;speaking:speaking_part2;reading:tfng;writing:task2_opinion;speaking:speaking_part2;reading:tfng;writing:task2_opinion;speaking:speaking_part2;reading:tfng;writing:task2_opinion;speaking:speaking_part3;reading:tfng;reading:tfng;speaking:speaking_part2`
+        intensive: `writing:task1;speaking:speaking_part1;writing:task1;writing:task2_opinion;speaking:speaking_part3;writing:task2_opinion;reading:matching_info;listening:map_labelling_grid;writing:task1;writing:task2_discussion;speaking:speaking_part3;reading:tfng;writing:task1_map;listening:multiple_choice;writing:task1_map;reading:fill_blanks;speaking:speaking_part2;writing:task2_adv_disadv;writing:task1_process;listening:fill_blanks;writing:task1_process;writing:task2_causes_solutions+task2_two_part;speaking:speaking_part1;reading:tfng;writing:task1_mixed;speaking:speaking_part3;writing:task1_mixed;reading:multiple_choice;speaking:speaking_part3;reading:ynng;writing:task1+task2_opinion;listening:fill_blanks;writing:task1+task2_opinion;writing:task1+task2_opinion;reading:tfng;reading:tfng`,
+        mastery: `writing:task2_opinion;speaking:speaking_part2;writing:task2_opinion;writing:task2_opinion;speaking:speaking_part3;reading:matching_info;writing:task1;speaking:speaking_part3;writing:task1;reading:ynng;speaking:speaking_part3;reading:tfng;writing:task2_opinion;speaking:speaking_part2;writing:task2_opinion;writing:task1_map+task1_process;speaking:speaking_part3;writing:task1_map+task1_process;writing:task2_opinion;speaking:speaking_part3;writing:task1+task2_opinion;writing:task2_opinion;speaking:speaking_part2;reading:tfng;writing:task2_opinion;speaking:speaking_part2;reading:tfng;writing:task2_opinion;speaking:speaking_part2;reading:tfng;writing:task2_opinion;speaking:speaking_part3;reading:tfng;reading:tfng;speaking:speaking_part2`
     };
 
     const ADVANCED_ASSESSMENTS = {
@@ -856,24 +856,24 @@
             7:{bank:'reading',tags:['matching_info'],output:'writing',task:'task1'},
             8:{bank:'listening',tags:['map_labelling_grid'],output:'speaking',task:'speaking_part2'},
             9:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
-            10:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            10:{bank:'writing',tags:['task2_discussion'],output:'writing',task:'task2_discussion'},
             11:{bank:'listening',tags:['mcq'],output:'speaking',task:'speaking_part3'},
             12:{bank:'reading',tags:['tfng'],output:'writing',task:'task2_opinion'},
-            13:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            13:{bank:'writing',tags:['task1_map'],output:'writing',task:'task1_map'},
             14:{bank:'listening',tags:['mcq'],output:'speaking',task:'speaking_part3'},
-            15:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            15:{bank:'writing',tags:['task1_map'],output:'writing',task:'task1_map'},
             16:{bank:'reading',tags:['fill_blanks'],output:'writing',task:'task2_opinion'},
             17:{bank:'speaking',tags:['speaking_part2'],output:'speaking',task:'speaking_part2'},
-            18:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
-            19:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            18:{bank:'writing',tags:['task2_adv_disadv'],output:'writing',task:'task2_adv_disadv'},
+            19:{bank:'writing',tags:['task1_process'],output:'writing',task:'task1_process'},
             20:{bank:'listening',tags:['fill_blanks'],output:'speaking',task:'speaking_part3'},
-            21:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
-            22:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            21:{bank:'writing',tags:['task1_process'],output:'writing',task:'task1_process'},
+            22:{bank:'writing',tags:['task2_causes_solutions','task2_two_part'],output:'writing',task:'task2_causes_solutions'},
             23:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
             24:{bank:'reading',tags:['tfng'],output:'writing',task:'task2_opinion'},
-            25:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            25:{bank:'writing',tags:['task1_mixed'],output:'writing',task:'task1_mixed'},
             26:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
-            27:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            27:{bank:'writing',tags:['task1_mixed'],output:'writing',task:'task1_mixed'},
             28:{bank:'reading',tags:['multiple_choice'],output:'writing',task:'task2_opinion'},
             29:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
             30:{bank:'reading',tags:['ynng'],output:'writing',task:'task2_opinion'},
@@ -900,9 +900,9 @@
             13:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
             14:{bank:'speaking',tags:['speaking_part2'],output:'speaking',task:'speaking_part2'},
             15:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
-            16:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            16:{bank:'writing',tags:['task1_map','task1_process'],output:'writing',task:'task1_map'},
             17:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
-            18:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            18:{bank:'writing',tags:['task1_map','task1_process'],output:'writing',task:'task1_map'},
             19:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
             20:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
             21:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
@@ -1279,7 +1279,7 @@
                 ? 'Revise the three highest-impact errors, justify each micro-edit and resubmit a polished draft with a four-criterion self-review.'
                 : 'Correct the three most important errors in the latest draft, explain the correction and resubmit the improved response.';
         }
-        if (outputMeta.tags.includes('task1')) return c1
+        if (outputMeta.tags.some(t => t.startsWith('task1'))) return c1
             ? `Write a precise overview and a selective 150–200-word report on ${topicTag}, synthesizing the strongest comparisons without overclaiming.`
             : `Write an overview and one 150–180-word Task 1 response on ${topicTag}, grouping the key comparisons accurately.`;
         if (outputMeta.skill === 'speaking') return c1
@@ -1563,7 +1563,7 @@
                         },
                         COMBAT: {
                             skill: 'writing',
-                            task: info.tags.includes('task1') ? 'task1' : 'task2_opinion',
+                            task: info.tags.some(t => t.startsWith('task1')) ? 'task1' : 'task2_opinion',
                             instructions_vi: 'Tổng kết Buổi ' + s.b + ': viết đoạn ngắn (≥ 60 từ) hoặc hoàn thành bài tập Test Bank liên kết.',
                             prompt: 'Tóm tắt kiến thức và viết ví dụ ứng dụng cho chủ đề: ' + s.topic,
                             min_words: 60,

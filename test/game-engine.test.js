@@ -459,3 +459,29 @@ test('C1 graduation uses one L/R/W Boss Fight followed by a non-boss Speaking cl
     assert.equal(listenQuest.auto_cleared, true);
     assert.equal(month.quests.find(item => item.quest.id === graduationExam.id).auto_cleared, false);
 });
+
+test('B2/C1 Writing quests use granular task1/task2 tags and still match Writing TEST_BANK essays', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    const b10 = cur.quests.find(q => q.id === 'intensive_m1_b10');
+    const b13 = cur.quests.find(q => q.id === 'intensive_m2_b13');
+    const b18 = cur.quests.find(q => q.id === 'intensive_m2_b18');
+    const b19 = cur.quests.find(q => q.id === 'intensive_m2_b19');
+    const b22 = cur.quests.find(q => q.id === 'intensive_m2_b22');
+    const b25 = cur.quests.find(q => q.id === 'intensive_m3_b25');
+    const c16 = cur.quests.find(q => q.id === 'mastery_m2_b16');
+
+    assert.ok(b10.question_type_tags.includes('task2_discussion'));
+    assert.ok(b13.question_type_tags.includes('task1_map'));
+    assert.ok(b18.question_type_tags.includes('task2_adv_disadv'));
+    assert.ok(b19.question_type_tags.includes('task1_process'));
+    assert.ok(b22.question_type_tags.includes('task2_causes_solutions'));
+    assert.ok(b22.question_type_tags.includes('task2_two_part'));
+    assert.ok(b25.question_type_tags.includes('task1_mixed'));
+    assert.ok(c16.question_type_tags.includes('task1_map'));
+    assert.ok(c16.question_type_tags.includes('task1_process'));
+
+    const mockBank = [{ id: 'w1', title: 'Writing Sample', module: 'writing', parts: [{ title: 'Task 2', questions: [{ type: 'essay' }] }] }];
+    assert.equal(G.matchBankTestsForQuest(b22, mockBank).length, 1);
+    assert.equal(G.matchBankTestsForQuest(b13, mockBank).length, 1);
+});
