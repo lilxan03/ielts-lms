@@ -28,7 +28,7 @@
  * @property {boolean} is_side_quest
  * @property {boolean} is_boss_fight
  * @property {{type:'none'|'previous_quest'|'min_accuracy'|'all_quests_completed',
- *             quest_id?:string, quest_ids?:string[], min_accuracy?:number, allow_attempted?:boolean}} unlock_condition
+ *             quest_id?:string, quest_ids?:string[], min_accuracy?:number}} unlock_condition
  * @property {{BRIEFING:Object, CRAFTING:Object, COMBAT:Object}} stages
  *
  * @typedef {Object} UserSkillProgress   // doc id = question type
@@ -151,11 +151,7 @@
         const pct = Math.round(min * 100);
         if (c.type === 'none') return { met: true, reason_vi: '' };
         if (c.type === 'previous_quest') {
-            const previous = progress && progress[c.quest_id];
-            const attempted = c.allow_attempted && previous && (
-                Number(previous.bank_attempts) > 0 || previous.combat_submitted === true || previous.status === 'submitted'
-            );
-            const met = Boolean(attempted) || isCompleted(progress, c.quest_id, min);
+            const met = isCompleted(progress, c.quest_id, min);
             return { met, reason_vi: met ? '' : `Hoàn thành "${questTitle(quests, c.quest_id)}"${pct ? ` với độ chính xác ≥ ${pct}%` : ''}` };
         }
         if (c.type === 'all_quests_completed') {
@@ -900,8 +896,7 @@
                             ? {
                                 type: 'previous_quest',
                                 quest_id: prevQuestId,
-                                min_accuracy: courseKey === 'foundation' ? 0 : minAcc,
-                                ...(courseKey === 'foundation' && s.b !== 36 ? { allow_attempted: true } : {})
+                                min_accuracy: courseKey === 'foundation' ? 0 : minAcc
                             }
                             : { type: 'none' },
                         syllabus: {

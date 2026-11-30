@@ -331,7 +331,7 @@ test('B1 keeps 70% thresholds for month bosses while opening later quests after 
     const b1 = cur.quests.filter(q => q.tier_id.startsWith('foundation_m'));
     const b7 = b1.find(q => q.order === 7);
     assert.equal(b7.unlock_condition.min_accuracy, 0);
-    assert.equal(b7.unlock_condition.allow_attempted, true);
+    assert.equal(b7.unlock_condition.allow_attempted, undefined);
     assert.match(b7.stages.BRIEFING.instructions_vi, /Fluency Warm-up \(6 phút\)/);
 
     const completedBelowThreshold = G.computeRoadmap(
@@ -360,7 +360,7 @@ test('B1 keeps 70% thresholds for month bosses while opening later quests after 
     );
     assert.equal(
         submittedAttempt.find(row => row.tier.id === 'foundation_m1').quests.find(item => item.quest.id === b7.id).state,
-        'unlocked'
+        'locked'
     );
     cur.tiers.filter(tier => tier.id.startsWith('foundation_m')).slice(1).forEach(tier => {
         assert.equal(tier.unlock_rules.min_accuracy, 0.7);
@@ -384,7 +384,6 @@ test('B1 final month sequence gives students a remediation session between Mini-
     assert.equal(cur.quests.find(quest => quest.id === 'foundation_m3_b34').is_boss_fight, true);
     assert.equal(cur.quests.find(quest => quest.id === 'foundation_m3_b35').is_boss_fight, false);
     assert.equal(cur.quests.find(quest => quest.id === 'foundation_m3_b36').is_boss_fight, true);
-    assert.equal(cur.quests.find(quest => quest.id === 'foundation_m3_b36').unlock_condition.allow_attempted, undefined);
 });
 
 test('B2 Intensive: Placement Bypass unlocks B2 Month 1 directly and Month 3 has only 2 Boss Fights (b32, b36)', () => {
