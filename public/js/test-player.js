@@ -2999,7 +2999,7 @@
           }
 
           try {
-              if (currentUser.isDemo) {
+              if (currentUser.isDemo && !window.isAdminStudentDemo) {
                   sessionStorage.setItem('demo_submissions', JSON.stringify(SUBMISSIONS));
               } else {
                   await window.fsSetDoc(window.fsDoc(window.db, window.fPath('submissions'), String(sub.id)), sub);
@@ -3021,7 +3021,7 @@
               const previousGems = currentUser.gems || 0;
               currentUser.gems = previousGems + 50;
               try {
-                  if (!currentUser.isDemo) {
+                  if (!currentUser.isDemo || window.isAdminStudentDemo) {
                       await window.fsSetDoc(window.fsDoc(window.db, window.fPath('users'), currentUser.user), currentUser);
                   }
                   sessionStorage.setItem('ielts_session', JSON.stringify(currentUser));
