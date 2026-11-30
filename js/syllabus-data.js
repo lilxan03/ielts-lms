@@ -167,7 +167,7 @@
             title: 'Tháng 2 (Tuần 5–8 • Buổi 13–24): Chinh Phục Đề Khó Nhất & Tối Đa Hóa Grammatical Range',
             goal: 'Ứng dụng tự nhiên Đảo ngữ, Câu chẻ, Mệnh đề phân từ, Từ quy chiếu (Reference/Substitution) và hoàn thành Reading trong 50 phút.',
             sessions: [
-              { w: 5, b: 13, mode: 'Live 1', focus: 'Writing 7.0+ Core', topic: 'Inversion, Cleft Sentences & Participle Clauses', detail: 'Ứng dụng đúng chỗ câu đảo ngữ (Not only does...), câu chẻ (It is X that...) và mệnh đề phân từ để đạt GRA 7.5.' },
+              { w: 5, b: 13, mode: 'Live 1', focus: 'Writing 7.0+ Core · Precision & When NOT to use', topic: 'Inversion, Cleft Sentences & Participle Clauses (When NOT to use)', detail: 'Ứng dụng đúng chỗ đảo ngữ (Not only does...), câu chẻ (It is X that...) và mệnh đề phân từ; đặc biệt học "When NOT to use" để tránh nhồi ngữ pháp mất tự nhiên, ưu tiên Precision hơn phô diễn cấu trúc.' },
               { w: 5, b: 14, mode: 'Live 2', focus: 'Speaking 7.0+ Core', topic: 'Advanced Storytelling & Emotional Nuance (Part 2)', detail: 'Lồng ghép câu điều kiện loại 3 (Had it not been for...) và câu chẻ (What struck me most was...) vào Speaking Part 2.' },
               { w: 5, b: 15, mode: 'LMS Lab 5', focus: 'Chấm Chữa Chuyên Sâu W/S + Peer Review', topic: 'Đánh giá chéo & GV chấm trên LMS', detail: 'Viết Writing Task 2 Essay 03 + Peer Review + Thu âm Speaking Part 2–3 + Làm 1 đề Reading bấm giờ 52 phút.' },
               { w: 6, b: 16, mode: 'Live 1', focus: 'Writing 7.0+ Core (Complex 3D Map & Process)', topic: 'Xử lý đề Map/Process phức tạp trong 18 phút', detail: 'Giải quyết đề 3D Map có >8 chi tiết thay đổi và quy trình sản xuất nhiều nhánh rẽ đảm bảo Coherence & Cohesion 7.5.' },

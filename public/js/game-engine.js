@@ -140,6 +140,7 @@
     function isCompleted(progress, questId, minAccuracy) {
         const p = progress && progress[questId];
         if (!p || p.status !== 'completed') return false;
+        if (p.auto_cleared) return true;
         return (Number(p.best_accuracy) || 0) >= (Number(minAccuracy) || 0);
     }
 
@@ -191,19 +192,32 @@
 
     /**
      * Computes the whole roadmap state. Pure.
-     * Returns [{ tier, state: 'locked'|'unlocked'|'completed', placement_unlocked?, reason_vi, quests:[{quest, state, reason_vi}] }]
+     * masteredSkills: optional array of skills (e.g. ['reading','listening']) scored 8.0+ in mock/placement,
+     * allowing C1 Mastery non-boss quests of those skills to auto-clear so students focus on weak skills.
      */
-    function computeRoadmap(tiers, quests, progress, unlockedTiers) {
-        const prog = progress || {};
+    function computeRoadmap(tiers, quests, progress, unlockedTiers, masteredSkills) {
+        const prog = { ...(progress || {}) };
+        const skipSet = new Set((Array.isArray(masteredSkills) ? masteredSkills : []).map(s => String(s).toLowerCase()));
+        if (skipSet.size) {
+            (quests || []).forEach(q => {
+                if (q.is_boss_fight) return;
+                const isC1 = q.syllabus && q.syllabus.course_key === 'mastery';
+                const qSkill = String((q.bank_requirement && q.bank_requirement.skill) || (q.stages && q.stages.BRIEFING && q.stages.BRIEFING.skill) || '').toLowerCase();
+                if (isC1 && qSkill && skipSet.has(qSkill) && (!prog[q.id] || prog[q.id].status !== 'completed')) {
+                    prog[q.id] = { ...(prog[q.id] || {}), status: 'completed', auto_cleared: true };
+                }
+            });
+        }
         return [...(tiers || [])].sort((a, b) => a.order - b.order).map(tier => {
             const tierUnlock = evaluateTierUnlock(tier, tiers, quests, prog, unlockedTiers);
             const tierQuests = (quests || []).filter(q => q.tier_id === tier.id).sort((a, b) => a.order - b.order);
             const questStates = tierQuests.map(quest => {
+                const autoCleared = Boolean(prog[quest.id] && prog[quest.id].auto_cleared);
                 const mastery = Boolean(prog[quest.id] && (Number(prog[quest.id].best_accuracy) || 0) >= 0.8);
-                if (isCompleted(prog, quest.id, 0)) return { quest, state: 'completed', mastery, reason_vi: '' };
-                if (!tierUnlock.unlocked) return { quest, state: 'locked', mastery: false, reason_vi: tierUnlock.reason_vi };
+                if (isCompleted(prog, quest.id, 0)) return { quest, state: 'completed', mastery, auto_cleared: autoCleared, reason_vi: autoCleared ? 'Auto-clear (8.0+)' : '' };
+                if (!tierUnlock.unlocked) return { quest, state: 'locked', mastery: false, auto_cleared: false, reason_vi: tierUnlock.reason_vi };
                 const cond = evaluateCondition(quest.unlock_condition, quest, quests, prog);
-                return { quest, state: cond.met ? 'unlocked' : 'locked', mastery: false, reason_vi: cond.reason_vi };
+                return { quest, state: cond.met ? 'unlocked' : 'locked', mastery: false, auto_cleared: false, reason_vi: cond.reason_vi };
             });
             const boss = tierQuests.find(q => q.is_boss_fight);
             const bossDone = boss ? isCompleted(prog, boss.id, 0) : false;
@@ -216,8 +230,8 @@
     }
 
     /** Can the student open this quest? */
-    function canStartQuest(questId, tiers, quests, progress, unlockedTiers) {
-        for (const entry of computeRoadmap(tiers, quests, progress, unlockedTiers)) {
+    function canStartQuest(questId, tiers, quests, progress, unlockedTiers, masteredSkills) {
+        for (const entry of computeRoadmap(tiers, quests, progress, unlockedTiers, masteredSkills)) {
             const hit = entry.quests.find(item => item.quest.id === questId);
             if (hit) return hit.state !== 'locked';
         }

@@ -51,6 +51,7 @@
             uid: u.uid,
             user: u.user || u.username || u.uid,
             placement_unlocked_tiers: Array.isArray(u.placement_unlocked_tiers) ? u.placement_unlocked_tiers : [],
+            mastered_skills_8plus: Array.isArray(u.mastered_skills_8plus) ? u.mastered_skills_8plus : [],
             name: typeof window.formatUserDisplayName === 'function' ? window.formatUserDisplayName(u) : (u.realName || u.displayName || u.username || u.uid)
         }));
         gmState.submissions.forEach(s => {
@@ -169,9 +170,15 @@
             const unlocked = Array.isArray(stMeta.placement_unlocked_tiers) ? stMeta.placement_unlocked_tiers : [];
             const hasB2 = unlocked.includes('intensive_m1');
             const hasC1 = unlocked.includes('mastery_m1');
+            const mSkills = Array.isArray(stMeta.mastered_skills_8plus) ? stMeta.mastered_skills_8plus : [];
+            const skillSkipBtns = ['reading', 'listening'].map(sk => {
+                const on = mSkills.includes(sk);
+                return `<button type="button" data-gm-skip-uid="${esc(st.uid)}" data-gm-skip-skill="${sk}" class="px-2 py-1 rounded-lg text-[10px] font-black border ${on ? 'bg-cyan-100 border-cyan-300 text-cyan-800' : 'bg-white border-slate-200 text-slate-500 hover:bg-cyan-50'}">${on ? '⚡' : '+'} 8.0+ ${sk[0].toUpperCase()}</button>`;
+            }).join('');
             const bypassBtns = `
                 <button type="button" data-gm-unlock-uid="${esc(st.uid)}" data-gm-unlock-tier="intensive_m1" class="px-2 py-1 rounded-lg text-[11px] font-black border ${hasB2 ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50'}">${hasB2 ? '✔ B2 Unlocked' : '🔓 Unlock B2'}</button>
-                <button type="button" data-gm-unlock-uid="${esc(st.uid)}" data-gm-unlock-tier="mastery_m1" class="px-2 py-1 rounded-lg text-[11px] font-black border ${hasC1 ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50'}">${hasC1 ? '✔ C1 Unlocked' : '🔓 Unlock C1'}</button>`;
+                <button type="button" data-gm-unlock-uid="${esc(st.uid)}" data-gm-unlock-tier="mastery_m1" class="px-2 py-1 rounded-lg text-[11px] font-black border ${hasC1 ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50'}">${hasC1 ? '✔ C1 Unlocked' : '🔓 Unlock C1'}</button>
+                ${skillSkipBtns}`;
             return `<tr class="border-t border-slate-100">
                 <td class="p-3 font-bold text-slate-900">${esc(st.name)}</td>
                 <td class="p-3 text-sm font-bold text-slate-700">${st.completedQuests}</td>
@@ -480,9 +487,30 @@
         }
     }
 
+    async function handleMasteredSkillToggle(uid, skill) {
+        const st = gmState.students.find(s => s.uid === uid);
+        if (!st || !st.user) return;
+        const cur = Array.isArray(st.mastered_skills_8plus) ? st.mastered_skills_8plus : [];
+        const next = cur.includes(skill) ? cur.filter(s => s !== skill) : [...cur, skill];
+        try {
+            await window.fsUpdateDoc(window.fsDoc(window.db, window.fPath('users'), st.user), { mastered_skills_8plus: next });
+            st.mastered_skills_8plus = next;
+            gmState.msg = next.includes(skill)
+                ? `Đã bật Auto-clear (8.0+) kỹ năng ${skill.toUpperCase()} cho ${st.name}.`
+                : `Đã tắt Auto-clear ${skill.toUpperCase()} của ${st.name}.`;
+            render();
+        } catch (error) {
+            console.error('Mastered skill toggle failed', error);
+            gmState.msg = 'Không cập nhật được Auto-clear. Vui lòng thử lại.';
+            render();
+        }
+    }
+
     document.addEventListener('click', event => {
         const root = el('gm-root');
         if (!root || !root.contains(event.target)) return;
+        const skipBtn = event.target.closest('[data-gm-skip-uid]');
+        if (skipBtn) return handleMasteredSkillToggle(skipBtn.dataset.gmSkipUid, skipBtn.dataset.gmSkipSkill);
         const unlockBtn = event.target.closest('[data-gm-unlock-uid]');
         if (unlockBtn) return handlePlacementUnlock(unlockBtn.dataset.gmUnlockUid, unlockBtn.dataset.gmUnlockTier);
         const tabBtn = event.target.closest('[data-gm-tab]');

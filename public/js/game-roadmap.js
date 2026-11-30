@@ -11,6 +11,11 @@
         3: 'from-amber-500 via-orange-600 to-rose-700',
         4: 'from-violet-600 to-purple-800'
     };
+    const MASTERY_THEME = {
+        1: 'from-indigo-800 via-blue-900 to-slate-900',
+        2: 'from-purple-800 via-violet-900 to-indigo-950',
+        3: 'from-slate-950 via-amber-700 to-yellow-600'
+    };
 
     let cache = { tiers: [], quests: [], progress: {}, skills: {}, vocab: [], submissions: [] };
     let viewMode = 'map'; // 'map' | 'syllabus'
@@ -152,7 +157,7 @@
     }
 
     function questNodeHtml(entry, tierOrder) {
-        const { quest, state, mastery, reason_vi } = entry;
+        const { quest, state, mastery, auto_cleared, reason_vi } = entry;
         const meta = STATE_META[state];
         const kind = quest.is_boss_fight ? 'Boss Fight' : quest.is_side_quest ? 'Side Quest' : 'Quest';
         const session = (quest.syllabus && (quest.syllabus.level_label || quest.syllabus.session_label))
@@ -160,6 +165,7 @@
             : '';
         const prog = cache.progress[quest.id];
         const bankPct = prog && prog.bank_attempts ? Math.round((prog.bank_accuracy || 0) * 100) : null;
+        const autoBadge = auto_cleared ? '<span class="px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-[10px] font-black">⚡ Auto-clear (8.0+)</span>' : '';
         const masteryBadge = mastery ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">⭐⭐⭐ Mastery</span>' : '';
         const bankBadge = bankPct !== null
             ? `<span class="px-2 py-0.5 rounded-full ${prog.bank_passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-[10px] font-black">Test Bank: ${bankPct}%</span>`
@@ -181,7 +187,7 @@
             <span class="flex items-center justify-center border-4 font-black ${size} ${shape} ${meta.node} ${meta.ring}">${meta.icon}</span>
             <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${esc(session)}${kind}</span>
             <span class="text-sm font-bold text-slate-800 leading-tight ${disabled ? 'blur-[0.8px]' : ''}">${esc(quest.title)}</span>
-            <span class="flex flex-wrap justify-center gap-1">${tags} ${bankBadge} ${masteryBadge}</span>
+            <span class="flex flex-wrap justify-center gap-1">${tags} ${bankBadge} ${masteryBadge} ${autoBadge}</span>
             ${disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>
         ${bankLinks}
@@ -234,14 +240,16 @@
         return `<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500"><tr><th class="p-3">Buổi</th><th class="p-3">Nội dung buổi học</th><th class="p-3">Mục tiêu đầu ra</th><th class="p-3">Ngân hàng đề</th><th class="p-3 text-right">Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
 
-    function getPlacementUnlockedTiers() {
+    function getUserListField(field) {
         const curUser = getCurrentUser();
-        const direct = curUser && Array.isArray(curUser.placement_unlocked_tiers) ? curUser.placement_unlocked_tiers : [];
+        const direct = curUser && Array.isArray(curUser[field]) ? curUser[field] : [];
         const users = typeof USERS !== 'undefined' && Array.isArray(USERS) ? USERS : (window.USERS || []);
         const matched = curUser ? users.find(u => u.uid === curUser.uid || u.user === curUser.user) : null;
-        const fromList = matched && Array.isArray(matched.placement_unlocked_tiers) ? matched.placement_unlocked_tiers : [];
+        const fromList = matched && Array.isArray(matched[field]) ? matched[field] : [];
         return [...new Set([...direct, ...fromList])];
     }
+    const getPlacementUnlockedTiers = () => getUserListField('placement_unlocked_tiers');
+    const getMasteredSkills = () => getUserListField('mastered_skills_8plus');
 
     function tierHtml(entry) {
         const { tier, state, placement_unlocked, reason_vi, quests } = entry;
@@ -249,6 +257,9 @@
         const band = tier.band_range ? `Band ${tier.band_range[0]}${tier.band_range[1] ? '–' + tier.band_range[1] : '+'}` : '';
         const done = quests.filter(q => q.state === 'completed').length;
         const themeKey = tier.course_key ? (((tier.order - 1) % 3) + 1) : tier.order;
+        const headerGradient = tier.course_key === 'mastery'
+            ? (MASTERY_THEME[themeKey] || MASTERY_THEME[1])
+            : (TIER_THEME[themeKey] || TIER_THEME[1]);
         const nodes = quests.map(q => questNodeHtml(q, tier.order)).join('<div class="hidden sm:block h-1 w-8 bg-slate-300 rounded self-center mt-[-3rem]"></div>');
         const bodyContent = viewMode === 'syllabus'
             ? syllabusRowsHtml(quests)
@@ -257,7 +268,7 @@
                 : '<p class="text-sm text-slate-500 text-center py-6">Chưa có Quest trong Tier này.</p>');
         return `
         <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden ${state === 'locked' ? 'opacity-90' : ''}" data-game-tier="${esc(tier.id)}" data-state="${state}">
-            <header class="bg-gradient-to-r ${TIER_THEME[themeKey] || TIER_THEME[1]} text-white p-4 flex flex-wrap items-center justify-between gap-2">
+            <header class="bg-gradient-to-r ${headerGradient} text-white p-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <p class="text-[10px] font-black uppercase tracking-widest text-white/70">${esc(tier.chapter_label || `Tier ${tier.order}`)} · ${esc(band)}</p>
                     <h3 class="text-xl font-black">${esc(tier.name)}</h3>
@@ -292,7 +303,7 @@
 
     function render() {
         if (!window.LMSGame) return;
-        const allRoad = window.LMSGame.computeRoadmap(cache.tiers, cache.quests, cache.progress, getPlacementUnlockedTiers());
+        const allRoad = window.LMSGame.computeRoadmap(cache.tiers, cache.quests, cache.progress, getPlacementUnlockedTiers(), getMasteredSkills());
         const road = activeCourse === 'all' || !allRoad.some(r => r.tier.course_key)
             ? allRoad
             : allRoad.filter(r => r.tier.course_key === activeCourse);
@@ -390,7 +401,7 @@
         const node = event.target.closest('[data-game-quest]');
         if (!node || node.getAttribute('aria-disabled') === 'true') return;
         const questId = node.dataset.gameQuest;
-        if (!window.LMSGame.canStartQuest(questId, cache.tiers, cache.quests, cache.progress, getPlacementUnlockedTiers())) return;
+        if (!window.LMSGame.canStartQuest(questId, cache.tiers, cache.quests, cache.progress, getPlacementUnlockedTiers(), getMasteredSkills())) return;
         if (typeof window.openGameQuest === 'function') {
             const quest = cache.quests.find(q => q.id === questId);
             window.openGameQuest(quest, cache.progress[questId]);

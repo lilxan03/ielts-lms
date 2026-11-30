@@ -280,3 +280,16 @@ test('B2 Intensive: Placement Bypass unlocks B2 Month 1 directly and Month 3 has
     const bosses = b2m3Quests.filter(q => q.is_boss_fight).map(q => q.order);
     assert.deepEqual(bosses, [32, 36]);
 });
+
+test('C1 Mastery: masteredSkills (8.0+) auto-clears non-boss Reading/Listening quests so students focus on weak skills', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    const road = G.computeRoadmap(cur.tiers, cur.quests, {}, ['mastery_m1'], ['reading']);
+    const c1m1 = road.find(r => r.tier.id === 'mastery_m1');
+    assert.equal(c1m1.state, 'unlocked');
+    // Reading quests in C1 auto-clear, while Writing/Boss quests do not
+    const readingQ = c1m1.quests.find(q => q.quest.bank_requirement.skill === 'reading' && !q.quest.is_boss_fight);
+    const bossQ = c1m1.quests.find(q => q.quest.is_boss_fight);
+    if (readingQ) assert.equal(readingQ.auto_cleared, true);
+    assert.equal(bossQ.auto_cleared, false);
+});
