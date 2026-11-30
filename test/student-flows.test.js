@@ -1572,6 +1572,24 @@ test('student checkout remains unchanged while admin approval records S1-HKD rev
     context.showModalMsg = (title, msg) => modalMessages.push({ title, msg });
     context.renderClasses = () => {};
 
+    const adminDemo = {
+        user: 'demo_admin-uid',
+        uid: 'admin-uid',
+        adminUid: 'admin-uid',
+        role: 'student',
+        isDemo: true,
+        isAdminStudentDemo: true,
+        isPaid: true,
+        billingAccessOverride: true
+    };
+    context.auth.currentUser = { uid: 'admin-uid', email: context.ADMIN_EMAIL };
+    context.trustedAccountAccess = { uid: 'admin-uid', role: 'teacher', paid: true };
+    context.isAdminStudentDemo = true;
+    assert.equal(context.hasActiveStudentAccess(adminDemo), true, 'admin demo bypasses the teacher account billing gate');
+    context.auth.currentUser = { uid: 'minh-uid', email: 'minh@gmail.com' };
+    context.trustedAccountAccess = null;
+    context.isAdminStudentDemo = false;
+
     // 1. Student checkout markup must NOT contain any tax form fields
     context.renderStudentCheckout();
     assert.doesNotMatch(elements.get('student-payment-warning').innerHTML, /S1-HKD|CCCD|MST|Khai thuế/i);

@@ -11,6 +11,10 @@
     }
 
     function hasActiveStudentAccess(user, now = Date.now()) {
+      if (window.isAdminStudentDemo === true
+          && user?.isDemo === true
+          && user?.isAdminStudentDemo === true
+          && user.adminUid === window.auth?.currentUser?.uid) return true;
       if (user?.uid && user.uid === window.auth?.currentUser?.uid && window.trustedAccountAccess?.uid === user.uid) {
         const access = window.trustedAccountAccess;
         if (access.role !== 'student' || access.paid !== true) return false;
