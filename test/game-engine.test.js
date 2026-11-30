@@ -250,3 +250,17 @@ test('buildCurriculumFromSyllabus converts landing-page SYLLABUS_DATA (foundatio
     const b12 = cur.quests.find(q => q.id === 'foundation_m1_b12');
     assert.equal(b12.is_boss_fight, true);
 });
+
+test('B1 Foundation Boss Fight unlocks next Month at 65% and grants Mastery badge at >=80%', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    const m2 = cur.tiers.find(t => t.id === 'foundation_m2');
+    assert.equal(m2.unlock_rules.min_accuracy, 0.65);
+
+    const roadPass = G.computeRoadmap(cur.tiers, cur.quests, { foundation_m1_b12: { status: 'completed', best_accuracy: 0.65 } });
+    assert.equal(roadPass.find(r => r.tier.id === 'foundation_m2').state, 'unlocked');
+    assert.equal(roadPass[0].quests.find(q => q.quest.id === 'foundation_m1_b12').mastery, false);
+
+    const roadMastery = G.computeRoadmap(cur.tiers, cur.quests, { foundation_m1_b12: { status: 'completed', best_accuracy: 0.85 } });
+    assert.equal(roadMastery[0].quests.find(q => q.quest.id === 'foundation_m1_b12').mastery, true);
+});

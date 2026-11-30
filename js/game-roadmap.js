@@ -152,7 +152,7 @@
     }
 
     function questNodeHtml(entry, tierOrder) {
-        const { quest, state, reason_vi } = entry;
+        const { quest, state, mastery, reason_vi } = entry;
         const meta = STATE_META[state];
         const kind = quest.is_boss_fight ? 'Boss Fight' : quest.is_side_quest ? 'Side Quest' : 'Quest';
         const session = (quest.syllabus && (quest.syllabus.level_label || quest.syllabus.session_label))
@@ -160,6 +160,7 @@
             : '';
         const prog = cache.progress[quest.id];
         const bankPct = prog && prog.bank_attempts ? Math.round((prog.bank_accuracy || 0) * 100) : null;
+        const masteryBadge = mastery ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">⭐⭐⭐ Mastery</span>' : '';
         const bankBadge = bankPct !== null
             ? `<span class="px-2 py-0.5 rounded-full ${prog.bank_passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-[10px] font-black">Test Bank: ${bankPct}%</span>`
             : '';
@@ -180,7 +181,7 @@
             <span class="flex items-center justify-center border-4 font-black ${size} ${shape} ${meta.node} ${meta.ring}">${meta.icon}</span>
             <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${esc(session)}${kind}</span>
             <span class="text-sm font-bold text-slate-800 leading-tight ${disabled ? 'blur-[0.8px]' : ''}">${esc(quest.title)}</span>
-            <span class="flex flex-wrap justify-center gap-1">${tags} ${bankBadge}</span>
+            <span class="flex flex-wrap justify-center gap-1">${tags} ${bankBadge} ${masteryBadge}</span>
             ${disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>
         ${bankLinks}
@@ -217,7 +218,7 @@
                     <span class="text-[10px] font-bold uppercase ${quest.is_boss_fight ? 'text-rose-600' : 'text-slate-400'}">${quest.is_boss_fight ? 'Boss Fight' : quest.is_side_quest ? 'Side Quest' : 'Quest'}</span>
                 </td>
                 <td class="p-3">
-                    <p class="font-bold text-slate-900 text-sm">${esc(quest.title)}</p>
+                    <p class="font-bold text-slate-900 text-sm">${esc(quest.title)} ${entry.mastery ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">⭐⭐⭐ Mastery</span>' : ''}</p>
                     <p class="text-xs text-slate-600 mt-1">${esc(syl.lesson_content || `Chủ đề: ${quest.topic_tag}`)}</p>
                     <div class="mt-1.5 flex flex-wrap gap-1">${tags}</div>
                 </td>
