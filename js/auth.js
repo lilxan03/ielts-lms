@@ -49,7 +49,7 @@
 
     window.syncStudentTestAccess = function() {
         const sync = async () => {
-            if (currentUser?.role !== 'student' || currentUser.isDemo || !currentUser.uid) return;
+            if (currentUser?.role !== 'student' || currentUser.isDemo || window.isAdminStudentDemo || !currentUser.uid) return;
             const entries = window.buildStudentTestAccessEntries(currentUser, CLASSES, SCHEDULES || []);
             const desired = new Map(entries.map(entry => [entry.testId, entry]));
             const accessCollection = window.fsCollection(
@@ -246,9 +246,10 @@
             if (currentUser?.isDemo && sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY) && !window.isAdminUser?.()) {
                 throw new Error('The saved student demo is no longer authorized for this account.');
             }
-            const isAdminStudentDemo = currentUser?.isDemo
-                && sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY)
-                && window.isAdminUser?.();
+            const isAdminStudentDemo = Boolean(window.isAdminStudentDemo)
+                || (currentUser?.isDemo
+                    && sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY)
+                    && window.isAdminUser?.());
             
             // Only teachers can seed initial data; student Rules do not allow querying users.
             if (currentUser?.role === 'teacher') {
@@ -263,12 +264,33 @@
 
             document.getElementById('cloud-loader-text').textContent = "Establishing Secure Connections...";
 
+            const refreshAdminDemoClass = () => {
+                if (!isAdminStudentDemo) return;
+                const adminUid = currentUser?.adminUid || currentUser?.uid || window.auth?.currentUser?.uid;
+                const demoClassId = `demo-${String(adminUid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 35)}`;
+                const demoClass = {
+                    id: demoClassId,
+                    name: 'Demo Class',
+                    assignedTests: TEST_BANK.map(test => test.id).filter(Boolean),
+                    enrolledStudents: [currentUser.user],
+                    learningPaths: TEST_BANK.map((test, index) => ({
+                        id: `demo-week-${index + 1}`,
+                        title: `Practice ${index + 1}`,
+                        items: [{ title: test.title, testId: test.id }]
+                    }))
+                };
+                const existingIndex = CLASSES.findIndex(cls => cls.id === demoClassId);
+                if (existingIndex < 0) CLASSES.push(demoClass);
+                else CLASSES[existingIndex] = demoClass;
+            };
+
             // 2. Attach PUBLIC real-time listeners (Safe data everyone needs to see)
             await Promise.all([
                 currentUser?.role === 'student' && !isAdminStudentDemo
                   ? Promise.resolve()
                   : waitForInitialSnapshot('tests', window.fsCollection(window.db, window.fPath('tests')), snap => {
                       TEST_BANK = snap.docs.map(d => d.data());
+                      refreshAdminDemoClass();
                       window.triggerUIRefresh();
                   }),
                 waitForInitialSnapshot(
@@ -281,6 +303,7 @@
                     : window.fsCollection(window.db, window.fPath('classes')),
                   snap => {
                         CLASSES = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+                        refreshAdminDemoClass();
                         if (currentUser?.role === 'teacher') {
                             window.syncPublicCourseCatalog(CLASSES).catch(error => {
                                 console.error('Unable to synchronize the public course catalog:', error);
@@ -343,7 +366,7 @@
                 await window.attachPrivateListeners();
             }
 
-            if (currentUser?.role === 'student' && !currentUser.isDemo) {
+            if (currentUser?.role === 'student' && !currentUser.isDemo && !isAdminStudentDemo) {
                 await window.syncStudentTestAccess();
                 studentTestAccessInitialized = true;
                 await waitForAssignedStudentTests();
@@ -369,7 +392,7 @@
 
         if (currentUser?.isDemo) {
             prepareDemoSession(currentUser);
-            return;
+            if (!window.isAdminStudentDemo) return;
         }
         
         if (currentUser.role === 'teacher') {
@@ -792,9 +815,13 @@
 
         const isAdminEmail = [currentUser.email, currentUser.user, window.auth?.currentUser?.email]
             .some(email => typeof email === 'string' && email.trim().toLowerCase() === 'lyquockhanh03@gmail.com');
-        const isAdminStudentDemo = currentUser.isDemo
-            && sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY)
-            && window.isAdminUser?.();
+        // startAdminStudentDemo / restoreAdminStudentDemoSession validate the real admin
+        // identity before setting this flag. Preserve that validated in-session state;
+        // auth.currentUser can briefly be unset while checkAuth runs during boot.
+        const isAdminStudentDemo = Boolean(window.isAdminStudentDemo)
+            && currentUser.isDemo
+            && currentUser.isAdminStudentDemo === true
+            && sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY);
         window.isAdminStudentDemo = Boolean(isAdminStudentDemo);
         document.getElementById('student-demo-banner')?.classList.toggle('hidden', !isAdminStudentDemo);
         if ((currentUser.role === 'teacher' || isAdminEmail) && !isAdminStudentDemo) {
@@ -990,17 +1017,35 @@
     }
 
     function prepareDemoSession(user = currentUser) {
-      window.isLocalStudentDemo = true;
+      const isAdminDemo = Boolean(user?.isAdminStudentDemo || window.isAdminStudentDemo);
+      const adminUid = isAdminDemo ? (user?.adminUid || user?.uid || window.auth?.currentUser?.uid) : null;
+      const demoUsername = isAdminDemo
+        ? `demo_${String(adminUid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 35)}`
+        : 'demo_student';
+      window.isLocalStudentDemo = !isAdminDemo;
+      window.adminStudentDemoUid = isAdminDemo ? demoUsername : null;
       const demoUser = {
         ...(user?.isDemo ? user : {}),
-        user: 'demo_student',
+        ...(isAdminDemo ? { ...user, uid: adminUid, adminUid, isAdminStudentDemo: true } : {}),
+        user: demoUsername,
         role: 'student',
         isPaid: true,
         paymentStatus: 'paid',
         billingAccessOverride: true,
-        isDemo: true
+        isDemo: true,
+        ...(isAdminDemo ? { realName: user?.realName || 'Admin Demo Student' } : {})
       };
-      let demoClass = CLASSES.find(cls => cls.name?.toLowerCase().includes('demo') && !window.isTemplateClass(cls))
+      let demoClass = isAdminDemo ? {
+        id: `demo-${String(adminUid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 35)}`,
+        name: 'Demo Class',
+        assignedTests: TEST_BANK.map(test => test.id),
+        enrolledStudents: [demoUser.user],
+        learningPaths: TEST_BANK.map((test, index) => ({
+          id: `demo-week-${index + 1}`,
+          title: `Practice ${index + 1}`,
+          items: [{ title: test.title, testId: test.id }]
+        }))
+      } : CLASSES.find(cls => cls.name?.toLowerCase().includes('demo') && !window.isTemplateClass(cls))
         || CLASSES.find(cls => window.isSchedulableClass(cls))
         || CLASSES.find(cls => !window.isTemplateClass(cls));
 
@@ -1018,22 +1063,28 @@
         };
         CLASSES.push(demoClass);
       }
+
       demoClass.enrolledStudents = [...new Set([...(demoClass.enrolledStudents || []), demoUser.user])];
+      if (isAdminDemo) CLASSES = [demoClass];
 
       currentUser = demoUser;
       USERS = [demoUser];
       FLASHCARDS = {};
-      try {
-        const savedDecks = JSON.parse(sessionStorage.getItem('demo_flashcards') || '{}');
-        if (savedDecks && typeof savedDecks === 'object' && !Array.isArray(savedDecks)) FLASHCARDS = savedDecks;
-      } catch (error) {
-        console.error('Unable to restore demo flashcards:', error);
-      }
-      try {
-        const savedSubmissions = JSON.parse(sessionStorage.getItem('demo_submissions') || '[]');
-        SUBMISSIONS = Array.isArray(savedSubmissions) ? savedSubmissions : [];
-      } catch (error) {
-        console.error('Unable to restore demo submissions:', error);
+      if (!isAdminDemo) {
+        try {
+          const savedDecks = JSON.parse(sessionStorage.getItem('demo_flashcards') || '{}');
+          if (savedDecks && typeof savedDecks === 'object' && !Array.isArray(savedDecks)) FLASHCARDS = savedDecks;
+        } catch (error) {
+          console.error('Unable to restore demo flashcards:', error);
+        }
+        try {
+          const savedSubmissions = JSON.parse(sessionStorage.getItem('demo_submissions') || '[]');
+          SUBMISSIONS = Array.isArray(savedSubmissions) ? savedSubmissions : [];
+        } catch (error) {
+          console.error('Unable to restore demo submissions:', error);
+          SUBMISSIONS = [];
+        }
+      } else {
         SUBMISSIONS = [];
       }
       ATTENDANCE = [];
@@ -1042,7 +1093,7 @@
       return demoUser;
     }
 
-    window.startAdminStudentDemo = function() {
+    window.startAdminStudentDemo = async function() {
       if (!currentUser || currentUser.role !== 'teacher' || !window.isAdminUser?.()) {
         window.showToast?.('Access restricted', 'Only the administrator account can open the student demo.', 'error');
         return false;
@@ -1052,29 +1103,72 @@
         profile: sanitizeUserProfile(currentUser),
         route: window.location.hash || '#/teacher/bank/tests'
       };
+      const previousData = {
+        classes: CLASSES,
+        users: USERS,
+        flashcards: FLASHCARDS,
+        submissions: SUBMISSIONS,
+        attendance: ATTENDANCE,
+        schedules: SCHEDULES,
+        chatMessages: CHAT_MESSAGES
+      };
       try {
         sessionStorage.setItem(ADMIN_STUDENT_DEMO_KEY, JSON.stringify(returnState));
-        prepareDemoSession({ isDemo: true });
-        sessionStorage.setItem('ielts_session', JSON.stringify(currentUser));
+        if (!returnState.profile.uid) throw new Error('The administrator account UID is unavailable.');
+        const demoUsername = `demo_${String(returnState.profile.uid).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 35)}`;
+        const demoProfileRef = window.fsDoc(window.db, window.fPath('users'), demoUsername);
+        const existingDemoSnapshot = await window.fsGetDoc(demoProfileRef);
+        const savedDemoProfile = existingDemoSnapshot.exists()
+          ? sanitizeUserProfile(existingDemoSnapshot.data())
+          : {};
+        if (savedDemoProfile.adminUid && savedDemoProfile.adminUid !== returnState.profile.uid) {
+          throw new Error('This demo profile is linked to a different administrator account.');
+        }
+        delete savedDemoProfile.accountAccess;
+        delete savedDemoProfile.email;
+        delete savedDemoProfile.pass;
         window.isAdminStudentDemo = true;
+        prepareDemoSession({
+          ...savedDemoProfile,
+          isDemo: true,
+          isAdminStudentDemo: true,
+          adminUid: returnState.profile.uid,
+          uid: returnState.profile.uid,
+          realName: savedDemoProfile.realName || 'Admin Demo Student',
+          createdAt: savedDemoProfile.createdAt || new Date().toISOString()
+        });
+        await window.fsSetDoc(
+          window.fsDoc(window.db, window.fPath('users'), currentUser.user),
+          currentUser
+        );
+        sessionStorage.setItem('ielts_session', JSON.stringify(currentUser));
         document.getElementById('student-demo-banner')?.classList.remove('hidden');
-        window.initStudentDashboard?.();
         window.navigateAppRoute('student/dashboard', true);
+        window.location.reload();
         return true;
       } catch (error) {
         console.error('Unable to start the administrator student demo:', error);
         sessionStorage.removeItem(ADMIN_STUDENT_DEMO_KEY);
         window.isLocalStudentDemo = false;
         window.isAdminStudentDemo = false;
+        window.adminStudentDemoUid = null;
+        CLASSES = previousData.classes;
+        USERS = previousData.users;
+        FLASHCARDS = previousData.flashcards;
+        SUBMISSIONS = previousData.submissions;
+        ATTENDANCE = previousData.attendance;
+        SCHEDULES = previousData.schedules;
+        CHAT_MESSAGES = previousData.chatMessages;
         currentUser = returnState.profile;
         sessionStorage.setItem('ielts_session', JSON.stringify(currentUser));
+        window.triggerUIRefresh?.();
         window.showToast?.('Student demo unavailable', error.message || 'Please try again.');
         return false;
       }
     };
 
     window.exitAdminStudentDemo = function() {
-      if (!currentUser?.isDemo) return false;
+      if (!currentUser?.isDemo || !window.isAdminStudentDemo) return false;
       let returnState;
       try {
         returnState = JSON.parse(sessionStorage.getItem(ADMIN_STUDENT_DEMO_KEY) || 'null');
@@ -1093,6 +1187,7 @@
       sessionStorage.removeItem(ADMIN_STUDENT_DEMO_KEY);
       window.isLocalStudentDemo = false;
       window.isAdminStudentDemo = false;
+      window.adminStudentDemoUid = null;
       window.history.replaceState(
         { lmsRoute: 'teacher' },
         '',
@@ -1119,10 +1214,11 @@
         return authenticatedProfile;
       }
 
-      let demoProfile = { isDemo: true };
+      const expectedDemoUsername = `demo_${String(profile.uid).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 35)}`;
+      let demoProfile = { isDemo: true, isAdminStudentDemo: true, adminUid: profile.uid, uid: profile.uid };
       try {
         const savedDemoProfile = JSON.parse(sessionStorage.getItem('ielts_session') || 'null');
-        if (savedDemoProfile?.isDemo && savedDemoProfile.user === 'demo_student') {
+        if (savedDemoProfile?.isDemo && savedDemoProfile.isAdminStudentDemo && savedDemoProfile.user === expectedDemoUsername) {
           demoProfile = savedDemoProfile;
         }
       } catch (error) {
@@ -1130,7 +1226,7 @@
       }
 
       currentUser = profile;
-      window.isLocalStudentDemo = true;
+      window.isLocalStudentDemo = false;
       window.isAdminStudentDemo = true;
       return prepareDemoSession(demoProfile);
     };
@@ -1404,6 +1500,10 @@
     async function logout() {
       if (window.isStudentProfilePreview) {
         window.exitStudentProfilePreview?.();
+        return;
+      }
+      if (currentUser?.isDemo && window.isAdminStudentDemo) {
+        window.exitAdminStudentDemo();
         return;
       }
       try {

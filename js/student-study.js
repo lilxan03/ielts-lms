@@ -66,7 +66,7 @@
       
       if(!FLASHCARDS[testTitle]) { 
           FLASHCARDS[testTitle] = []; 
-          if (currentUser?.isDemo) {
+          if (currentUser?.isDemo && !window.isAdminStudentDemo) {
               sessionStorage.setItem('demo_flashcards', JSON.stringify(FLASHCARDS));
           } else {
               const docId = `${currentUser.user}_${testTitle}`;
@@ -112,7 +112,7 @@
         FLASHCARDS[listId].push(newCard);
 
         try {
-            if (currentUser?.isDemo) {
+            if (currentUser?.isDemo && !window.isAdminStudentDemo) {
                 sessionStorage.setItem('demo_flashcards', JSON.stringify(FLASHCARDS));
             } else {
                 const docId = `${currentUser.user}_${listId}`;
@@ -221,7 +221,7 @@
       if (!defaultList) {
           defaultList = 'my_phrases';
           FLASHCARDS[defaultList] = [];
-          if (currentUser?.isDemo) {
+          if (currentUser?.isDemo && !window.isAdminStudentDemo) {
               sessionStorage.setItem('demo_flashcards', JSON.stringify(FLASHCARDS));
           } else {
               try {
@@ -267,7 +267,7 @@
             if (!Array.isArray(c.reviewHistory)) c.reviewHistory = [];
         });
         
-        if (needsSave && currentUser && !currentUser.isDemo) {
+        if (needsSave && currentUser && (!currentUser.isDemo || window.isAdminStudentDemo)) {
              window.fsSetDoc(window.fsDoc(window.db, window.fPath('flashcards'), `${currentUser.user}_${listId}`), { owner: currentUser.user, data: deck }).catch(error => {
                  console.error('Unable to migrate flashcard review data:', error);
                  if (!window.flashcardMigrationWarningShown) {
@@ -308,7 +308,7 @@
         deck[cardIndex] = reviewedCard;
 
         try {
-            if (currentUser?.isDemo) {
+            if (currentUser?.isDemo && !window.isAdminStudentDemo) {
                 sessionStorage.setItem('demo_flashcards', JSON.stringify(FLASHCARDS));
             } else {
                 const docId = `${currentUser.user}_${listId}`;

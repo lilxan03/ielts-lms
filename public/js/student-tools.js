@@ -589,7 +589,7 @@
     window.openStudentProfile = async function() {
         try {
             if (currentUser.isDemo) {
-                currentUser.referralCode = currentUser.referralCode || 'DEMO-ONLY';
+                currentUser.referralCode = currentUser.referralCode || (window.isAdminStudentDemo ? `DEMO-${currentUser.user}` : 'DEMO-ONLY');
             } else {
                 currentUser = await ensureStudentReferralIdentity(currentUser);
             }
@@ -675,7 +675,7 @@
         try {
             const cloudUserIdx = USERS.findIndex(u => u.user === currentUser.user);
             if(cloudUserIdx > -1) USERS[cloudUserIdx] = currentUser;
-            if (!currentUser.isDemo) {
+            if (!currentUser.isDemo || window.isAdminStudentDemo) {
                 await window.fsSetDoc(window.fsDoc(window.db, window.fPath('users'), currentUser.user), currentUser);
             }
             sessionStorage.setItem('ielts_session', JSON.stringify(currentUser));
@@ -825,7 +825,7 @@
             }
             
             try {
-                if (!currentUser.isDemo) {
+                if (!currentUser.isDemo || window.isAdminStudentDemo) {
                     await window.fsSetDoc(window.fsDoc(window.db, window.fPath('users'), currentUser.user), currentUser);
                 }
                 sessionStorage.setItem('ielts_session', JSON.stringify(currentUser));

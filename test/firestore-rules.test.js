@@ -345,6 +345,51 @@ test('game progress and vocab bank are private to the owner, staff can read', as
   await assertSucceeds(deleteDoc(doc(alice, 'game_vocab_bank/alice-uid/items/i1')));
 });
 
+test('admin student demo can persist game progress under its isolated demo identity', async () => {
+  const admin = testEnv.authenticatedContext('admin-uid', {
+    email: 'lyquockhanh03@gmail.com',
+    email_verified: true
+  }).firestore();
+  const student = testEnv.authenticatedContext('alice-uid', { email: 'alice@example.com' }).firestore();
+
+  await assertSucceeds(setDoc(doc(admin, 'users/demo_admin-uid'), {
+    user: 'demo_admin-uid',
+    uid: 'admin-uid',
+    role: 'student',
+    isDemo: true,
+    isAdminStudentDemo: true,
+    adminUid: 'admin-uid'
+  }));
+  await assertSucceeds(setDoc(doc(admin, 'game_skill_progress/demo_admin-uid/skills/tfng'), {
+    uid: 'demo_admin-uid',
+    quest_type: 'tfng',
+    level: 1,
+    xp: 0,
+    attempts: 0,
+    correct: 0,
+    total: 0,
+    accuracy: 0
+  }));
+  await assertSucceeds(setDoc(doc(admin, 'game_quest_progress/demo_admin-uid/quests/q1'), {
+    uid: 'demo_admin-uid',
+    quest_id: 'q1',
+    status: 'in_progress',
+    stage_reached: 'BRIEFING'
+  }));
+  await assertSucceeds(setDoc(doc(admin, 'game_vocab_bank/demo_admin-uid/items/q1__word'), {
+    text: 'word',
+    note: '',
+    quest_id: 'q1',
+    source: 'loot',
+    created_at: Date.now()
+  }));
+  await assertFails(setDoc(doc(student, 'game_quest_progress/demo_admin-uid/quests/q2'), {
+    uid: 'demo_admin-uid',
+    quest_id: 'q2',
+    status: 'in_progress'
+  }));
+});
+
 test('game submissions: students cannot self-grade/complete; revive flow is staff-triggered', async () => {
   const alice = testEnv.authenticatedContext('alice-uid').firestore();
   const bob = testEnv.authenticatedContext('bob-uid').firestore();

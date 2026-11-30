@@ -11,7 +11,9 @@
         return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     }
     const el = id => document.getElementById(id);
-    const uid = () => window.auth && window.auth.currentUser && window.auth.currentUser.uid;
+    const uid = () => window.isAdminStudentDemo && window.adminStudentDemoUid
+        ? window.adminStudentDemoUid
+        : window.auth && window.auth.currentUser && window.auth.currentUser.uid;
 
     // ---------- Firestore helpers ----------
     const ref = (...path) => window.fsDoc(window.db, ...path);

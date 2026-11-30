@@ -31,7 +31,9 @@
 
     async function loadGameData() {
         const db = window.db;
-        const uid = window.auth && window.auth.currentUser && window.auth.currentUser.uid;
+        const uid = window.isAdminStudentDemo && window.adminStudentDemoUid
+            ? window.adminStudentDemoUid
+            : window.auth && window.auth.currentUser && window.auth.currentUser.uid;
         const [tierSnap, questSnap] = await Promise.all([
             window.fsGetDocs(window.fsCollection(db, window.fPath('game_tiers'))),
             window.fsGetDocs(window.fsCollection(db, window.fPath('game_quests')))

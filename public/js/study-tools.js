@@ -468,7 +468,7 @@
             return; 
         }
 
-        if (currentUser?.isDemo) {
+        if (currentUser?.isDemo && !window.isAdminStudentDemo) {
             sessionStorage.setItem('demo_flashcards', JSON.stringify(FLASHCARDS));
             if (typeof window.showToast === 'function') window.showToast("Progress Saved", "Demo progress is saved for this browser session.");
             if (document.getElementById('student-fc-panel') && !document.getElementById('student-fc-panel').classList.contains('hidden')) {
@@ -545,7 +545,7 @@
                 select.value = deckId;
             }
             window.activeFlashcardList = deckId;
-            if (currentUser?.isDemo) {
+            if (currentUser?.isDemo && !window.isAdminStudentDemo) {
                 sessionStorage.setItem('demo_flashcards', JSON.stringify(FLASHCARDS));
                 return;
             }

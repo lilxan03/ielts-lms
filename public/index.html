@@ -1835,7 +1835,7 @@
   <!-- START SCREEN (STUDENT DASHBOARD) -->
   <div id="start-screen" class="hidden h-screen w-full relative bg-[#f4f7fb] overflow-y-auto font-sans animate-fade-in">
     <div id="student-demo-banner" class="hidden sticky top-0 z-[121] flex flex-wrap items-center justify-between gap-3 bg-indigo-100 px-4 py-3 text-sm text-indigo-950 shadow-md" role="status">
-      <span><strong>Student demo profile:</strong> Your demo activity is stored only in this browser session and does not change real student records.</span>
+      <span><strong>Student demo profile:</strong> Progress is saved to a separate demo student profile linked to this admin account.</span>
       <button type="button" onclick="window.exitAdminStudentDemo()" class="rounded-lg bg-indigo-900 px-4 py-2 font-bold text-white hover:bg-indigo-800">Return to admin</button>
     </div>
     <div id="student-preview-banner" class="hidden sticky top-0 z-[120] flex flex-wrap items-center justify-between gap-3 bg-amber-100 px-4 py-3 text-sm text-amber-950 shadow-md" role="status">
@@ -2268,7 +2268,7 @@
         <button onclick="window.location.reload()" class="shrink-0 w-9 h-9 lg:w-10 lg:h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 text-white rounded-xl transition shadow-sm border border-white/20 hover:-translate-y-0.5 text-base lg:text-lg" title="Refresh Page">
             🔄
         </button>
-        <button id="editor-student-demo" type="button" onclick="window.startAdminStudentDemo()" class="hidden shrink-0 rounded-xl bg-indigo-500 hover:bg-indigo-400 px-3 py-2 text-xs lg:text-sm font-black text-white transition shadow-sm" title="Open a local student demo profile">
+        <button id="editor-student-demo" type="button" onclick="window.startAdminStudentDemo()" class="hidden shrink-0 rounded-xl bg-indigo-500 hover:bg-indigo-400 px-3 py-2 text-xs lg:text-sm font-black text-white transition shadow-sm" title="Open a persistent student demo profile">
             🎓 Student Demo
         </button>
         

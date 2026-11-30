@@ -44,10 +44,17 @@
                 throw error;
             };
             const assertNoStudentDemoAction = action => {
-                if (!window.isLocalStudentDemo) return;
+                if (!window.isLocalStudentDemo || window.isAdminStudentDemo) return;
                 const error = new Error(`This action is not available in the local student demo: ${action}.`);
                 error.code = 'lms/demo-local-only';
                 window.showToast?.('Demo profile', 'This operation is unavailable in the local demo profile.', 'info');
+                throw error;
+            };
+            const assertNoDemoAuthenticationAction = action => {
+                if (!window.isLocalStudentDemo && !window.isAdminStudentDemo) return;
+                const error = new Error(`This action is not available in the student demo: ${action}.`);
+                error.code = 'lms/demo-auth-action';
+                window.showToast?.('Demo profile', 'Authentication and account changes are unavailable in the student demo.', 'info');
                 throw error;
             };
             const assertStudentWriteAllowed = action => {
@@ -119,26 +126,27 @@
             window.auth = auth;
             window.fsAuthSignOut = (...args) => {
                 assertNotStudentPreview('sign out');
+                assertNoDemoAuthenticationAction('sign out');
                 return signOut(...args);
             };
             window.fsAuthSignIn = (...args) => {
                 assertNotStudentPreview('sign in');
-                assertNoStudentDemoAction('sign in');
+                assertNoDemoAuthenticationAction('sign in');
                 return signInWithEmailAndPassword(...args);
             };
             window.fsAuthCreate = (...args) => {
                 assertNotStudentPreview('create accounts');
-                assertNoStudentDemoAction('create accounts');
+                assertNoDemoAuthenticationAction('create accounts');
                 return createUserWithEmailAndPassword(...args);
             };
             window.fsAuthCreateSecondary = (...args) => {
                 assertNotStudentPreview('create accounts');
-                assertNoStudentDemoAction('create accounts');
+                assertNoDemoAuthenticationAction('create accounts');
                 return createUserWithEmailAndPassword(...args);
             };
             window.fsAuthDeleteUser = (...args) => {
                 assertNotStudentPreview('delete accounts');
-                assertNoStudentDemoAction('delete accounts');
+                assertNoDemoAuthenticationAction('delete accounts');
                 return deleteUser(...args);
             };
             window.fsAuthSecondarySignOut = (...args) => {
@@ -149,12 +157,12 @@
             window.onAuthStateChanged = onAuthStateChanged;
             window.fsUpdatePassword = (...args) => {
                 assertNotStudentPreview('change passwords');
-                assertNoStudentDemoAction('change passwords');
+                assertNoDemoAuthenticationAction('change passwords');
                 return updatePassword(...args);
             };
             window.fsSendPasswordResetEmail = (...args) => {
                 assertNotStudentPreview('reset passwords');
-                assertNoStudentDemoAction('reset passwords');
+                assertNoDemoAuthenticationAction('reset passwords');
                 return sendPasswordResetEmail(...args);
             };
         
@@ -162,7 +170,7 @@
             window.fsGoogleProvider = new GoogleAuthProvider();
             window.fsSignInWithPopup = (...args) => {
                 assertNotStudentPreview('sign in');
-                assertNoStudentDemoAction('sign in');
+                assertNoDemoAuthenticationAction('sign in');
                 return signInWithPopup(...args);
             };
             
@@ -303,7 +311,7 @@
                         if (typeof window.restoreAdminStudentDemoSession === 'function') {
                             currentUser = window.restoreAdminStudentDemoSession(currentUser, user);
                         }
-                        if (currentUser.role === 'student') {
+                        if (currentUser.role === 'student' && !currentUser.isDemo) {
                             currentUser.lastLoginAt = new Date().toISOString();
                             try {
                                 await window.fsUpdateDoc(userDocRef, { lastLoginAt: currentUser.lastLoginAt });

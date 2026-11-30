@@ -335,7 +335,7 @@ test('teacher can switch to a read-only student dashboard and return to the save
     assert.equal(elements.get('student-preview-banner').classList.contains('hidden'), true);
 });
 
-test('admin can switch to a local student demo profile and return to the admin session', () => {
+test('admin demo uses a persistent student profile linked to the admin account', async () => {
     const { context, storedValues } = createAuthContext();
     const admin = { user: 'lyquockhanh03@gmail.com', email: 'lyquockhanh03@gmail.com', role: 'teacher', uid: 'admin-uid' };
     const routeChanges = [];
@@ -346,7 +346,22 @@ test('admin can switch to a local student demo profile and return to the admin s
     };
     context.location.reload = () => { context.location.reloadCount += 1; };
     context.CLASSES = [];
+    context.USERS = [];
+    context.FLASHCARDS = {};
+    context.SUBMISSIONS = [];
+    context.ATTENDANCE = [];
+    context.SCHEDULES = [];
+    context.CHAT_MESSAGES = [];
     context.TEST_BANK = [{ id: 'reading-demo', title: 'Reading Demo' }];
+    const savedProfiles = new Map();
+    context.fsGetDoc = async reference => ({
+        exists: () => savedProfiles.has(reference.id),
+        data: () => savedProfiles.get(reference.id)
+    });
+    context.fsSetDoc = async (reference, profile) => {
+        savedProfiles.set(reference.id, JSON.parse(JSON.stringify(profile)));
+    };
+    context.attachPrivateListeners = async () => {};
     context.isTemplateClass = () => false;
     context.isSchedulableClass = () => false;
     context.isAdminUser = profile => {
@@ -357,33 +372,51 @@ test('admin can switch to a local student demo profile and return to the admin s
     context.navigateAppRoute = (route, replace) => routeChanges.push({ route, replace });
 
     context.currentUser = { user: 'teacher_01', role: 'teacher' };
-    assert.equal(context.startAdminStudentDemo(), false);
+    assert.equal(await context.startAdminStudentDemo(), false);
     assert.equal(storedValues.has('lms_admin_student_demo'), false);
 
     context.currentUser = admin;
-    assert.equal(context.startAdminStudentDemo(), true);
-    assert.equal(context.currentUser.user, 'demo_student');
+    assert.equal(await context.startAdminStudentDemo(), true);
+    assert.equal(context.currentUser.user, 'demo_admin-uid');
     assert.equal(context.currentUser.role, 'student');
     assert.equal(context.currentUser.isDemo, true);
-    assert.equal(context.isLocalStudentDemo, true);
+    assert.equal(context.currentUser.uid, admin.uid);
+    assert.equal(context.currentUser.adminUid, admin.uid);
+    assert.equal(context.currentUser.email, undefined);
+    assert.equal(context.currentUser.accountAccess, undefined);
+    assert.equal(context.isLocalStudentDemo, false);
+    assert.equal(context.isAdminStudentDemo, true);
+    assert.equal(savedProfiles.get('demo_admin-uid').user, 'demo_admin-uid');
+    assert.equal(context.CLASSES.length, 1);
+    assert.equal(context.CLASSES[0].id, 'demo-admin-uid');
     assert.equal(JSON.stringify(JSON.parse(storedValues.get('ielts_session'))), JSON.stringify(context.currentUser));
     assert.equal(routeChanges.at(-1).route, 'student/dashboard');
     assert.equal(routeChanges.at(-1).replace, true);
+    assert.equal(context.location.reloadCount, 1);
 
     const restoredProfile = context.restoreAdminStudentDemoSession(
         { user: admin.user, role: 'teacher', uid: admin.uid },
         { uid: admin.uid, email: admin.email }
     );
-    assert.equal(restoredProfile.user, 'demo_student');
+    assert.equal(restoredProfile.user, 'demo_admin-uid');
     assert.equal(restoredProfile.isDemo, true);
-    assert.equal(context.isLocalStudentDemo, true);
+    assert.equal(context.isLocalStudentDemo, false);
+    assert.equal(context.isAdminStudentDemo, true);
 
     assert.equal(context.exitAdminStudentDemo(), true);
     assert.deepEqual(context.currentUser, admin);
     assert.equal(context.isLocalStudentDemo, false);
+    assert.equal(context.isAdminStudentDemo, false);
     assert.equal(storedValues.has('lms_admin_student_demo'), false);
     assert.deepEqual(routeChanges.at(-1).route, '#/teacher/students');
-    assert.equal(context.location.reloadCount, 1);
+    assert.equal(context.location.reloadCount, 2);
+
+    savedProfiles.get('demo_admin-uid').gems = 50;
+    savedProfiles.get('demo_admin-uid').targetScore = '7.5';
+    assert.equal(await context.startAdminStudentDemo(), true);
+    assert.equal(context.currentUser.gems, 50);
+    assert.equal(context.currentUser.targetScore, '7.5');
+    assert.equal(context.currentUser.user, 'demo_admin-uid');
 });
 
 test('test grammar flashcards use the app lexical grammar data', () => {
@@ -546,6 +579,30 @@ test('student test submission saves answers and records the score', async () => 
     });
     assert.equal(context.SUBMISSIONS[0].id, submissionWrite.value.id);
     const rewardWrite = savedDocuments.find(({ reference }) => reference.collection === 'users');
+    assert.equal(rewardWrite.value.gems, 50);
+});
+
+test('admin demo submissions and rewards are saved to the linked demo profile', async () => {
+    const { context, savedDocuments } = createTestPlayerContext();
+    context.currentUser = {
+        user: 'demo_admin-uid',
+        uid: 'admin-uid',
+        adminUid: 'admin-uid',
+        role: 'student',
+        isDemo: true,
+        isAdminStudentDemo: true,
+        gems: 0
+    };
+    context.isAdminStudentDemo = true;
+
+    await context.exitTest(true);
+
+    const submissionWrite = savedDocuments.find(({ reference }) => reference.collection === 'submissions');
+    assert.ok(submissionWrite, 'admin demo submission is saved to Firestore');
+    assert.equal(submissionWrite.value.student, 'demo_admin-uid');
+    const rewardWrite = savedDocuments.find(({ reference }) => reference.collection === 'users');
+    assert.ok(rewardWrite, 'admin demo reward is saved to Firestore');
+    assert.equal(rewardWrite.reference.id, 'demo_admin-uid');
     assert.equal(rewardWrite.value.gems, 50);
 });
 
