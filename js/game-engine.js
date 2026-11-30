@@ -275,7 +275,10 @@
         const words = (String(text || '').trim().match(/\S+/g) || []).length;
         const used = findLootUsed(text, lootItems);
         const minWords = (combat && combat.min_words) || 0;
-        const minLoot = Math.min((combat && combat.min_loot_used) || COMBAT_MIN_LOOT_USED, (lootItems || []).length);
+        const requestedMinLoot = combat && combat.min_loot_used != null
+            ? Math.max(0, Number(combat.min_loot_used) || 0)
+            : COMBAT_MIN_LOOT_USED;
+        const minLoot = Math.min(requestedMinLoot, (lootItems || []).length);
         const problems_vi = [];
         if (words < minWords) problems_vi.push(`Cần tối thiểu ${minWords} từ (hiện có ${words})`);
         if (used.length < minLoot) problems_vi.push(`Cần dùng ít nhất ${minLoot} Loot (hiện dùng ${used.length})`);
@@ -595,7 +598,61 @@
         return { skill, tags, isBoss };
     }
 
-    function buildFoundationB1Stages(s) {
+    const FOUNDATION_B1_TOPIC_TAGS = {
+        1: 'Daily Life', 2: 'Personal Information & Registration', 3: 'Education & Daily Life',
+        4: 'Education & Study', 5: 'Accommodation & Appointments', 6: 'Work & Leisure',
+        7: 'Local Libraries', 8: 'Accommodation & Travel', 9: 'Housing & Cities',
+        10: 'Transport & City Life', 11: 'Travel & Appointments', 12: 'IELTS Assessment',
+        13: 'Production & Charts', 14: 'Museums & Public Services', 15: 'Travel & Experiences',
+        16: 'Community & Environment', 17: 'Places & Directions', 18: 'Town Planning',
+        19: 'Education & Group Work', 20: 'Work & Modern Life', 21: 'Technology & Communication',
+        22: 'Health & Sleep', 23: 'Events & Transport', 24: 'Mid-course Assessment',
+        25: 'Courses & Registration', 26: 'Wildlife & Conservation', 27: 'Nature & Environment',
+        28: 'Social Media & Society', 29: 'Transport Trends', 30: 'Media Literacy',
+        31: 'Reading Exam Skills', 32: 'Listening Exam Skills', 33: 'Computer-based Testing',
+        34: 'Graduation Mock Exam', 35: 'Error Log & Map/Process', 36: 'Graduation Assessment'
+    };
+
+    const FOUNDATION_B1_LOOT_NOTES = {
+        1: ['(n) lịch trình bận rộn', '(v) di chuyển đi làm', '(v) thư giãn, xả hơi', '(v phr.) chi tiêu đúng ngân sách', '(v phr.) giữ cân bằng công việc–cuộc sống'],
+        2: ['(n phr.) họ và tên', '(n phr.) số điện thoại', '(n phr.) lớp nhiếp ảnh', '(n phr.) học phí tháng', '(n phr.) quầy đăng ký'],
+        3: ['(n phr.) thời khóa biểu học kỳ', '(v phr.) lên kế hoạch tuần', '(v phr.) chuẩn bị cho hội thảo', '(v phr.) thảo luận ý khó', '(v phr.) ôn từ vựng'],
+        4: ['(n phr.) giờ nghỉ ngắn', '(n phr.) buổi thực hành chiều', '(n phr.) thẻ sinh viên hợp lệ', '(n phr.) phòng máy tính', '(n phr.) văn phòng hành chính'],
+        5: ['(time phr.) lúc 3 giờ', '(adv.) thật ra', '(phr.) xin lỗi, ý tôi là', '(v phr.) từng thích hơn', '(n phr.) lượt đặt chỗ cuối'],
+        6: ['(v phr.) quản lý thời gian', '(v phr.) trả lời email', '(v phr.) chia thành phần nhỏ', '(v phr.) hoàn thành nhiệm vụ sáng tạo', '(v) thư giãn'],
+        7: ['(v phr.) mượn sách', '(n phr.) khu vực đọc sách', '(n phr.) thẻ hợp lệ', '(n phr.) tòa nhà ban đầu', '(n phr.) sách trực tuyến'],
+        8: ['(prep phr.) mỗi đêm', '(n phr.) quầy lễ tân', '(adj phr.) hướng ra vườn', '(phr.) đứng tên', '(v phr.) báo bất kỳ sự chậm trễ nào'],
+        9: ['(n) quê hương', '(adj phr.) vị trí thuận tiện', '(n phr.) khu dân cư ấm cúng', '(n phr.) giờ cao điểm', '(n phr.) không gian ngoài trời'],
+        10: ['(n phr.) chương trình chia sẻ xe đạp', '(v phr.) giảm ùn tắc giao thông', '(n phr.) làn đường xe đạp', '(n phr.) ứng dụng điện thoại', '(adj.) thuộc nông thôn'],
+        11: ['(n phr.) địa chỉ khách sạn', '(n) cuộc hẹn', '(n phr.) học phí khóa học', '(n phr.) câu trả lời cuối cùng', '(v) đánh vần'],
+        12: ['(n phr.) bài nghe thử', '(n phr.) dạng điền biểu mẫu', '(n phr.) đoạn đọc', '(n phr.) nhiệm vụ nói', '(n phr.) huy hiệu thành thạo'],
+        13: ['(v phr.) đi vào cối xay', '(n phr.) mức tăng dần', '(adj phr.) tháng bận rộn nhất', '(n phr.) các giai đoạn chính', '(v phr.) được kiểm tra trước khi giao'],
+        14: ['(n phr.) đặt trước', '(n phr.) các bữa ăn chay', '(n phr.) câu trả lời đầu tiên', '(n phr.) giờ đóng cửa buổi tối', '(n phr.) chuyến tham quan có hướng dẫn'],
+        15: ['(adj phr.) đáng nhớ', '(n phr.) cơn bão bất ngờ', '(n phr.) hải sản địa phương', '(adj phr.) cảm thấy thư thái', '(v phr.) đi du lịch lần nữa'],
+        16: ['(n phr.) vườn cộng đồng', '(n phr.) dụng cụ dùng chung', '(n phr.) lượng nước hạn chế', '(v phr.) do cư dân quản lý', '(n) sự tham gia của cộng đồng'],
+        17: ['(prep phr.) đối diện lối vào', '(v phr.) rẽ phải', '(adj.) liền kề', '(prep phr.) ở cuối xa nhất', '(prep phr.) giữa quầy và thang máy'],
+        18: ['(n phr.) đầu mối giao thông', '(n phr.) cầu đi bộ', '(n phr.) không gian công cộng', '(n phr.) trung tâm lịch sử', '(n phr.) bãi đỗ xe đạp'],
+        19: ['(n phr.) lớp học ngoài trời', '(n phr.) hoạt động thực hành', '(n phr.) bài thi viết', '(n phr.) dự án nhóm', '(adj.) mang tính lý thuyết'],
+        20: ['(n phr.) mô hình làm việc linh hoạt', '(v phr.) làm việc tại nhà', '(n phr.) giao tiếp trực tiếp', '(n phr.) hình thức kết hợp', '(v phr.) làm việc từ xa'],
+        21: ['(v phr.) giao tiếp tức thì', '(v) hỗ trợ định vị', '(n phr.) việc sử dụng màn hình', '(n phr.) điện thoại cố định', '(adj.) có trách nhiệm'],
+        22: ['(v phr.) hỗ trợ sự tập trung', '(n phr.) thói quen ổn định', '(n) thông báo', '(n phr.) thời gian sử dụng màn hình', '(n phr.) thói quen ngủ'],
+        23: ['(n) triển lãm', '(n phr.) vé nhóm', '(n phr.) địa điểm gặp mặt', '(n phr.) ga đường sắt', '(n phr.) 30 giây'],
+        24: ['(n phr.) bài kiểm tra giữa khóa', '(n phr.) Listening Part 1', '(n phr.) hai đoạn đầu', '(n phr.) đoạn văn PEEL', '(n phr.) 70 phần trăm'],
+        25: ['(n phr.) lựa chọn buổi sáng', '(n phr.) gia sư địa phương', '(n phr.) hỗ trợ trực tuyến', '(n phr.) mục tiêu học tập', '(n phr.) nghĩa phù hợp'],
+        26: ['(n phr.) môi trường sống tự nhiên', '(n phr.) sự phát triển đô thị', '(n phr.) hành lang sinh thái', '(n phr.) ngôn ngữ báo hiệu ý', '(n phr.) sự hợp tác địa phương'],
+        27: ['(n phr.) rạn san hô', '(n phr.) nhiệt độ tăng', '(n phr.) vườn quốc gia', '(n phr.) giáo dục cộng đồng', '(n phr.) môi trường ven biển'],
+        28: ['(n phr.) tương tác trực tiếp', '(adj phr.) thông tin đã xác minh', '(n phr.) nội dung có hại', '(n phr.) lệnh cấm tuyệt đối', '(v phr.) nêu quan điểm'],
+        29: ['(v phr.) tăng đều đặn', '(v phr.) tăng mạnh', '(phr.) trước khi phục hồi', '(adj phr.) ít phổ biến nhất', '(adj phr.) tăng trưởng liên tục'],
+        30: ['(adj phr.) thông tin đã xác minh', '(v phr.) đăng lại một bài viết', '(n phr.) hình ảnh trực tuyến', '(n phr.) hiểu biết truyền thông', '(n) những hiểu lầm'],
+        31: ['(v phr.) theo đúng thứ tự', '(n phr.) giới hạn thời gian nghiêm ngặt', '(v phr.) làm câu dễ trước', '(n) phần ôn soát', '(adj.) chưa biết'],
+        32: ['(n phr.) dạng điền biểu mẫu', '(n) bài độc thoại', '(n) cuộc thảo luận', '(n phr.) ngôn ngữ báo hiệu ý', '(n phr.) 23 câu đúng'],
+        33: ['(v phr.) tô sáng từ hữu ích', '(n) ghi chú', '(n) chính tả', '(v phr.) chia màn hình', '(n phr.) bài kiểm tra ngắn'],
+        34: ['(n phr.) điều kiện có giới hạn thời gian', '(n phr.) chính tả và số liệu', '(n) bằng chứng', '(n) kết luận rõ ràng', '(v phr.) sửa các phần yếu'],
+        35: ['(n phr.) nhật ký lỗi sai', '(n phr.) lỗi bỏ đuôi -s', '(n phr.) giới hạn số từ', '(n phr.) điểm bắt đầu cố định', '(n phr.) thứ tự chuyển đổi'],
+        36: ['(n phr.) bài thi thử cuối khóa', '(n phr.) mục tiêu band', '(n phr.) mức độ đáp ứng đề', '(n) phát âm', '(n phr.) bước đệm lên B2']
+    };
+
+    function buildFoundationB1Stages(s, info, topicTag) {
         const briefs = {
             1: ['Despite having a hectic schedule at university, Minh always tries to set aside thirty minutes every morning to exercise.', 'Many office workers in big cities have to commute to work for over an hour, which often leaves them feeling exhausted.', 'Listening to acoustic music is my favorite way to unwind after studying and forget about deadlines.', 'Cooking at home takes more time than ordering food online, but it helps students stick to a budget.', 'People who maintain a work-life balance tend to be more productive and less stressed.'],
             2: ['The community club is located at 13 Maple Street, postcode M13 8AP.', 'Members can register at the reception desk with their full name and telephone number.', 'The evening photography class starts at half past six on Wednesday.', 'Please spell the trainer name carefully because it is written as Lee, not Leigh.', 'The monthly fee is thirty pounds and must be paid before the first session.'],
@@ -672,7 +729,30 @@
             35:['error log','-s omission','word limits','fixed starting point','order of transformation'],
             36:['final mock exam','band target','task response','pronunciation','gateway to B2']
         };
-        const choices = s.question_type_tags || [];
+        const crafting = s.crafting || {};
+        const combat = s.combat || {};
+        const craftingDirective = (String(s.detail || '').match(/Crafting:\s*([^.]*)/i) || [])[1] || '';
+        const combatDirective = combat.instructions_vi || (String(s.detail || '').match(/Combat:\s*([^.]*)/i) || [])[1] || `Complete one short task about ${topicTag}.`;
+        const outputContext = `${s.focus || ''} ${combatDirective}`;
+        const combatSkill = combat.skill || (
+            /speaking|nói|trả lời|đóng vai|role-play/i.test(outputContext) ? 'speaking'
+                : /writing|write|viết|essay|paragraph|sentence|câu đơn/i.test(outputContext) ? 'writing'
+                    : /listening|nghe|dictation|điền/i.test(outputContext) ? 'listening'
+                        : /reading|đọc|matching|tfng|evidence/i.test(outputContext) ? 'reading'
+                            : info.skill
+        );
+        const speakingTask = info.tags.find(tag => tag.startsWith('speaking_'));
+        const combatTask = combat.task || (
+            info.tags.includes('task1') ? 'task1'
+                : combatSkill === 'speaking' ? (speakingTask || 'guided_speaking')
+                    : combatSkill === 'reading' || combatSkill === 'listening' ? (info.tags[0] || 'guided_practice')
+                        : 'guided_writing'
+        );
+        const lootNotes = FOUNDATION_B1_LOOT_NOTES[s.b] || [];
+        const craftingSteps = Array.isArray(crafting.steps) ? crafting.steps : [
+            { title: 'Bước 1: Làm đúng kỹ thuật trọng tâm', body: craftingDirective || `Dùng bài đọc/nghe ở Stage 1 để tìm dữ kiện liên quan đến ${topicTag}.` },
+            { title: 'Bước 2: Chuẩn bị đầu ra', body: `Thực hành đúng nhiệm vụ: ${combatDirective}.` }
+        ];
         const passageArray = briefs[s.b].map((text, i) => ({ label: String(i + 1), text }));
         const questions = s.b === 1
             ? [
@@ -688,26 +768,22 @@
         return {
             BRIEFING: {
                 skill: 'reading', question_type: 'tfng',
-                instructions_vi: `Đọc ${passageArray.length} câu tiếng Anh về chủ đề ${s.topic}. Xác định ý chính, lưu 5 cụm Loot và trả lời 3 câu True / False / Not Given.`,
+                instructions_vi: `Đọc ${passageArray.length} câu tiếng Anh về chủ đề ${topicTag}. Xác định ý chính, lưu 5 cụm Loot và trả lời 3 câu True / False / Not Given.`,
                 passage: passageArray, questions,
-                loot_candidates: loot[s.b].map((text, i) => ({ text, hint: ['collocation','key phrase','academic vocabulary','topic word','review phrase'][i] }))
+                loot_candidates: loot[s.b].map((text, i) => ({ text, hint: lootNotes[i] || '(phr.) cụm từ cần ôn' }))
             },
             CRAFTING: {
-                steps: [
-                    { title: 'Xác định từ khoá', body: `Gạch Subject, Main Verb và Object trong từng câu; sau đó tìm từ đồng nghĩa cho chủ đề ${s.topic}.` },
-                    { title: 'So sánh ý nghĩa', body: 'TRUE khi bài đọc cùng ý; FALSE khi bài đọc có ý trái ngược; NOT GIVEN khi bài đọc không đủ căn cứ.' },
-                    { title: 'Ghép cụm đã Loot', body: `Viết lại câu bằng paraphrase và sử dụng ít nhất hai cụm từ liên quan đến ${s.topic}.` }
-                ],
-                paraphrase_pairs: loot[s.b].slice(0,3).map((text) => ({ original: text, paraphrase: `use ${text} in a complete sentence` })),
-                tone_note: `Giọng trung tính, trọng tâm ${choices.join(', ') || s.topic}.`
+                steps: craftingSteps,
+                paraphrase_pairs: Array.isArray(crafting.paraphrase_pairs) ? crafting.paraphrase_pairs : [],
+                tone_note: crafting.tone_note || `Văn phong phù hợp chủ đề ${topicTag}; tập trung vào mục tiêu đầu ra của buổi.`
             },
             COMBAT: {
-                skill: s.b >= 29 ? 'writing' : s.b >= 15 ? 'speaking' : 'writing',
-                task: s.b >= 29 ? 'task1' : s.b >= 15 ? 'speaking_part2' : 'task2_opinion',
-                instructions_vi: `Viết tối thiểu 60–80 từ hoặc hoàn thành ${s.topic}; dùng ít nhất 3 cụm Loot đã lưu.`,
-                prompt: `Apply the key ideas from ${s.topic} in a new, complete response. Use at least three Loot phrases and explain your own example clearly.`,
-                min_words: 60,
-                min_loot_used: 3
+                skill: combatSkill,
+                task: combatTask,
+                instructions_vi: combat.instructions_vi || `${combatDirective}. ${['reading', 'listening'].includes(combatSkill) ? 'Ghi đáp án và bằng chứng/nghe được.' : 'Dùng ít nhất 3 cụm Loot đã lưu trong phần trả lời.'}`,
+                prompt: combat.prompt || `${combatDirective}. Context: ${topicTag}.`,
+                min_words: combat.min_words ?? (['reading', 'listening'].includes(combatSkill) ? 0 : 60),
+                min_loot_used: combat.min_loot_used ?? (['reading', 'listening'].includes(combatSkill) ? 0 : 3)
             }
         };
     }
@@ -757,9 +833,12 @@
                 (m.sessions || []).forEach(s => {
                     const qid = `${tierId}_b${s.b}`;
                     const info = inferSessionMeta(s);
+                    const topicTag = s.topic_tag || (courseKey === 'foundation' ? FOUNDATION_B1_TOPIC_TAGS[s.b] || 'Daily Life' : s.topic);
                     const minAcc = info.isBoss ? 0.7 : 0.6;
                     const fluencyWarmup = courseKey === 'foundation'
-                        ? 'Fluency Warm-up (6 phút): đọc lại một đoạn quen thuộc của buổi trước 3 lượt có bấm giờ; dùng từ đã biết, không thêm từ mới.'
+                        ? (s.b === 1
+                            ? 'Diagnostic Warm-up (6 phút): đọc nhanh 3 câu đơn ngắn để làm quen tốc độ; đây là buổi đầu nên chưa cần ôn bài cũ.'
+                            : 'Fluency Warm-up (6 phút): đọc lại một đoạn quen thuộc của buổi trước 3 lượt có bấm giờ; dùng từ đã biết, không thêm từ mới.')
                         : '';
                     let stages = {
                         BRIEFING: {
@@ -804,7 +883,7 @@
                     };
 
                     if (courseKey === 'foundation') {
-                        stages = buildFoundationB1Stages(s);
+                        stages = buildFoundationB1Stages(s, info, topicTag);
                         stages.BRIEFING.instructions_vi = [fluencyWarmup, stages.BRIEFING.instructions_vi].filter(Boolean).join(' ');
                     }
 
@@ -813,7 +892,7 @@
                         tier_id: tierId,
                         order: s.b,
                         title: s.topic,
-                        topic_tag: s.topic,
+                        topic_tag: topicTag,
                         question_type_tags: info.tags,
                         is_side_quest: false,
                         is_boss_fight: info.isBoss,
@@ -831,7 +910,7 @@
                             level_label: `Buổi ${s.b} (${s.mode})`,
                             session_label: `Buổi ${s.b} · Tuần ${s.w} (${s.mode})`,
                             lesson_content: [fluencyWarmup, s.detail, ...(s.speaking_part3_questions || [])].filter(Boolean).join(' '),
-                            learning_outcome: `${s.focus} — Đạt ≥ ${Math.round(minAcc * 100)}% bài Test Bank / Quest`
+                            learning_outcome: s.learning_outcome || `${s.focus} — Đạt ≥ ${Math.round(minAcc * 100)}% bài Test Bank / Quest`
                         },
                         bank_requirement: { skill: info.skill, question_types: info.tags, min_accuracy: minAcc },
                         stages

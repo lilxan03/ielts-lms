@@ -132,6 +132,7 @@ test('checkCombat enforces word count and >=3 Loot used', () => {
     r = G.checkCombat('a fixed time, feel less stressed and increase anxiety', loot, combat);
     assert.equal(r.ok, true);
     assert.equal(G.checkCombat('too short', loot, { min_words: 50, min_loot_used: 0 }).ok, false);
+    assert.equal(G.checkCombat('short response', [], { min_words: 0, min_loot_used: 0 }).ok, true);
 });
 
 test('nextQuestProgress: stages advance, best accuracy kept, boss waits for approval', () => {
@@ -260,8 +261,11 @@ test('all 36 B1 sessions have real Briefing/Crafting/Combat stage content', () =
         assert.ok(Array.isArray(q.stages.BRIEFING.passage), q.id);
         assert.equal(q.stages.BRIEFING.passage.length, 5, q.id);
         assert.equal(q.stages.BRIEFING.loot_candidates.length, 5, q.id);
+        assert.ok(q.stages.BRIEFING.loot_candidates.every(item => /^\([a-z]/i.test(item.hint)), q.id);
         assert.equal(q.stages.BRIEFING.questions.length, 3, q.id);
-        assert.ok(q.stages.CRAFTING.steps.length >= 3, q.id);
+        assert.ok(q.stages.CRAFTING.steps.length >= 2, q.id);
+        assert.ok(q.stages.BRIEFING.loot_candidates.every(item => /^\([a-z]/i.test(item.hint)), q.id);
+        assert.ok(q.stages.BRIEFING.loot_candidates.every(item => !/academic vocabulary|key phrase|review phrase/i.test(item.hint)), q.id);
         assert.ok(q.stages.COMBAT.prompt, q.id);
         assert.ok(!String(q.stages.BRIEFING.passage[0].text).includes('Chủ đề buổi học'), q.id);
     });
@@ -273,6 +277,13 @@ test('B1 Session 1 uses real English Briefing content instead of system placehol
     const b1 = cur.quests.find(q => q.id === 'foundation_m1_b1');
     const briefing = b1.stages.BRIEFING;
 
+    assert.equal(b1.title, 'Cấu trúc câu & Syntax Chunking');
+    assert.equal(b1.topic_tag, 'Daily Life');
+    assert.equal(b1.syllabus.learning_outcome, 'Viết lại 5 câu đơn thành câu ghép đúng ngữ pháp bằng Although, Because, However và Which.');
+    assert.match(b1.syllabus.lesson_content, /Diagnostic Warm-up \(6 phút\): đọc nhanh 3 câu đơn ngắn/);
+    assert.doesNotMatch(b1.syllabus.lesson_content, /đoạn quen thuộc của buổi trước/);
+    assert.match(briefing.instructions_vi, /chủ đề Daily Life/);
+    assert.doesNotMatch(briefing.instructions_vi, /chủ đề Cấu trúc câu/);
     assert.equal(Array.isArray(briefing.passage), true);
     assert.equal(briefing.passage.length, 5);
     assert.match(briefing.passage[0].text, /hectic schedule/);
@@ -280,7 +291,23 @@ test('B1 Session 1 uses real English Briefing content instead of system placehol
         'hectic schedule', 'commute to work', 'unwind', 'stick to a budget', 'maintain a work-life balance'
     ]);
     assert.deepEqual(briefing.questions.map(q => q.answer), ['FALSE', 'TRUE', 'NOT GIVEN']);
-    assert.equal(b1.stages.CRAFTING.steps.length, 3);
+    assert.deepEqual(briefing.loot_candidates.map(item => item.hint), [
+        '(n) lịch trình bận rộn', '(v) di chuyển đi làm', '(v) thư giãn, xả hơi',
+        '(v phr.) chi tiêu đúng ngân sách', '(v phr.) giữ cân bằng công việc–cuộc sống'
+    ]);
+    assert.equal(b1.stages.CRAFTING.steps.length, 2);
+    assert.deepEqual(b1.stages.CRAFTING.paraphrase_pairs.map(pair => [pair.original, pair.paraphrase]), [
+        ['hectic schedule', 'busy schedule'],
+        ['commute to work', 'travel to work'],
+        ['big cities', 'urban areas'],
+        ['skips morning exercise', 'tries to set aside 30 minutes to exercise']
+    ]);
+    assert.equal(b1.stages.COMBAT.skill, 'writing');
+    assert.equal(b1.stages.COMBAT.task, 'sentence_building');
+    assert.match(b1.stages.COMBAT.instructions_vi, /mô tả một ngày bận rộn/);
+    assert.match(b1.stages.COMBAT.prompt, /Describe your typical busy day/);
+    assert.doesNotMatch(b1.stages.COMBAT.prompt, /Cấu trúc câu & Syntax Chunking/);
+    assert.equal(b1.stages.COMBAT.min_words, 60);
     assert.equal(b1.stages.COMBAT.min_loot_used, 3);
 });
 
@@ -338,7 +365,10 @@ test('B1 keeps 70% thresholds for month bosses while opening later quests after 
     cur.tiers.filter(tier => tier.id.startsWith('foundation_m')).slice(1).forEach(tier => {
         assert.equal(tier.unlock_rules.min_accuracy, 0.7);
     });
-    b1.forEach(quest => assert.match(quest.syllabus.lesson_content, /Fluency Warm-up \(6 phút\)/));
+    b1.forEach(quest => assert.match(
+        quest.syllabus.lesson_content,
+        quest.order === 1 ? /Diagnostic Warm-up \(6 phút\)/ : /Fluency Warm-up \(6 phút\)/
+    ));
 });
 
 test('B1 final month sequence gives students a remediation session between Mini-Boss and Final Boss', () => {

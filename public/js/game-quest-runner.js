@@ -74,9 +74,13 @@
         return html;
     }
 
+    function lootChipContent(c, on) {
+        return `${on ? '💎' : '◇'} <span class="flex flex-col items-start text-left leading-tight"><span>${esc(c.text)}</span>${c.hint ? `<span class="text-[10px] font-medium opacity-75">${esc(c.hint)}</span>` : ''}</span>`;
+    }
+
     function lootChipHtml(c, i) {
         const on = S.loot.has(i);
-        return `<button type="button" data-loot="${i}" aria-pressed="${on}" class="loot-chip px-3 py-1.5 rounded-full border-2 text-sm font-bold ${on ? 'bg-amber-400 border-amber-500 text-slate-900' : 'bg-white border-slate-300 text-slate-700 hover:border-amber-400'}">${on ? '💎' : '◇'} ${esc(c.text)}</button>`;
+        return `<button type="button" data-loot="${i}" aria-pressed="${on}" class="loot-chip px-3 py-1.5 rounded-xl border-2 text-sm font-bold ${on ? 'bg-amber-400 border-amber-500 text-slate-900' : 'bg-white border-slate-300 text-slate-700 hover:border-amber-400'}">${lootChipContent(c, on)}</button>`;
     }
 
     function refreshLootUi() {
@@ -85,8 +89,8 @@
             const i = Number(node.dataset.loot);
             const on = S.loot.has(i);
             if (node.classList.contains('loot-chip')) {
-                node.className = `loot-chip px-3 py-1.5 rounded-full border-2 text-sm font-bold ${on ? 'bg-amber-400 border-amber-500 text-slate-900' : 'bg-white border-slate-300 text-slate-700 hover:border-amber-400'}`;
-                node.innerHTML = `${on ? '💎' : '◇'} ${esc(candidates[i].text)}`;
+                node.className = `loot-chip px-3 py-1.5 rounded-xl border-2 text-sm font-bold ${on ? 'bg-amber-400 border-amber-500 text-slate-900' : 'bg-white border-slate-300 text-slate-700 hover:border-amber-400'}`;
+                node.innerHTML = lootChipContent(candidates[i], on);
                 node.setAttribute('aria-pressed', String(on));
             } else {
                 node.classList.toggle('bg-amber-300', on);
@@ -159,10 +163,11 @@
     function renderCrafting() {
         const c = S.quest.stages.CRAFTING;
         const steps = (c.steps || []).map((s, i) => `<li class="p-3 rounded-xl bg-white border border-slate-200"><p class="font-black text-slate-900">${i + 1}. ${esc(s.title)}</p><p class="text-sm text-slate-600 mt-1">${esc(s.body)}</p></li>`).join('');
-        const pairs = (c.paraphrase_pairs || []).map(p => `<tr><td class="p-2 border border-slate-200">${esc(p.original)}</td><td class="p-2 border border-slate-200">${esc(p.paraphrase)}</td></tr>`).join('');
+        const hasPairRelations = (c.paraphrase_pairs || []).some(p => p.relation_vi || p.relation);
+        const pairs = (c.paraphrase_pairs || []).map(p => `<tr><td class="p-2 border border-slate-200">${esc(p.original)}</td><td class="p-2 border border-slate-200">${esc(p.paraphrase)}</td>${hasPairRelations ? `<td class="p-2 border border-slate-200 text-xs font-bold">${esc(p.relation_vi || p.relation || 'Đồng nghĩa')}</td>` : ''}</tr>`).join('');
         el('game-quest-body').innerHTML = `
             <ol class="space-y-3 mb-5">${steps}</ol>
-            ${pairs ? `<p class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Paraphrasing</p><table class="w-full text-sm mb-5"><thead><tr class="bg-slate-100"><th class="p-2 border border-slate-200 text-left">Original</th><th class="p-2 border border-slate-200 text-left">Paraphrase</th></tr></thead><tbody>${pairs}</tbody></table>` : ''}
+            ${pairs ? `<p class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Paraphrasing</p><table class="w-full text-sm mb-5"><thead><tr class="bg-slate-100"><th class="p-2 border border-slate-200 text-left">Bài đọc / Câu hỏi</th><th class="p-2 border border-slate-200 text-left">Cách diễn đạt đối chiếu</th>${hasPairRelations ? '<th class="p-2 border border-slate-200 text-left">Quan hệ</th>' : ''}</tr></thead><tbody>${pairs}</tbody></table>` : ''}
             ${c.tone_note ? `<p class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sm text-sky-900 mb-5"><strong>Tone:</strong> ${esc(c.tone_note)}</p>` : ''}
             <div class="flex justify-end"><button id="game-crafting-next" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-black">Tiếp tục → Combat</button></div>`;
     }
@@ -200,7 +205,7 @@
                     <p class="text-sm font-bold text-indigo-700 mb-2">${esc(c.instructions_vi)}</p>
                     <p class="p-4 rounded-xl bg-amber-50 border border-amber-200 font-semibold text-slate-800 mb-3">${esc(c.prompt)}</p>
                     <textarea id="game-combat-text" rows="14" ${locked ? 'disabled' : ''} class="w-full border-2 border-slate-300 rounded-xl p-3 text-sm leading-relaxed outline-none focus:border-indigo-500 disabled:bg-slate-100" placeholder="Viết bài của bạn ở đây...">${esc(text)}</textarea>
-                    <p class="mt-2 text-xs font-bold text-slate-600"><span id="game-combat-words">${check.words}</span>/${esc(c.min_words)} từ · Loot đã dùng: <span id="game-combat-loot">${check.lootUsed.length}</span>/${esc(Math.min(c.min_loot_used || 3, lootItems().length))}</p>
+                    <p class="mt-2 text-xs font-bold text-slate-600"><span id="game-combat-words">${check.words}</span>/${esc(c.min_words)} từ · Loot đã dùng: <span id="game-combat-loot">${check.lootUsed.length}</span>/${esc(Math.min(c.min_loot_used == null ? 3 : Number(c.min_loot_used), lootItems().length))}</p>
                     <p id="game-combat-problems" class="mt-1 text-xs text-red-600 font-bold"></p>
                     <div class="mt-3 flex justify-end">${locked
                         ? `<span class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-black text-sm">${sub.status === 'completed' ? `Đã hoàn thành${sub.band != null ? ` · Band ${esc(sub.band)}` : ''}` : 'Đã nộp — chờ Game Master chấm'}</span>`

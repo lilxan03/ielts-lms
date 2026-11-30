@@ -215,7 +215,7 @@
                 syl_session: `Buổi ${gmState.quests.length + 1}`, syl_content: '', syl_outcome: '', linked_tests: '',
                 b_skill: 'reading', b_qt: 'tfng', b_inst: 'Đọc đoạn văn, trả lời câu hỏi và lưu 5–7 Loot.',
                 b_passage: '', b_questions: '1 | Statement one | TRUE', b_loot: 'phrase one | collocation\nphrase two | collocation\nphrase three | collocation\nphrase four | collocation\nphrase five | collocation',
-                c_steps: 'Tìm từ khoá | Gạch chân keyword và tìm paraphrase.', c_pairs: 'original phrase | paraphrased phrase', c_tone: '',
+                c_steps: 'Tìm từ khoá | Gạch chân keyword và tìm paraphrase.', c_pairs: 'phrase from passage/question | direct synonym or contrast | relation (optional)', c_tone: '',
                 k_skill: 'writing', k_task: 'task2_opinion', k_inst: 'Viết bài và dùng ít nhất 3 Loot đã lưu.', k_prompt: '', k_min_words: 150, k_min_loot: 3
             };
         }
@@ -239,7 +239,7 @@
             b_questions: (b.questions || []).map(x => `${x.id} | ${x.text} | ${x.answer}`).join('\n'),
             b_loot: (b.loot_candidates || []).map(x => `${x.text} | ${x.hint || ''}`).join('\n'),
             c_steps: (c.steps || []).map(x => `${x.title} | ${x.body}`).join('\n'),
-            c_pairs: (c.paraphrase_pairs || []).map(x => `${x.original} | ${x.paraphrase}`).join('\n'),
+            c_pairs: (c.paraphrase_pairs || []).map(x => `${x.original} | ${x.paraphrase} | ${x.relation_vi || ''}`).join('\n'),
             c_tone: c.tone_note || '',
             k_skill: k.skill || 'writing', k_task: k.task || 'task2_opinion', k_inst: k.instructions_vi || '',
             k_prompt: k.prompt || '', k_min_words: k.min_words || 150, k_min_loot: k.min_loot_used || 3
@@ -296,7 +296,7 @@
                 <fieldset class="border-t pt-3 space-y-2 text-xs font-bold">
                     <legend class="text-sm font-black text-indigo-700">Stage 2: CRAFTING</legend>
                     <label class="block">Các bước (mỗi dòng: <code>Tiêu đề | Nội dung</code>)<textarea name="c_steps" rows="2" class="mt-1 w-full border rounded-lg p-2 font-normal">${esc(f.c_steps)}</textarea></label>
-                    <label class="block">Paraphrase Pairs (<code>gốc | paraphrase</code>)<textarea name="c_pairs" rows="2" class="mt-1 w-full border rounded-lg p-2 font-normal">${esc(f.c_pairs)}</textarea></label>
+                    <label class="block">Paraphrase Pairs (<code>cụm trong bài/câu hỏi | cách diễn đạt đối chiếu | quan hệ (tuỳ chọn)</code>)<textarea name="c_pairs" rows="3" class="mt-1 w-full border rounded-lg p-2 font-normal">${esc(f.c_pairs)}</textarea></label>
                     <label class="block">Tone Note<input name="c_tone" value="${esc(f.c_tone)}" class="mt-1 w-full border rounded-lg p-2 font-normal"></label>
                 </fieldset>
                 <fieldset class="border-t pt-3 space-y-2 text-xs font-bold">
@@ -421,8 +421,8 @@
                         return { title: title || '', body: body || '' };
                     }),
                     paraphrase_pairs: lines('c_pairs').map(line => {
-                        const [original, paraphrase] = split2(line);
-                        return { original: original || '', paraphrase: paraphrase || '' };
+                        const [original, paraphrase, relation_vi] = split2(line);
+                        return { original: original || '', paraphrase: paraphrase || '', ...(relation_vi ? { relation_vi } : {}) };
                     }),
                     tone_note: String(fd.get('c_tone') || '').trim()
                 },

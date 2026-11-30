@@ -982,7 +982,7 @@
                         <div class="focus-text">${s.focus}</div>
                         <div class="topic-title">${s.topic}</div>
                       </td>
-                      <td class="cell-detail">${activeCourse === 'foundation' ? '<strong>Fluency Warm-up (5–7 phút):</strong> đọc lại một đoạn quen thuộc của buổi trước 3 lượt có bấm giờ; dùng từ đã biết, không thêm từ mới.<br>' : ''}${s.detail}${Array.isArray(s.speaking_part3_questions) ? `<div class="mt-2"><strong>Speaking Part 3:</strong><ol class="list-decimal pl-5">${s.speaking_part3_questions.map(question => `<li>${question}</li>`).join('')}</ol></div>` : ''}</td>
+                      <td class="cell-detail">${activeCourse === 'foundation' ? (s.b === 1 ? '<strong>Diagnostic Warm-up (6 phút):</strong> đọc nhanh 3 câu đơn ngắn để làm quen tốc độ; chưa cần ôn bài cũ.<br>' : '<strong>Fluency Warm-up (5–7 phút):</strong> đọc lại một đoạn quen thuộc của buổi trước 3 lượt có bấm giờ; dùng từ đã biết, không thêm từ mới.<br>') : ''}${s.detail}${Array.isArray(s.speaking_part3_questions) ? `<div class="mt-2"><strong>Speaking Part 3:</strong><ol class="list-decimal pl-5">${s.speaking_part3_questions.map(question => `<li>${question}</li>`).join('')}</ol></div>` : ''}</td>
                     </tr>
                   `;
                 }).join('')}

@@ -16,7 +16,29 @@
             title: 'Tháng 1 — THE CAMP: Xây nền & phản xạ cơ bản (Buổi 1–12)',
             goal: 'Mục tiêu Bloom: Remember & Understand. Ngữ cảnh: đời sống cá nhân. Tháng 1 cung cấp giàn giáo câu và từ nối tối đa.',
             sessions: [
-              { w: 1, b: 1, mode: 'Live 1', focus: 'Reading + Grammar', topic: 'Cấu trúc câu & Syntax Chunking', detail: 'Briefing: đọc 5 câu dài chủ đề Daily Life. Crafting: cắt cụm S–V–O, nhận diện mệnh đề phụ. Combat: viết lại 5 câu đơn thành câu ghép đúng ngữ pháp.' },
+              {
+                w: 1, b: 1, mode: 'Live 1', focus: 'Reading + Grammar', topic: 'Cấu trúc câu & Syntax Chunking', topic_tag: 'Daily Life',
+                learning_outcome: 'Viết lại 5 câu đơn thành câu ghép đúng ngữ pháp bằng Although, Because, However và Which.',
+                detail: 'Briefing: đọc 5 câu dài chủ đề Daily Life. Crafting: cắt cụm S–V–O, nhận diện mệnh đề phụ. Combat: viết lại 5 câu đơn thành câu ghép đúng ngữ pháp.',
+                crafting: {
+                  steps: [
+                    { title: 'Bước 1: Cắt cụm S–V–O', body: 'Tìm Chủ ngữ (S) và Động từ chính (V) trong 5 câu ở Stage 1; tách riêng các cụm mở đầu Despite..., Although..., After....' },
+                    { title: 'Bước 2: Soi bẫy T/F/NG', body: 'So sánh từ khóa câu hỏi với bài đọc: khớp nghĩa = TRUE, trái nghĩa = FALSE, không có căn cứ = NOT GIVEN.' }
+                  ],
+                  paraphrase_pairs: [
+                    { original: 'hectic schedule', paraphrase: 'busy schedule' },
+                    { original: 'commute to work', paraphrase: 'travel to work' },
+                    { original: 'big cities', paraphrase: 'urban areas' },
+                    { original: 'skips morning exercise', paraphrase: 'tries to set aside 30 minutes to exercise', relation_vi: 'Trái nghĩa' }
+                  ],
+                  tone_note: 'Văn phong tự nhiên, đời thường (Daily Life). Tập trung nối hai vế câu bằng Although, Despite, Because và Which.'
+                },
+                combat: {
+                  skill: 'writing', task: 'sentence_building', min_words: 60, min_loot_used: 3,
+                  instructions_vi: 'Viết một đoạn ngắn (60–80 từ) mô tả một ngày bận rộn của bạn. Dùng ít nhất 3 cụm Loot và 2 từ nối câu ghép/phức (Although, Because, However, Which).',
+                  prompt: 'Describe your typical busy day at school or work. How do you relax after a long day? Use at least 3 Loot phrases and 2 linking words such as “Although”, “Because”, or “Which”.'
+                }
+              },
               { w: 1, b: 2, mode: 'Live 2', focus: 'Listening + Speaking', topic: 'Spelling, Number & Part 1 Form Fill', detail: 'Briefing: nghe hội thoại thuê phòng và đăng ký CLB. Crafting: lọc số 13/30, đuôi -s và chính tả tên riêng. Combat: đóng vai điền form thông tin của bản thân.' },
               { w: 1, b: 3, mode: 'LMS Lab 1', focus: 'Combat Output', topic: 'Education & Daily Life (Combat)', detail: 'Briefing: ôn 10 collocations loot từ buổi 1–2. Crafting: dùng khung Direct Answer + Reason. Combat: trả lời 6 câu Speaking Part 1 bằng because và especially.' },
               { w: 2, b: 4, mode: 'Live 1', focus: 'Reading Core', topic: 'Scanning & Note/Table Completion', detail: 'Briefing: bài đọc 300 từ về lịch trình hoặc khóa học. Crafting: gạch từ khóa và dự đoán từ loại. Combat: hoàn thành 10 câu Note/Table NO MORE THAN TWO WORDS.' },
