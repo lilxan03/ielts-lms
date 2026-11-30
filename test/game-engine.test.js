@@ -251,6 +251,22 @@ test('buildCurriculumFromSyllabus converts landing-page SYLLABUS_DATA (foundatio
     assert.equal(b12.is_boss_fight, true);
 });
 
+test('all 36 B1 sessions have real Briefing/Crafting/Combat stage content', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    const b1 = cur.quests.filter(q => q.tier_id.startsWith('foundation_m'));
+    assert.equal(b1.length, 36);
+    b1.forEach(q => {
+        assert.ok(Array.isArray(q.stages.BRIEFING.passage), q.id);
+        assert.equal(q.stages.BRIEFING.passage.length, 5, q.id);
+        assert.equal(q.stages.BRIEFING.loot_candidates.length, 5, q.id);
+        assert.equal(q.stages.BRIEFING.questions.length, 3, q.id);
+        assert.ok(q.stages.CRAFTING.steps.length >= 3, q.id);
+        assert.ok(q.stages.COMBAT.prompt, q.id);
+        assert.ok(!String(q.stages.BRIEFING.passage[0].text).includes('Chủ đề buổi học'), q.id);
+    });
+});
+
 test('B1 Session 1 uses real English Briefing content instead of system placeholders', () => {
     const syllabus = require('../js/syllabus-data.js');
     const cur = G.buildCurriculumFromSyllabus(syllabus);

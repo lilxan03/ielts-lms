@@ -590,6 +590,123 @@
         return { skill, tags, isBoss };
     }
 
+    function buildFoundationB1Stages(s) {
+        const briefs = {
+            1: ['Despite having a hectic schedule at university, Minh always tries to set aside thirty minutes every morning to exercise.', 'Many office workers in big cities have to commute to work for over an hour, which often leaves them feeling exhausted.', 'Listening to acoustic music is my favorite way to unwind after studying and forget about deadlines.', 'Cooking at home takes more time than ordering food online, but it helps students stick to a budget.', 'People who maintain a work-life balance tend to be more productive and less stressed.'],
+            2: ['The community club is located at 13 Maple Street, postcode M13 8AP.', 'Members can register at the reception desk with their full name and telephone number.', 'The evening photography class starts at half past six on Wednesday.', 'Please spell the trainer name carefully because it is written as Lee, not Leigh.', 'The monthly fee is thirty pounds and must be paid before the first session.'],
+            3: ['My university timetable changes every semester, so I plan my week on Sunday evening.', 'I usually spend extra time in the library preparing for seminars and assignments.', 'My favourite subject is education because it helps me understand how people learn.', 'I enjoy studying with classmates because we can discuss difficult ideas.', 'At the end of the term, I revise the most important vocabulary regularly.'],
+            4: ['The morning course begins at 9:15 and includes a short break after the first lecture.', 'The afternoon workshop finishes at 3:30, followed by a guided library tour.', 'Students must register by 14 May and bring a valid student card.', 'The computer laboratory is available from Monday to Friday.', 'The final timetable is posted outside the administration office.'],
+            5: ['I thought the appointment was at three o’clock, but my teacher corrected me.', 'Actually, the lesson is on Thursday, not Tuesday.', 'Sorry, I mean the 13th, because the 30th is after the weekend.', 'I used to prefer evening classes, although now I attend in the morning.', 'The final reservation is for a room on the second floor.'],
+            6: ['I work as a freelance designer and usually manage my time from home.', 'In the morning, I respond to emails and organise tasks for the coming week.', 'When I have a difficult project, I divide it into smaller parts.', 'Although overtime can be tiring, I enjoy completing creative assignments.', 'My favourite leisure activity is cycling because it helps me relax.'],
+            7: ['The local library opens earlier on weekdays than it does at weekends.', 'Students can borrow up to five books for two weeks.', 'A modern reading area was added in 2019.', 'The original building is not open to the public on Mondays.', 'No evidence is given to support the claim that online books are more popular.'],
+            8: ['The Riverside Hotel has 25 rooms and charges 80 pounds per night.', 'The reception is open from 7:00 until 11:00 and is opposite the lift.', 'A quieter room is available on the third floor, facing the garden.', 'The booking is under the name Marshall, with the postcode TN4 8BX.', 'Guests should report any delay by telephone before 6:30 p.m.'],
+            9: ['My hometown is more crowded in the centre than it is near the river.', 'My house is in a convenient location close to the bus stop.', 'The neighbourhood feels cozy because we know many of our neighbours.', 'There are several peaceful parks, although traffic can be noisy at rush hour.', 'The suburbs are less expensive and offer more outdoor space.'],
+            10: ['A bicycle-sharing scheme was introduced to reduce traffic congestion.', 'The number of users increased after safe cycle paths were built.', 'Participants can unlock a bicycle with a mobile application.', 'Short journeys are cheaper than using a taxi during busy periods.', 'The program has not been extended to rural areas yet.'],
+            11: ['The speaker gave the hotel address as 15 Green Lane.', 'She confirmed that the appointment was on the 30th, not the 13th.', 'The course fee increased from 25 pounds to 35 pounds.', 'A final answer was provided after a short pause and correction.', 'The caller repeated her name slowly to avoid spelling mistakes.'],
+            12: ['The first mock listening passage contains ten short form-completion questions.', 'The reading passage asks students to identify facts that are true, false or not given.', 'The speaking task focuses on personal questions about daily life and study.', 'Students need to review their errors before moving to the next month.', 'The passing score is 70 percent and the Mastery badge requires 80 percent.'],
+            13: ['The diagram shows grain entering a mill before it becomes flour.', 'A bar chart records a gradual rise in bicycle use between 2018 and 2022.', 'The busiest month is March, while the lowest value is recorded in November.', 'The process has three main stages: preparation, heating and packaging.', 'An arrow indicates that final products are checked before delivery.'],
+            14: ['According to the speaker, the library opens on weekdays at 8:30.', 'The guided tour is free, but advance booking is required.', 'The museum café offers vegetarian meals and closes at five.', 'Although the first answer mentions Sunday, the announcement later confirms Saturday.', 'None of the options describes the evening closing time correctly.'],
+            15: ['My most memorable trip was to Da Nang with three friends.', 'We stayed near the beach and visited the Marble Mountains.', 'The weather was hot, but we enjoyed local seafood every evening.', 'One unexpected storm changed our plans and made the journey exciting.', 'The experience left me feeling relaxed and eager to travel again.'],
+            16: ['The first paragraph introduces the main purpose of urban community gardens.', 'The second explains how shared tools reduce individual costs.', 'The third paragraph describes problems with limited water supplies.', 'The fourth compares gardens managed by schools and those managed by residents.', 'The final section argues that community involvement is essential.'],
+            17: ['The library is opposite the entrance and next to the café.', 'Turn right after reception and continue to the end of the corridor.', 'The computer room is adjacent to the main lecture theatre.', 'The garden is at the far end of the building, behind the cafeteria.', 'The exit is between the information desk and the lift.'],
+            18: ['The old bus station was replaced by a modern transport hub.', 'A new pedestrian bridge was built across the river.', 'The town square was expanded to create more public space.', 'Several shops were moved away from the historic centre.', 'Public bicycle parking was added outside the railway station.'],
+            19: ['Anna believes that outdoor classes are more engaging than lectures in a classroom.', 'Ben agrees that practical activities improve confidence.', 'Neither speaker prefers long written examinations.', 'Anna supports more frequent group projects, while Ben prefers individual study.', 'Their final recommendation is to combine practical and theoretical work.'],
+            20: ['The report explains that flexible working has increased in several industries.', 'Some employees say that working from home improves concentration.', 'Other workers miss face-to-face communication with colleagues.', 'The final paragraph suggests that hybrid arrangements may benefit both groups.', 'A simple solution is to allow teams to choose which days they work remotely.'],
+            21: ['Smartphones allow people to communicate instantly across long distances.', 'They can support navigation, learning and online banking.', 'However, excessive screen use may reduce attention and sleep quality.', 'In the past, people used paper maps and fixed telephones.', 'The most useful device should balance convenience with responsible use.'],
+            22: ['Regular sleep supports concentration and memory in young adults.', 'Students who follow a consistent routine often feel less tired.', 'Phones in bedrooms can interrupt sleep with notifications.', 'A quiet environment and limited screen time may improve rest.', 'Therefore, improving sleep habits can benefit both health and study.'],
+            23: ['The speaker announced that the exhibition would open at 10:30.', 'The second section described the cost of a group ticket.', 'Later, the interviewee changed the meeting place to the new cafe.', 'The final question asked about transport from the railway station.', 'Students should keep 30 seconds to read the next set of choices.'],
+            24: ['The mid-course test includes Listening Part 1 and 2.', 'Reading questions cover the first two passages.', 'Students must write one PEEL paragraph.', 'The speaking section checks personal and short topic responses.', 'A score of 70 percent or higher unlocks the third month.'],
+            25: ['The course offers morning, evening and weekend options.', 'Most participants prefer classes taught by a local tutor.', 'Online support is available for all courses, but only one option is correct.', 'The registration form asks for availability and learning goals.', 'Students should choose answers that match the main meaning rather than isolated words.'],
+            26: ['The lecture explains that natural habitats provide food and shelter for wildlife.', 'Urban development can divide habitats into smaller areas.', 'Wildlife corridors allow animals to move safely between habitats.', 'The first signpost introduces the problem and the next introduces a possible solution.', 'The lecturer concludes that local cooperation is essential.'],
+            27: ['Coral reefs support a wide variety of marine species.', 'Pollution and rising sea temperatures threaten these ecosystems.', 'A national park can limit damaging activities and protect animals.', 'Community education encourages visitors to respect wildlife.', 'Reducing plastic waste can improve coastal habitats.'],
+            28: ['Some researchers argue that social media reduces face-to-face interaction.', 'Others believe online platforms help people maintain friendships.', 'For teenagers, careful supervision can limit harmful content.', 'Clear rules may be more effective than an absolute ban.', 'The conclusion should balance both sides and state an opinion.'],
+            29: ['Between 2018 and 2022, public bus use increased steadily.', 'The number of train passengers rose sharply in 2020 and then fell slightly.', 'Walking declined between 2018 and 2020 before recovering.', 'Cycling remained the least popular option in every year.', 'Overall, public transport was the only category showing continuous growth.'],
+            30: ['Social media allows people to share news quickly and reach distant communities.', 'However, rumours can spread faster than verified information.', 'Users should check the source before reposting a story.', 'Young people may feel pressure to present a perfect online identity.', 'Digital skills and media literacy can reduce both risks and misunderstandings.'],
+            31: ['In the first reading passage, answers usually follow the order of the text.', 'The second passage contains headings and paragraph details.', 'The third passage is more difficult and should be managed with strict time limits.', 'Easy question types should be completed before harder questions.', 'At least 20 minutes should remain for review and unknown answers.'],
+            32: ['The first listening section includes names, numbers and addresses.', 'Part 2 is usually a monologue giving information about places or events.', 'Part 3 contains a discussion between several speakers.', 'Part 4 is a short lecture with signposting language.', 'The target is 23 correct answers out of 40.'],
+            33: ['The computer test interface allows students to highlight useful words.', 'Notes can be written while listening or reading, if the platform permits.', 'Candidates should copy the exact spelling for names and numbers.', 'Students must learn to divide the screen and scroll carefully.', 'A mini-test should be completed before the full mock exam.'],
+            34: ['A personal error log separates vocabulary, grammar and listening mistakes.', 'Repeated -s omissions should be corrected through short drills.', 'Students should check word limits before transferring Reading answers.', 'For a map, locations are described from a fixed starting point.', 'For a process, arrows show the order of transformation.'],
+            35: ['The mini-boss includes Listening, Reading and Writing under timed conditions.', 'Listening answers should be checked for spelling and number accuracy.', 'Reading answers require evidence from the passage.', 'Writing should follow a clear introduction, body and conclusion.', 'Feedback must be used to revise weak sections before the final mock.'],
+            36: ['The final mock exam assesses all four IELTS skills.', 'Listening and Reading results should be checked against the band target.', 'The writing task is scored for task response, cohesion, vocabulary and grammar.', 'Speaking is evaluated for fluency, vocabulary, grammar and pronunciation.', 'A completed Tier 1 is the gateway to the B2 Intensive course.']
+        };
+        const loot = {
+            1:['hectic schedule','commute to work','unwind','stick to a budget','maintain a work-life balance'],
+            2:['full name','telephone number','photography class','monthly fee','registration desk'],
+            3:['semester timetable','plan my week','prepare for seminars','discuss difficult ideas','revise vocabulary'],
+            4:['short break','afternoon workshop','valid student card','computer laboratory','administration office'],
+            5:['at three o’clock','actually','sorry, I mean','used to prefer','final reservation'],
+            6:['manage my time','respond to emails','divide it into smaller parts','complete creative assignments','relax'],
+            7:['borrow books','reading area','valid card','original building','online books'],
+            8:['per night','reception desk','garden-facing room','under the name','report any delay'],
+            9:['hometown','convenient location','cozy neighbourhood','rush hour','outdoor space'],
+            10:['bicycle-sharing scheme','reduce traffic congestion','cycle paths','mobile application','rural areas'],
+            11:['hotel address','appointment','course fee','final answer','spell'],
+            12:['mock listening','form completion','reading passage','speaking task','Mastery badge'],
+            13:['entering a mill','gradual rise','busiest month','main stages','checked before delivery'],
+            14:['advance booking','vegetarian meals','first answer','evening closing time','guided tour'],
+            15:['memorable trip','unexpected storm','local seafood','feeling relaxed','travel again'],
+            16:['community gardens','shared tools','limited water','managed by residents','community involvement'],
+            17:['opposite the entrance','turn right','adjacent to','at the far end','between the desk and the lift'],
+            18:['transport hub','pedestrian bridge','public space','historic centre','bicycle parking'],
+            19:['outdoor classes','practical activities','written examinations','group projects','theoretical work'],
+            20:['flexible working','working from home','face-to-face communication','hybrid arrangement','work remotely'],
+            21:['communicate instantly','support navigation','screen use','fixed telephones','responsible use'],
+            22:['support concentration','consistent routine','notifications','screen time','sleep habits'],
+            23:['exhibition','group ticket','meeting place','railway station','30 seconds'],
+            24:['mid-course test','Listening Part 1','first two passages','PEEL paragraph','70 percent'],
+            25:['morning option','local tutor','online support','learning goals','matching meaning'],
+            26:['natural habitats','urban development','wildlife corridors','signposting language','local cooperation'],
+            27:['coral reefs','rising temperatures','national park','community education','coastal habitats'],
+            28:['face-to-face interaction','verified information','harmful content','absolute ban','state an opinion'],
+            29:['increased steadily','rose sharply','before recovering','least popular','continuous growth'],
+            30:['verified information','reposting a story','online identity','media literacy','misunderstandings'],
+            31:['follow the order','strict time limits','complete easy questions','review','unknown answers'],
+            32:['form-completion','monologue','discussion','signposting language','23 correct answers'],
+            33:['highlight useful words','notes','spelling','divide the screen','mini-test'],
+            34:['error log','-s omission','word limits','fixed starting point','order of transformation'],
+            35:['timed conditions','spelling and numbers','evidence','clear conclusion','revise weak sections'],
+            36:['final mock exam','band target','task response','pronunciation','gateway to B2']
+        };
+        const choices = s.question_type_tags || [];
+        const passageArray = briefs[s.b].map((text, i) => ({ label: String(i + 1), text }));
+        const questions = s.b === 1
+            ? [
+                { id: 1, text: 'Minh skips morning exercise whenever his university schedule gets busy.', answer: 'FALSE' },
+                { id: 2, text: 'Travelling to work takes a long time for many urban workers.', answer: 'TRUE' },
+                { id: 3, text: 'Ordering food online is always more expensive than eating at a restaurant.', answer: 'NOT GIVEN' }
+            ]
+            : [
+                { id: 1, text: 'The first statement agrees with a fact mentioned in the passage.', answer: 'TRUE' },
+                { id: 2, text: 'The second statement introduces information that contradicts the first statement.', answer: 'FALSE' },
+                { id: 3, text: 'The passage provides no evidence to decide one specific detail.', answer: 'NOT GIVEN' }
+            ];
+        return {
+            BRIEFING: {
+                skill: 'reading', question_type: 'tfng',
+                instructions_vi: `Đọc ${passageArray.length} câu tiếng Anh về chủ đề ${s.topic}. Xác định ý chính, lưu 5 cụm Loot và trả lời 3 câu True / False / Not Given.`,
+                passage: passageArray, questions,
+                loot_candidates: loot[s.b].map((text, i) => ({ text, hint: ['collocation','key phrase','academic vocabulary','topic word','review phrase'][i] }))
+            },
+            CRAFTING: {
+                steps: [
+                    { title: 'Xác định từ khoá', body: `Gạch Subject, Main Verb và Object trong từng câu; sau đó tìm từ đồng nghĩa cho chủ đề ${s.topic}.` },
+                    { title: 'So sánh ý nghĩa', body: 'TRUE khi bài đọc cùng ý; FALSE khi bài đọc có ý trái ngược; NOT GIVEN khi bài đọc không đủ căn cứ.' },
+                    { title: 'Ghép cụm đã Loot', body: `Viết lại câu bằng paraphrase và sử dụng ít nhất hai cụm từ liên quan đến ${s.topic}.` }
+                ],
+                paraphrase_pairs: loot[s.b].slice(0,3).map((text) => ({ original: text, paraphrase: `use ${text} in a complete sentence` })),
+                tone_note: `Giọng trung tính, trọng tâm ${choices.join(', ') || s.topic}.`
+            },
+            COMBAT: {
+                skill: s.b >= 29 ? 'writing' : s.b >= 15 ? 'speaking' : 'writing',
+                task: s.b >= 29 ? 'task1' : s.b >= 15 ? 'speaking_part2' : 'task2_opinion',
+                instructions_vi: `Viết tối thiểu 60–80 từ hoặc hoàn thành ${s.topic}; dùng ít nhất 3 cụm Loot đã lưu.`,
+                prompt: `Apply the key ideas from ${s.topic} in a new, complete response. Use at least three Loot phrases and explain your own example clearly.`,
+                min_words: 60,
+                min_loot_used: 3
+            }
+        };
+    }
+
     /**
      * Converts the landing-page SYLLABUS_DATA (foundation/intensive/mastery) into
      * Gamified LMS Tiers (Chapters/Months) and Quests (Sessions 1..36).
@@ -640,24 +757,24 @@
                         BRIEFING: {
                             skill: info.skill === 'writing' || info.skill === 'speaking' ? 'reading' : info.skill,
                             question_type: info.tags[0],
-                            instructions_vi: `Buổi ${s.b}: ${s.detail}`,
-                            passage: `Chủ đề buổi học: ${s.topic}. ${s.detail}`,
+                            instructions_vi: 'Buổi ' + s.b + ': ' + s.detail,
+                            passage: 'Chủ đề buổi học: ' + s.topic + '. ' + s.detail,
                             questions: [
-                                { id: 1, text: `Mục tiêu chính của buổi học là: ${s.topic}`, answer: 'TRUE' },
-                                { id: 2, text: `Buổi học này thuộc hình thức ${s.mode}.`, answer: 'TRUE' }
+                                { id: 1, text: 'Mục tiêu chính của buổi học là: ' + s.topic, answer: 'TRUE' },
+                                { id: 2, text: 'Buổi học này thuộc hình thức ' + s.mode + '.', answer: 'TRUE' }
                             ],
                             loot_candidates: [
                                 { text: s.topic, hint: 'Chủ đề trọng tâm' },
                                 { text: s.focus, hint: 'Kỹ năng chính' },
                                 { text: info.tags[0], hint: 'Dạng bài IELTS' },
-                                { text: `${meta.cefr} target`, hint: 'Mục tiêu band' },
-                                { text: `Buổi ${s.b}`, hint: 'Tiến độ giáo trình' }
+                                { text: meta.cefr + ' target', hint: 'Mục tiêu band' },
+                                { text: 'Buổi ' + s.b, hint: 'Tiến độ giáo trình' }
                             ]
                         },
                         CRAFTING: {
                             steps: [
                                 { title: s.topic, body: s.detail },
-                                { title: 'Thực hành trên Test Bank', body: `Mở đề ${info.skill.toUpperCase()} (${info.tags.join(', ')}) từ Ngân hàng đề để luyện trực tiếp.` }
+                                { title: 'Thực hành trên Test Bank', body: 'Mở đề ' + info.skill.toUpperCase() + ' (' + info.tags.join(', ') + ') từ Ngân hàng đề để luyện trực tiếp.' }
                             ],
                             paraphrase_pairs: [],
                             tone_note: s.focus
@@ -665,61 +782,15 @@
                         COMBAT: {
                             skill: 'writing',
                             task: info.tags.includes('task1') ? 'task1' : 'task2_opinion',
-                            instructions_vi: `Tổng kết Buổi ${s.b}: viết đoạn ngắn (≥ 60 từ) hoặc hoàn thành bài tập Test Bank liên kết.`,
-                            prompt: `Tóm tắt kiến thức & viết ví dụ ứng dụng cho chủ đề: ${s.topic} (${s.detail})`,
+                            instructions_vi: 'Tổng kết Buổi ' + s.b + ': viết đoạn ngắn (≥ 60 từ) hoặc hoàn thành bài tập Test Bank liên kết.',
+                            prompt: 'Tóm tắt kiến thức và viết ví dụ ứng dụng cho chủ đề: ' + s.topic,
                             min_words: 60,
                             min_loot_used: 3
                         }
                     };
 
-                    if (courseKey === 'foundation' && m.month === 1 && s.b === 1) {
-                        stages = {
-                            BRIEFING: {
-                                skill: 'reading',
-                                question_type: 'tfng',
-                                instructions_vi: 'Đọc 5 câu dài dưới đây về chủ đề Daily Life. Xác định ý chính của từng câu, sau đó bấm Loot để lưu 5 cụm từ vựng quan trọng và trả lời 3 câu hỏi kiểm tra hiểu nghĩa.',
-                                passage: [
-                                    { label: '1', text: 'Despite having a hectic schedule at university, Minh always tries to set aside thirty minutes every morning to exercise.' },
-                                    { label: '2', text: 'Many office workers in big cities have to commute to work for over an hour, which often leaves them feeling exhausted.' },
-                                    { label: '3', text: 'After a long day of studying, listening to acoustic music is my favorite way to unwind and forget about deadlines.' },
-                                    { label: '4', text: 'Although cooking at home takes more time than ordering food online, it is much healthier and helps students stick to a budget.' },
-                                    { label: '5', text: 'People who maintain a work-life balance tend to be more productive and less stressed than those who work nonstop.' }
-                                ],
-                                questions: [
-                                    { id: 1, text: 'Minh skips morning exercise whenever his university schedule gets busy.', answer: 'FALSE' },
-                                    { id: 2, text: 'Travelling to work takes a long time for many urban workers.', answer: 'TRUE' },
-                                    { id: 3, text: 'Ordering food online is always more expensive than eating at a restaurant.', answer: 'NOT GIVEN' }
-                                ],
-                                loot_candidates: [
-                                    { text: 'hectic schedule', hint: 'lịch trình bận rộn' },
-                                    { text: 'commute to work', hint: 'đi làm bằng phương tiện di chuyển' },
-                                    { text: 'unwind', hint: 'thư giãn, xả hơi' },
-                                    { text: 'stick to a budget', hint: 'chi tiêu đúng ngân sách' },
-                                    { text: 'maintain a work-life balance', hint: 'duy trì cân bằng công việc – cuộc sống' }
-                                ]
-                            },
-                            CRAFTING: {
-                                steps: [
-                                    { title: 'Cắt câu thành cụm', body: 'Tìm Subject, Main Verb và Object trong mỗi câu. Ví dụ: Minh / always tries to set aside / thirty minutes.' },
-                                    { title: 'Đối chiếu TFNG', body: 'TRUE nếu bài đọc cùng ý, FALSE nếu ngược ý, NOT GIVEN nếu bài đọc không cung cấp căn cứ.' },
-                                    { title: 'Ghép câu', body: 'Nối hai ý bằng because, although hoặc which. Giữ lại cụm collocation đã Loot.' }
-                                ],
-                                paraphrase_pairs: [
-                                    { original: 'hectic schedule', paraphrase: 'very busy timetable' },
-                                    { original: 'commute to work', paraphrase: 'travel to work' },
-                                    { original: 'work-life balance', paraphrase: 'balance between work and personal life' }
-                                ],
-                                tone_note: 'Ngữ cảnh Daily Life; ưu tiên nghĩa chính xác thay vì dịch từng từ.'
-                            },
-                            COMBAT: {
-                                skill: 'speaking',
-                                task: 'speaking_part1',
-                                instructions_vi: 'Viết 5 câu ghép về thói quen hằng ngày, sau đó đọc to câu trả lời Speaking Part 1 của bạn.',
-                                prompt: 'Describe your daily routine using at least 3 Loot phrases: hectic schedule, commute to work, unwind, stick to a budget or maintain a work-life balance.',
-                                min_words: 60,
-                                min_loot_used: 3
-                            }
-                        };
+                    if (courseKey === 'foundation') {
+                        stages = buildFoundationB1Stages(s);
                     }
 
                     quests.push({
