@@ -322,8 +322,13 @@
     #editor-ui > #editor-view-payments,
     #editor-ui > #editor-view-timetable,
     #editor-ui > #editor-view-landing,
+    #editor-ui > #editor-view-gamemaster,
     #editor-ui > #editor-view-builder {
         margin-left: 256px;
+    }
+    #editor-ui > #editor-view-gamemaster {
+        width: calc(100% - 256px);
+        min-width: 0;
     }
     #editor-ui > header {
         padding-left: calc(256px + 1.5rem);
@@ -343,8 +348,12 @@
     #editor-ui.sidebar-collapsed > #editor-view-payments,
     #editor-ui.sidebar-collapsed > #editor-view-timetable,
     #editor-ui.sidebar-collapsed > #editor-view-landing,
+    #editor-ui.sidebar-collapsed > #editor-view-gamemaster,
     #editor-ui.sidebar-collapsed > #editor-view-builder {
         margin-left: 76px;
+    }
+    #editor-ui.sidebar-collapsed > #editor-view-gamemaster {
+        width: calc(100% - 76px);
     }
     #editor-ui {
         --teacher-sidebar-width: 256px;
@@ -375,8 +384,10 @@
     #editor-ui.sidebar-focus #editor-sidebar-backdrop {
         display: none;
     }
-    #editor-ui.sidebar-focus > #editor-view-builder {
+    #editor-ui.sidebar-focus > #editor-view-builder,
+    #editor-ui.sidebar-focus > #editor-view-gamemaster {
         margin-left: 0;
+        width: 100%;
     }
     #editor-ui.sidebar-focus > header {
         padding-left: 1.5rem;
@@ -420,6 +431,7 @@
         #editor-ui > #editor-view-payments,
         #editor-ui > #editor-view-timetable,
         #editor-ui > #editor-view-landing,
+        #editor-ui > #editor-view-gamemaster,
         #editor-ui > #editor-view-builder,
         #editor-ui.sidebar-collapsed > #editor-view-bank,
         #editor-ui.sidebar-collapsed > #editor-view-overview,
@@ -428,8 +440,10 @@
         #editor-ui.sidebar-collapsed > #editor-view-payments,
         #editor-ui.sidebar-collapsed > #editor-view-timetable,
         #editor-ui.sidebar-collapsed > #editor-view-landing,
+        #editor-ui.sidebar-collapsed > #editor-view-gamemaster,
         #editor-ui.sidebar-collapsed > #editor-view-builder {
             margin-left: 0;
+            width: 100%;
         }
         #editor-ui > header,
         #editor-ui.sidebar-collapsed > header {
