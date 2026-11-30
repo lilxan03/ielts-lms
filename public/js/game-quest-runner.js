@@ -158,21 +158,25 @@
     function renderCombat() {
         const c = S.quest.stages.COMBAT;
         const sub = S.submission;
+        const isRevive = sub && sub.status === 'revive_requested';
         const locked = sub && ['submitted', 'completed'].includes(sub.status);
-        const text = locked ? sub.text : (S.draft || '');
+        const text = locked ? sub.text : (S.draft || (isRevive ? (sub.text || '') : ''));
         const check = G().checkCombat(text, lootItems(), c);
+        const submitLabel = isRevive
+            ? `🔄 Nộp lại bài (Revive #${(Number(sub.attempt_number) || 1) + 1})`
+            : '⚔️ Nộp Combat';
         el('game-quest-body').innerHTML = `
             <div class="grid md:grid-cols-[1fr_16rem] gap-4">
                 <div>
+                    ${isRevive ? `<div class="mb-3 p-3 rounded-xl bg-orange-50 border-2 border-orange-300 text-sm text-orange-950"><p class="font-black">🩹 Revive / Second Chance (Lần #${esc(sub.attempt_number || 1)})</p><p class="mt-1">${esc(sub.teacher_feedback || 'Giáo viên yêu cầu chỉnh sửa và nộp lại bài.')}</p></div>` : ''}
                     <p class="text-sm font-bold text-indigo-700 mb-2">${esc(c.instructions_vi)}</p>
                     <p class="p-4 rounded-xl bg-amber-50 border border-amber-200 font-semibold text-slate-800 mb-3">${esc(c.prompt)}</p>
                     <textarea id="game-combat-text" rows="14" ${locked ? 'disabled' : ''} class="w-full border-2 border-slate-300 rounded-xl p-3 text-sm leading-relaxed outline-none focus:border-indigo-500 disabled:bg-slate-100" placeholder="Viết bài của bạn ở đây...">${esc(text)}</textarea>
                     <p class="mt-2 text-xs font-bold text-slate-600"><span id="game-combat-words">${check.words}</span>/${esc(c.min_words)} từ · Loot đã dùng: <span id="game-combat-loot">${check.lootUsed.length}</span>/${esc(Math.min(c.min_loot_used || 3, lootItems().length))}</p>
                     <p id="game-combat-problems" class="mt-1 text-xs text-red-600 font-bold"></p>
                     <div class="mt-3 flex justify-end">${locked
-                        ? `<span class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-black text-sm">${sub.status === 'completed' ? 'Đã hoàn thành' : 'Đã nộp — chờ Game Master chấm'}</span>`
-                        : '<button id="game-combat-submit" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white font-black disabled:opacity-40 disabled:cursor-not-allowed">⚔️ Nộp Combat</button>'}</div>
-                    ${sub && sub.status === 'revive_requested' ? `<p class="mt-3 p-3 rounded-xl bg-orange-50 border border-orange-200 text-sm text-orange-900"><strong>Revive:</strong> ${esc(sub.teacher_feedback || 'Giáo viên yêu cầu sửa bài.')} (Revive Inbox sẽ có ở Phase 4)</p>` : ''}
+                        ? `<span class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-black text-sm">${sub.status === 'completed' ? `Đã hoàn thành${sub.band != null ? ` · Band ${esc(sub.band)}` : ''}` : 'Đã nộp — chờ Game Master chấm'}</span>`
+                        : `<button id="game-combat-submit" type="button" class="px-5 py-2.5 rounded-xl ${isRevive ? 'bg-orange-600' : 'bg-rose-600'} text-white font-black disabled:opacity-40 disabled:cursor-not-allowed">${submitLabel}</button>`}</div>
                 </div>
                 <aside class="md:order-last">
                     <button id="game-drawer-toggle" type="button" aria-expanded="true" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 text-white text-sm font-black">💎 Looted Vocab <span aria-hidden="true">▾</span></button>
@@ -250,11 +254,18 @@
         const text = el('game-combat-text').value;
         const check = G().checkCombat(text, lootItems(), c);
         if (!check.ok) return setMessage(check.problems_vi.join(' · '), 'error');
+        const isRevive = S.submission && S.submission.status === 'revive_requested';
         const now = Date.now();
-        const submission = { uid: uid(), quest_id: S.quest.id, stage: 'COMBAT', attempt_number: 1, status: 'submitted', text, loot_used: check.lootUsed, band: null, teacher_feedback: null, created_at: now, updated_at: now };
         try {
-            await window.fsSetDoc(submissionRef(), submission);
-            S.submission = submission;
+            if (isRevive) {
+                const payload = G().buildReviveResubmission(S.submission, text, lootItems(), now);
+                await window.fsUpdateDoc(submissionRef(), payload);
+                S.submission = { ...S.submission, ...payload };
+            } else {
+                const submission = { uid: uid(), quest_id: S.quest.id, stage: 'COMBAT', attempt_number: 1, status: 'submitted', text, loot_used: check.lootUsed, band: null, teacher_feedback: null, created_at: now, updated_at: now };
+                await window.fsSetDoc(submissionRef(), submission);
+                S.submission = submission;
+            }
             await saveProgress(G().nextQuestProgress(S.progress, { type: 'combat', isBoss: !!S.quest.is_boss_fight }));
             await awardSkill(c.task, c.skill, { correct: 0, total: 0, xp: G().combatXp(check.lootUsed.length) });
         } catch (error) {
@@ -262,7 +273,11 @@
             return setMessage('Không nộp được bài. Vui lòng thử lại.', 'error');
         }
         render();
-        setMessage(S.quest.is_boss_fight ? 'Đã nộp Boss Fight! Chờ Game Master chấm để mở Tier tiếp theo.' : 'Quest hoàn thành! Quest tiếp theo đã được mở khoá.', 'ok');
+        setMessage(isRevive
+            ? 'Đã nộp lại bài (Revive)! Chờ Game Master chấm điểm.'
+            : S.quest.is_boss_fight
+                ? 'Đã nộp Boss Fight! Chờ Game Master chấm để mở Tier tiếp theo.'
+                : 'Quest hoàn thành! Quest tiếp theo đã được mở khoá.', 'ok');
     }
 
     // ---------- Public API ----------

@@ -1347,8 +1347,8 @@
             } else {
               const isAdmin = typeof window.isAdminUser === 'function' ? window.isAdminUser() : false;
               const validTabs = isAdmin
-                ? ['overview', 'bank', 'classes', 'students', 'payments', 'timetable', 'landing']
-                : ['overview', 'bank', 'classes', 'students', 'timetable', 'landing'];
+                ? ['overview', 'bank', 'classes', 'students', 'payments', 'timetable', 'gamemaster', 'landing']
+                : ['overview', 'bank', 'classes', 'students', 'timetable', 'gamemaster', 'landing'];
               if (route.section === 'payments' && !isAdmin) {
                 window.history.replaceState({ lmsRoute: 'teacher' }, '', '#/teacher/overview');
               }

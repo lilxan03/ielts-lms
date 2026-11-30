@@ -12,7 +12,7 @@
         4: 'from-rose-600 to-red-800'
     };
 
-    let cache = { tiers: [], quests: [], progress: {} };
+    let cache = { tiers: [], quests: [], progress: {}, skills: {}, vocab: [], submissions: [] };
 
     function esc(value) {
         return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -30,17 +30,30 @@
         const progress = {};
         const skills = {};
         const vocab = [];
+        const submissions = [];
         if (uid) {
-            const [progSnap, skillSnap, vocabSnap] = await Promise.all([
+            const subQuery = window.fsQuery(
+                window.fsCollection(db, window.fPath('game_submissions')),
+                window.fsWhere('uid', '==', uid)
+            );
+            const [progSnap, skillSnap, vocabSnap, subSnap] = await Promise.all([
                 window.fsGetDocs(window.fsCollection(db, window.fPath('game_quest_progress'), uid, 'quests')),
                 window.fsGetDocs(window.fsCollection(db, window.fPath('game_skill_progress'), uid, 'skills')),
-                window.fsGetDocs(window.fsCollection(db, window.fPath('game_vocab_bank'), uid, 'items'))
+                window.fsGetDocs(window.fsCollection(db, window.fPath('game_vocab_bank'), uid, 'items')),
+                window.fsGetDocs(subQuery)
             ]);
             progSnap.docs.forEach(d => { progress[d.id] = d.data(); });
             skillSnap.docs.forEach(d => { skills[d.id] = d.data(); });
             vocabSnap.docs.forEach(d => vocab.push({ id: d.id, ...d.data() }));
+            subSnap.docs.forEach(d => {
+                const sub = { id: d.id, ...d.data() };
+                submissions.push(sub);
+                if (sub.status === 'completed' && sub.quest_id) {
+                    progress[sub.quest_id] = { ...(progress[sub.quest_id] || {}), status: 'completed', band: sub.band ?? null };
+                }
+            });
         }
-        return { tiers, quests, progress, skills, vocab };
+        return { tiers, quests, progress, skills, vocab, submissions };
     }
 
     const QT_LABEL = {
@@ -80,6 +93,26 @@
         return `<section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="Skill Tree">
             <h3 class="font-black text-slate-900 mb-3">🌳 Skill Tree</h3>
             <div class="grid sm:grid-cols-2 gap-x-6">${html || '<p class="text-sm text-slate-500">Hoàn thành Quest đầu tiên để bắt đầu.</p>'}</div>
+        </section>`;
+    }
+
+    function reviveInboxHtml() {
+        const revives = (cache.submissions || []).filter(s => s.status === 'revive_requested');
+        if (!revives.length) return '';
+        const items = revives.map(sub => {
+            const q = cache.quests.find(x => x.id === sub.quest_id);
+            const title = q ? q.title : sub.quest_id;
+            return `<li class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-white border border-orange-200">
+                <div>
+                    <p class="font-black text-slate-900 text-sm">🩹 ${esc(title)} <span class="text-xs font-bold text-orange-700">(Attempt #${esc(sub.attempt_number || 1)})</span></p>
+                    <p class="text-xs text-slate-600 mt-1">${esc(sub.teacher_feedback || 'Giáo viên yêu cầu chỉnh sửa và nộp lại bài.')}</p>
+                </div>
+                <button type="button" data-revive-quest="${esc(sub.quest_id)}" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-black shrink-0">🔄 Sửa bài ngay</button>
+            </li>`;
+        }).join('');
+        return `<section class="rounded-2xl border-2 border-orange-300 bg-orange-50 p-4 shadow-sm" aria-label="Revive Inbox">
+            <h3 class="font-black text-orange-900 mb-2">🩹 Revive Inbox (${revives.length} bài cần sửa)</h3>
+            <ul class="space-y-2">${items}</ul>
         </section>`;
     }
 
@@ -145,7 +178,7 @@
         if (!body || !window.LMSGame) return;
         const road = window.LMSGame.computeRoadmap(cache.tiers, cache.quests, cache.progress);
         body.innerHTML = road.length
-            ? skillTreeHtml() + vocabBankHtml() + road.map(tierHtml).join('')
+            ? reviveInboxHtml() + skillTreeHtml() + vocabBankHtml() + road.map(tierHtml).join('')
             : '<p class="text-center text-slate-500 py-10">Chưa có dữ liệu Game Roadmap.</p>';
     }
 
@@ -169,6 +202,13 @@
     window.closeGameRoadmap = function () { setPanelVisible(false); };
 
     document.addEventListener('click', event => {
+        const reviveBtn = event.target.closest('[data-revive-quest]');
+        if (reviveBtn && typeof window.openGameQuest === 'function') {
+            const qid = reviveBtn.dataset.reviveQuest;
+            const quest = cache.quests.find(q => q.id === qid);
+            if (quest) window.openGameQuest(quest, cache.progress[qid]);
+            return;
+        }
         const node = event.target.closest('[data-game-quest]');
         if (!node || node.getAttribute('aria-disabled') === 'true') return;
         const questId = node.dataset.gameQuest;

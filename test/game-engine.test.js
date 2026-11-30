@@ -155,3 +155,51 @@ test('completing Quest 1 via runner events unlocks Quest 2 on the roadmap', () =
     const road = G.computeRoadmap(tiers, quests, { [q1.id]: p });
     assert.equal(road[0].quests[1].state, 'unlocked');
 });
+
+// ---------- Phase 4: Game Master & Revive helpers ----------
+test('applyTeacherDecision handles approve and revive transitions', () => {
+    const sub = { uid: 'u1', quest_id: BOSS, stage: 'COMBAT', attempt_number: 1, status: 'submitted', text: 'essay', loot_used: ['a'], band: null, teacher_feedback: null };
+    const revived = G.applyTeacherDecision(sub, { action: 'revive', teacher_feedback: 'Thiếu ví dụ cụ thể' }, 1000);
+    assert.equal(revived.status, 'revive_requested');
+    assert.equal(revived.band, null);
+    assert.equal(revived.teacher_feedback, 'Thiếu ví dụ cụ thể');
+
+    const approved = G.applyTeacherDecision(revived, { action: 'approve', band: 6.5, teacher_feedback: 'Tốt!' }, 2000);
+    assert.equal(approved.status, 'completed');
+    assert.equal(approved.band, 6.5);
+    assert.equal(approved.teacher_feedback, 'Tốt!');
+});
+
+test('buildReviveResubmission increments attempt_number and preserves immutable fields', () => {
+    const oldSub = { uid: 'u1', quest_id: BOSS, stage: 'COMBAT', attempt_number: 1, status: 'revive_requested', text: 'old', loot_used: [], band: null, teacher_feedback: 'Add loot' };
+    const next = G.buildReviveResubmission(oldSub, 'Public libraries have free internet and quiet study rooms despite long travel distances.', ['free internet', 'quiet study rooms', 'long travel distances'], 3000);
+    assert.equal(next.attempt_number, 2);
+    assert.equal(next.status, 'submitted');
+    assert.equal(next.band, null);
+    assert.equal(next.teacher_feedback, 'Add loot');
+    assert.equal(next.loot_used.length, 3);
+    assert.throws(() => G.buildReviveResubmission({ ...oldSub, status: 'submitted' }, 'x', []));
+});
+
+test('computePlayerAnalytics calculates Boss Fight pass rate and student bottlenecks', () => {
+    const students = [{ uid: 'u1', name: 'An' }, { uid: 'u2', name: 'Bình' }];
+    const skillsByUid = {
+        u1: { tfng: { level: 3, accuracy: 0.9, xp: 300 }, matching_headings: { level: 1, accuracy: 0.4, xp: 40 } },
+        u2: { tfng: { level: 2, accuracy: 0.7, xp: 120 } }
+    };
+    const progressByUid = {
+        u1: { [Q1]: { status: 'completed' }, [Q2]: { status: 'completed' } },
+        u2: { [Q1]: { status: 'completed' } }
+    };
+    const subs = [
+        { uid: 'u1', quest_id: BOSS, status: 'completed' },
+        { uid: 'u2', quest_id: BOSS, status: 'revive_requested' }
+    ];
+    const stats = G.computePlayerAnalytics(students, quests, skillsByUid, progressByUid, subs);
+    assert.equal(stats.bossAttempts, 2);
+    assert.equal(stats.bossPassed, 1);
+    assert.equal(stats.bossPassRate, 50);
+    assert.equal(stats.reviveActive, 1);
+    assert.equal(stats.students[0].bottleneck.question_type, 'matching_headings');
+    assert.equal(stats.students[0].completedQuests, 2);
+});

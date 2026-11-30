@@ -283,7 +283,103 @@
         return 30 + 5 * Math.max(0, lootUsedCount | 0);
     }
 
+    // ---------------- Game Master & Revive helpers (Phase 4) ----------------
+
+    /** Builds a student resubmission update payload after a Revive request. */
+    function buildReviveResubmission(oldSub, newText, lootItems, now = Date.now()) {
+        if (!oldSub || oldSub.status !== 'revive_requested') {
+            throw new Error('Chỉ có thể nộp lại bài đang ở trạng thái Revive');
+        }
+        return {
+            uid: oldSub.uid,
+            quest_id: oldSub.quest_id,
+            stage: oldSub.stage || 'COMBAT',
+            attempt_number: (Number(oldSub.attempt_number) || 1) + 1,
+            status: 'submitted',
+            text: String(newText || ''),
+            loot_used: findLootUsed(newText, lootItems),
+            band: oldSub.band ?? null,
+            teacher_feedback: oldSub.teacher_feedback ?? null,
+            updated_at: now
+        };
+    }
+
+    /** Applies teacher grading decision ('approve' | 'revive') to a submission. */
+    function applyTeacherDecision(sub, decision, now = Date.now()) {
+        const action = decision && decision.action;
+        const feedback = String((decision && decision.teacher_feedback) || '').trim() || null;
+        if (action === 'approve') {
+            const bandVal = decision.band === '' || decision.band == null ? null : Number(decision.band);
+            return {
+                ...sub,
+                status: 'completed',
+                band: Number.isFinite(bandVal) ? bandVal : null,
+                teacher_feedback: feedback,
+                updated_at: now
+            };
+        }
+        if (action === 'revive') {
+            return {
+                ...sub,
+                status: 'revive_requested',
+                band: null,
+                teacher_feedback: feedback || 'Vui lòng xem lại góp ý và chỉnh sửa bài viết.',
+                updated_at: now
+            };
+        }
+        throw new Error('Invalid teacher decision action');
+    }
+
+    /** Computes per-student Character Build analytics and overall Boss Fight pass rate. */
+    function computePlayerAnalytics(students, quests, skillsByUid, progressByUid, submissions) {
+        const bossIds = new Set((quests || []).filter(q => q.is_boss_fight).map(q => q.id));
+        const subs = submissions || [];
+        const bossSubs = subs.filter(s => bossIds.has(s.quest_id));
+        const bossPassed = bossSubs.filter(s => s.status === 'completed').length;
+        const bossPassRate = bossSubs.length ? Math.round((bossPassed / bossSubs.length) * 100) : 0;
+
+        const rows = (students || []).map(st => {
+            const uid = st.uid || st.id;
+            const skillsMap = (skillsByUid && skillsByUid[uid]) || {};
+            const skillList = Object.entries(skillsMap).map(([type, data]) => ({
+                question_type: type,
+                level: Number(data.level) || 1,
+                accuracy: Number(data.accuracy) || 0,
+                xp: Number(data.xp) || 0
+            }));
+            skillList.sort((a, b) => (a.level - b.level) || (a.accuracy - b.accuracy));
+            const bottleneck = skillList[0] || null;
+            const progMap = (progressByUid && progressByUid[uid]) || {};
+            const mySubs = subs.filter(s => s.uid === uid);
+            const completedQuests = Object.values(progMap).filter(p => p && p.status === 'completed').length;
+            const myBossPassed = mySubs.filter(s => bossIds.has(s.quest_id) && s.status === 'completed').length;
+            const reviveCount = mySubs.filter(s => s.status === 'revive_requested').length;
+            const pendingCount = mySubs.filter(s => s.status === 'submitted').length;
+            return {
+                uid,
+                name: st.name || st.displayName || st.username || uid,
+                completedQuests,
+                bossPassed: myBossPassed,
+                pendingCount,
+                reviveCount,
+                bottleneck,
+                skills: skillList
+            };
+        });
+
+        return {
+            totalStudents: rows.length,
+            bossPassRate,
+            bossPassed,
+            bossAttempts: bossSubs.length,
+            pendingSubmissions: subs.filter(s => s.status === 'submitted').length,
+            reviveActive: subs.filter(s => s.status === 'revive_requested').length,
+            students: rows
+        };
+    }
+
     return Object.freeze({
+        buildReviveResubmission, applyTeacherDecision, computePlayerAnalytics,
         scoreBriefing, levelProgress, lootRequired, checkCombat, nextQuestProgress, combatXp,
         evaluateCondition, evaluateTierUnlock, computeRoadmap, canStartQuest,
         STAGES, SUBMISSION_STATUSES, LOOT_MIN, LOOT_MAX, COMBAT_MIN_LOOT_USED,

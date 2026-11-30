@@ -597,11 +597,11 @@
           window.navigateAppRoute(`teacher/${tab}${view ? `/${view}` : ''}`);
           return;
       }
-      ['overview', 'bank', 'classes', 'builder', 'students', 'payments', 'timetable', 'landing'].forEach(t => {
+      ['overview', 'bank', 'classes', 'builder', 'students', 'payments', 'timetable', 'gamemaster', 'landing'].forEach(t => {
           const el = document.getElementById(`editor-view-${t}`);
           if (el) el.classList.add('hidden');
       });
-      ['overview', 'bank', 'classes', 'students', 'payments', 'timetable', 'landing'].forEach(t => {
+      ['overview', 'bank', 'classes', 'students', 'payments', 'timetable', 'gamemaster', 'landing'].forEach(t => {
         const b = document.getElementById(`tab-btn-${t}`);
         if(b) b.className = `app-sidebar-link${t === tab ? ' is-active' : ''}`;
       });
@@ -679,6 +679,7 @@
       if (tab === 'students') { document.getElementById('editor-view-students').classList.remove('hidden'); renderStudentsList(); }
       if (tab === 'payments') { document.getElementById('editor-view-payments').classList.remove('hidden'); window.renderPaymentsView(); }
       if (tab === 'timetable') { document.getElementById('editor-view-timetable').classList.remove('hidden'); enableTeacherTimetableResizing(); renderTimetable(); }
+      if (tab === 'gamemaster') { document.getElementById('editor-view-gamemaster')?.classList.remove('hidden'); window.renderGameMasterView?.(); }
       if (tab === 'landing') { 
           document.getElementById('editor-view-landing').classList.remove('hidden'); 
           window.populateLandingPageEditor(); 

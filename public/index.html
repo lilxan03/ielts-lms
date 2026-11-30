@@ -2319,9 +2319,21 @@
         <button type="button" id="tab-btn-students" class="app-sidebar-link" data-sidebar-item="teacher-students" onclick="window.navigateFromSidebar('teacher','teacher/students')"><span>🎓</span><span class="sidebar-label">Students</span></button>
         <button type="button" id="tab-btn-payments" class="app-sidebar-link" data-sidebar-item="teacher-payments" onclick="window.navigateFromSidebar('teacher','teacher/payments')"><span>💳</span><span class="sidebar-label">Payments</span></button>
         <button type="button" id="tab-btn-timetable" class="app-sidebar-link" data-sidebar-item="teacher-timetable" onclick="window.navigateFromSidebar('teacher','teacher/timetable')"><span>🗓️</span><span class="sidebar-label">Timetable</span></button>
+        <button type="button" id="tab-btn-gamemaster" class="app-sidebar-link" data-sidebar-item="teacher-gamemaster" onclick="window.navigateFromSidebar('teacher','teacher/gamemaster')"><span>🎮</span><span class="sidebar-label">Game Master</span></button>
         <button type="button" id="tab-btn-landing" class="app-sidebar-link" data-sidebar-item="teacher-landing" onclick="window.navigateFromSidebar('teacher','teacher/landing')"><span>🌐</span><span class="sidebar-label">Landing Page</span></button>
       </nav>
     </aside>
+
+    <div id="editor-view-gamemaster" class="flex-1 overflow-y-auto p-6 lg:p-8 bg-[#f4f7fb] hidden animate-fade-in-up">
+      <div class="w-full pb-20 space-y-6">
+        <section class="rounded-3xl bg-gradient-to-r from-indigo-950 via-slate-900 to-purple-950 p-6 text-white shadow-lg">
+          <p class="text-xs font-black uppercase tracking-[0.22em] text-indigo-200">Game Master Mode</p>
+          <h1 class="mt-1 text-2xl md:text-3xl font-black tracking-tight">🎮 Điều hành Spiral-Curriculum LMS</h1>
+          <p class="mt-1 text-sm text-indigo-100/80">Chấm bài &amp; Trigger Revive, theo dõi Character Build học viên và xây dựng Quest mới.</p>
+        </section>
+        <div id="gm-root"></div>
+      </div>
+    </div>
 
     <div id="editor-view-overview" class="flex-1 overflow-y-auto p-6 lg:p-8 bg-[#f4f7fb] hidden animate-fade-in-up">
       <div class="w-full pb-20 space-y-6">
@@ -3468,6 +3480,7 @@
   <script src="js/game-engine.js"></script>
   <script src="js/game-roadmap.js"></script>
   <script src="js/game-quest-runner.js"></script>
+  <script src="js/game-master.js"></script>
 <!-- SECURITY: Anti-Inspect and View Source Protection -->
   <script src="js/admin-actions.js"></script>
 <script type="module" src="js/app-events.js"></script>
