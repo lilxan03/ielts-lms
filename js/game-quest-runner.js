@@ -349,8 +349,9 @@
             const tid = bankBtn.dataset.runnerBankTest;
             const partRaw = bankBtn.dataset.runnerBankPart;
             const partIdx = partRaw !== '' && Number.isFinite(Number(partRaw)) ? Number(partRaw) : null;
-            if (typeof window.openTestModeModal === 'function') window.openTestModeModal(tid, partIdx);
-            else if (typeof window.startTest === 'function') window.startTest(tid, partIdx !== null ? [partIdx] : null);
+            if (typeof window.startTest === 'function' && partIdx !== null) window.startTest(tid, [partIdx]);
+            else if (typeof window.openTestModeModal === 'function') window.openTestModeModal(tid, partIdx);
+            else if (typeof window.startTest === 'function') window.startTest(tid, null);
             return;
         }
         const toggle = t.closest('#game-drawer-toggle');

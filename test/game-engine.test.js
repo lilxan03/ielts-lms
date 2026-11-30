@@ -204,21 +204,34 @@ test('computePlayerAnalytics calculates Boss Fight pass rate and student bottlen
     assert.equal(stats.students[0].completedQuests, 2);
 });
 
-test('matchBankTestsForQuest resolves explicit linked_tests and suggests matching bank tests', () => {
+test('matchBankTestsForQuest matches real TEST_BANK parts by question type and evaluates SUBMISSIONS accuracy', () => {
     const bank = [
-        { id: 't_read_1', title: 'Cambridge Reading Daily Life', module: 'reading', parts: [{ title: 'Morning Habits' }] },
-        { id: 't_list_1', title: 'Listening Test 1', module: 'listening', parts: [{ title: 'Part 1' }] },
-        { id: 't_write_1', title: 'Writing Task 2 Opinion', module: 'writing', parts: [{ title: 'Task 2' }] }
+        {
+            id: 'cam16_t2',
+            title: 'Cam 16 Test 2 Reading',
+            module: 'reading',
+            parts: [
+                { title: 'Passage 1', questions: [{ id: 1, type: 'tfng', answer: 'TRUE' }, { id: 2, type: 'tfng', answer: 'FALSE' }] },
+                { title: 'Passage 2', questions: [{ id: 3, type: 'matching_headings', answer: 'ii' }] }
+            ]
+        },
+        { id: 't_list_1', title: 'Listening Test 1', module: 'listening', parts: [{ title: 'Part 1', questions: [{ id: 1, type: 'fill_blanks', answer: 'cat' }] }] }
     ];
     const suggested = G.matchBankTestsForQuest(q1, bank, 2);
-    assert.equal(suggested.length, 2);
-    assert.equal(suggested[0].id, 't_read_1');
-    assert.equal(suggested[0].is_suggested, true);
+    assert.equal(suggested.length, 1);
+    assert.equal(suggested[0].id, 'cam16_t2');
+    assert.equal(suggested[0].part_index, 0);
+    assert.deepEqual(suggested[0].matched_types, ['tfng']);
 
-    const withExplicit = { ...q1, linked_tests: [{ test_id: 't_list_1', part_index: 0, label: 'Đề luyện nghe' }] };
-    const explicit = G.matchBankTestsForQuest(withExplicit, bank);
-    assert.equal(explicit.length, 1);
-    assert.equal(explicit[0].id, 't_list_1');
-    assert.equal(explicit[0].part_index, 0);
-    assert.equal(explicit[0].is_suggested, false);
+    // Student completes Cam 16 Test 2 Reading with 2/2 on T/F/NG -> auto-completes Level 1!
+    const subs = [{ testId: 'cam16_t2', answers: { 1: 'TRUE', 2: 'FALSE', 3: 'i' }, score: '2/3' }];
+    const ev = G.evaluateBankProgressForQuest(q1, bank, subs);
+    assert.equal(ev.best_accuracy, 1);
+    assert.equal(ev.passed, true);
+
+    const merged = G.mergeBankSubmissionsIntoProgress(quests, bank, subs, {});
+    assert.equal(merged[q1.id].status, 'completed');
+    assert.equal(merged[q1.id].bank_passed, true);
+    const road = G.computeRoadmap(tiers, quests, merged);
+    assert.equal(road[0].quests[1].state, 'unlocked');
 });

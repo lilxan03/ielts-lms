@@ -64,10 +64,10 @@
     const COMBAT_MIN_LOOT_USED = 3;
 
     const TIERS = Object.freeze([
-        { id: 'tier_1_camp', order: 1, name: 'The Camp', band_range: [4.5, 5.5], contexts: ['personal', 'daily_life'], unlock_rules: { type: 'none' }, syllabus_summary: 'Nền tảng từ vựng đời sống, đọc hiểu T/F/NG & Matching Headings, viết đoạn/bài Task 2 cơ bản.', exit_goal: 'Band 4.5–5.5 · Vượt Boss Fight ≥ 70%' },
-        { id: 'tier_2_frontier', order: 2, name: 'The Frontier', band_range: [5.5, 6.5], contexts: ['social'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_1_camp', min_accuracy: 0.7 }, syllabus_summary: 'Chủ đề xã hội, tăng tốc độ paraphrase & lập luận Task 2.', exit_goal: 'Band 5.5–6.5 · Vượt Boss Fight ≥ 70%' },
-        { id: 'tier_3_citadel', order: 3, name: 'The Citadel', band_range: [6.5, 7.5], contexts: ['academic', 'macro'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_2_frontier', min_accuracy: 0.7 }, syllabus_summary: 'Ngữ cảnh học thuật & kinh tế – môi trường, xử lý bẫy nâng cao.', exit_goal: 'Band 6.5–7.5 · Vượt Boss Fight ≥ 70%' },
-        { id: 'tier_4_endgame', order: 4, name: 'Endgame', band_range: [7.5, null], contexts: ['abstract', 'nuanced'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_3_citadel', min_accuracy: 0.7 }, syllabus_summary: 'Chủ đề trừu tượng & sắc thái học thuật cao, tối ưu Band 7.5+.', exit_goal: 'Band 7.5+ · Hoàn thành toàn bộ lộ trình' }
+        { id: 'tier_1_camp', order: 1, name: 'The Camp', cefr: 'B1', chapter_label: 'Chapter 1 · B1 Foundation', band_range: [4.5, 5.5], contexts: ['personal', 'daily_life'], unlock_rules: { type: 'none' }, syllabus_summary: 'Nền tảng B1: từ vựng đời sống, đọc hiểu T/F/NG & Matching Headings trong Test Bank, viết đoạn/bài Task 2 cơ bản.', exit_goal: 'Band 4.5–5.5 (B1) · Vượt Boss Fight ≥ 70%' },
+        { id: 'tier_2_frontier', order: 2, name: 'The Frontier', cefr: 'B2', chapter_label: 'Chapter 2 · B2 Intermediate', band_range: [5.5, 6.5], contexts: ['social'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_1_camp', min_accuracy: 0.7 }, syllabus_summary: 'Chặng B2: chủ đề xã hội, tăng tốc độ paraphrase & lập luận Task 2 trên kho đề B2.', exit_goal: 'Band 5.5–6.5 (B2) · Vượt Boss Fight ≥ 70%' },
+        { id: 'tier_3_citadel', order: 3, name: 'The Citadel', cefr: 'C1', chapter_label: 'Chapter 3 · C1 Advanced', band_range: [6.5, 7.5], contexts: ['academic', 'macro'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_2_frontier', min_accuracy: 0.7 }, syllabus_summary: 'Chặng C1: ngữ cảnh học thuật & kinh tế – môi trường, xử lý bẫy nâng cao.', exit_goal: 'Band 6.5–7.5 (C1) · Vượt Boss Fight ≥ 70%' },
+        { id: 'tier_4_endgame', order: 4, name: 'Endgame', cefr: 'C1+/C2', chapter_label: 'Chapter 4 · Mastery', band_range: [7.5, null], contexts: ['abstract', 'nuanced'], unlock_rules: { type: 'boss_fight_passed', tier_id: 'tier_3_citadel', min_accuracy: 0.7 }, syllabus_summary: 'Chặng Mastery: chủ đề trừu tượng & sắc thái học thuật cao, tối ưu Band 7.5+.', exit_goal: 'Band 7.5+ · Hoàn thành toàn bộ khóa học' }
     ]);
 
     // Cumulative XP needed to reach Lv.1..Lv.5
@@ -378,11 +378,24 @@
         };
     }
 
+    /** Extracts unique question types present inside a TEST_BANK part. */
+    function extractPartQuestionTypes(part) {
+        const types = new Set();
+        const pushType = t => {
+            if (!t) return;
+            const norm = String(t).toLowerCase().trim();
+            if (norm) types.add(norm);
+        };
+        ((part && part.questions) || []).forEach(q => pushType(q && q.type));
+        ((part && part.blocks) || []).forEach(b => pushType(b && b.type));
+        return [...types];
+    }
+
     /**
-     * Resolves explicit linked_tests on a Quest, or recommends matching entries from TEST_BANK.
-     * Returns [{ id, title, module, part_index, label, is_suggested }].
+     * Resolves explicit linked_tests on a Quest, or matches tests/parts in TEST_BANK
+     * that actually contain the Quest's question_type_tags (e.g. tfng, matching_headings).
      */
-    function matchBankTestsForQuest(quest, testBank, maxSuggested = 3) {
+    function matchBankTestsForQuest(quest, testBank, maxSuggested = 4) {
         const bank = Array.isArray(testBank) ? testBank : [];
         if (!quest || !bank.length) return [];
         const explicit = Array.isArray(quest.linked_tests) ? quest.linked_tests : [];
@@ -391,43 +404,149 @@
                 const tid = typeof link === 'string' ? link : link.test_id;
                 const found = bank.find(t => t.id === tid);
                 if (!found) return null;
+                const partIdx = link && Number.isInteger(link.part_index) ? link.part_index : null;
+                const partTitle = partIdx !== null && found.parts && found.parts[partIdx] ? found.parts[partIdx].title : '';
                 return {
                     id: found.id,
                     title: found.title || found.id,
                     module: found.module || 'reading',
-                    part_index: link && Number.isInteger(link.part_index) ? link.part_index : null,
-                    label: (link && link.label) || found.title || found.id,
+                    part_index: partIdx,
+                    part_title: partTitle,
+                    matched_types: quest.question_type_tags || [],
+                    label: (link && link.label) || (partTitle ? `${found.title} · ${partTitle}` : (found.title || found.id)),
                     is_suggested: false
                 };
             }).filter(Boolean);
         }
-        const bSkill = quest.stages && quest.stages.BRIEFING && quest.stages.BRIEFING.skill;
-        const cSkill = quest.stages && quest.stages.COMBAT && quest.stages.COMBAT.skill;
-        const wantedSkills = new Set([bSkill, cSkill].filter(Boolean).map(s => String(s).toLowerCase()));
-        const tokens = [quest.topic_tag, ...(quest.question_type_tags || []), quest.title]
-            .filter(Boolean).join(' ').toLowerCase().split(/[\s_,/-]+/).filter(w => w.length >= 3);
 
-        return bank
-            .filter(t => !wantedSkills.size || wantedSkills.has(String(t.module || '').toLowerCase()))
-            .map(t => {
-                const hay = `${t.title || ''} ${t.module || ''} ${(t.parts || []).map(p => p.title || '').join(' ')}`.toLowerCase();
-                const score = tokens.reduce((s, tok) => s + (hay.includes(tok) ? 2 : 0), 0) + (t.module === bSkill ? 1 : 0);
-                return { test: t, score };
-            })
-            .sort((a, b) => b.score - a.score)
-            .slice(0, maxSuggested)
-            .map(({ test }) => ({
-                id: test.id,
-                title: test.title || test.id,
-                module: test.module || 'reading',
-                part_index: null,
-                label: test.title || test.id,
-                is_suggested: true
-            }));
+        const bSkill = quest.stages && quest.stages.BRIEFING && quest.stages.BRIEFING.skill;
+        const wantedSkill = String((quest.bank_requirement && quest.bank_requirement.skill) || bSkill || '').toLowerCase();
+        const wantedTypes = (quest.question_type_tags || []).map(t => String(t).toLowerCase());
+        const candidates = [];
+
+        bank.forEach(test => {
+            const mod = String(test.module || '').toLowerCase();
+            if (wantedSkill && mod !== wantedSkill) return;
+            const parts = Array.isArray(test.parts) ? test.parts : [];
+            let bestPartIdx = null;
+            let bestTypes = [];
+            let bestScore = 0;
+
+            parts.forEach((part, idx) => {
+                const pTypes = extractPartQuestionTypes(part);
+                const overlap = wantedTypes.filter(wt => pTypes.includes(wt) || (wt === 'tfng' && pTypes.includes('ynng')));
+                if (overlap.length > bestScore) {
+                    bestScore = overlap.length;
+                    bestPartIdx = idx;
+                    bestTypes = overlap;
+                }
+            });
+
+            if (bestScore > 0 || !wantedTypes.length) {
+                const partTitle = bestPartIdx !== null && parts[bestPartIdx] ? parts[bestPartIdx].title : '';
+                candidates.push({
+                    score: bestScore * 10 + (parts.length ? 1 : 0),
+                    entry: {
+                        id: test.id,
+                        title: test.title || test.id,
+                        module: mod,
+                        part_index: bestPartIdx,
+                        part_title: partTitle,
+                        matched_types: bestTypes,
+                        label: partTitle ? `${test.title} (${partTitle})` : (test.title || test.id),
+                        is_suggested: true
+                    }
+                });
+            }
+        });
+
+        return candidates.sort((a, b) => b.score - a.score).slice(0, maxSuggested).map(c => c.entry);
+    }
+
+    /** Parses a TEST_BANK submission score (e.g. "15/20", "75%", "6.5") into 0..1 accuracy. */
+    function parseSubmissionAccuracy(sub, testObj, targetTypes) {
+        if (!sub) return null;
+        if (testObj && Array.isArray(testObj.parts) && sub.answers && typeof sub.answers === 'object') {
+            let correct = 0;
+            let total = 0;
+            const wanted = new Set((targetTypes || []).map(t => String(t).toLowerCase()));
+            testObj.parts.forEach(part => {
+                (part.questions || []).forEach(q => {
+                    const qType = String(q.type || '').toLowerCase();
+                    if (wanted.size && !wanted.has(qType) && !(wanted.has('tfng') && qType === 'ynng')) return;
+                    if (q.correctAnswers && typeof q.correctAnswers === 'object') {
+                        Object.entries(q.correctAnswers).forEach(([qid, ans]) => {
+                            total++;
+                            if (normAnswer(sub.answers[qid]) === normAnswer(ans)) correct++;
+                        });
+                    } else if (q.answer != null && q.id != null) {
+                        total++;
+                        if (normAnswer(sub.answers[q.id]) === normAnswer(q.answer)) correct++;
+                    }
+                });
+            });
+            if (total > 0) return correct / total;
+        }
+        const raw = String(sub.score || '').trim();
+        const frac = raw.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+        if (frac && Number(frac[2]) > 0) return Math.min(1, Number(frac[1]) / Number(frac[2]));
+        const pct = raw.match(/^(\d+(?:\.\d+)?)\s*%$/);
+        if (pct) return Math.min(1, Number(pct[1]) / 100);
+        const band = Number(raw);
+        if (Number.isFinite(band) && band > 0 && band <= 9) return Math.min(1, band / 9);
+        return null;
+    }
+
+    /** Evaluates how well the student completed a Quest's linked/matching TEST_BANK drills. */
+    function evaluateBankProgressForQuest(quest, testBank, submissions) {
+        const matches = matchBankTestsForQuest(quest, testBank, 20);
+        const matchedIds = new Set(matches.map(m => m.id));
+        const reqAcc = (quest && quest.bank_requirement && Number(quest.bank_requirement.min_accuracy))
+            || (quest && quest.unlock_condition && Number(quest.unlock_condition.min_accuracy))
+            || 0.6;
+        const relevantSubs = (submissions || []).filter(s => matchedIds.has(s.testId));
+        let best = 0;
+        let hasScored = false;
+        relevantSubs.forEach(sub => {
+            const testObj = (testBank || []).find(t => t.id === sub.testId);
+            const acc = parseSubmissionAccuracy(sub, testObj, quest.question_type_tags || []);
+            if (acc !== null) {
+                hasScored = true;
+                if (acc > best) best = acc;
+            }
+        });
+        return {
+            attempted: relevantSubs.length > 0,
+            matched_sub_count: relevantSubs.length,
+            best_accuracy: hasScored ? best : 0,
+            required_accuracy: reqAcc,
+            passed: hasScored && best >= reqAcc
+        };
+    }
+
+    /** Merges real TEST_BANK submission results into quest_progress without overwriting higher Briefing scores. */
+    function mergeBankSubmissionsIntoProgress(quests, testBank, submissions, baseProgress) {
+        const out = { ...(baseProgress || {}) };
+        (quests || []).forEach(q => {
+            const bankEval = evaluateBankProgressForQuest(q, testBank, submissions);
+            const prev = out[q.id] || {};
+            const bestAcc = Math.max(Number(prev.best_accuracy) || 0, bankEval.best_accuracy);
+            const completedByBank = bankEval.passed && !q.is_boss_fight;
+            out[q.id] = {
+                ...prev,
+                best_accuracy: bestAcc,
+                bank_accuracy: bankEval.best_accuracy,
+                bank_passed: bankEval.passed,
+                bank_attempts: bankEval.matched_sub_count,
+                status: prev.status === 'completed' || completedByBank ? 'completed' : (prev.status || (bankEval.attempted ? 'in_progress' : undefined))
+            };
+        });
+        return out;
     }
 
     return Object.freeze({
-        matchBankTestsForQuest,
+        extractPartQuestionTypes, matchBankTestsForQuest, parseSubmissionAccuracy,
+        evaluateBankProgressForQuest, mergeBankSubmissionsIntoProgress,
         buildReviveResubmission, applyTeacherDecision, computePlayerAnalytics,
         scoreBriefing, levelProgress, lootRequired, checkCombat, nextQuestProgress, combatXp,
         evaluateCondition, evaluateTierUnlock, computeRoadmap, canStartQuest,

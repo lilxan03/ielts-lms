@@ -54,7 +54,14 @@
                 }
             });
         }
-        return { tiers, quests, progress, skills, vocab, submissions };
+        const myUsername = window.currentUser && window.currentUser.user;
+        const bankSubs = Array.isArray(window.SUBMISSIONS) && myUsername
+            ? window.SUBMISSIONS.filter(s => s.student === myUsername)
+            : [];
+        const mergedProgress = window.LMSGame && typeof window.LMSGame.mergeBankSubmissionsIntoProgress === 'function'
+            ? window.LMSGame.mergeBankSubmissionsIntoProgress(quests, window.TEST_BANK || [], bankSubs, progress)
+            : progress;
+        return { tiers, quests, progress: mergedProgress, skills, vocab, submissions };
     }
 
     const QT_LABEL = {
@@ -131,7 +138,14 @@
         const { quest, state, reason_vi } = entry;
         const meta = STATE_META[state];
         const kind = quest.is_boss_fight ? 'Boss Fight' : quest.is_side_quest ? 'Side Quest' : 'Quest';
-        const session = quest.syllabus && quest.syllabus.session_label ? `${quest.syllabus.session_label} · ` : '';
+        const session = (quest.syllabus && (quest.syllabus.level_label || quest.syllabus.session_label))
+            ? `${quest.syllabus.level_label || quest.syllabus.session_label} · `
+            : '';
+        const prog = cache.progress[quest.id];
+        const bankPct = prog && prog.bank_attempts ? Math.round((prog.bank_accuracy || 0) * 100) : null;
+        const bankBadge = bankPct !== null
+            ? `<span class="px-2 py-0.5 rounded-full ${prog.bank_passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-[10px] font-black">Test Bank: ${bankPct}%</span>`
+            : '';
         const size = quest.is_boss_fight ? 'w-20 h-20 text-3xl' : 'w-14 h-14 text-xl';
         const shape = quest.is_boss_fight ? 'rounded-2xl rotate-3' : 'rounded-full';
         const tags = (quest.question_type_tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
@@ -144,7 +158,7 @@
             <span class="flex items-center justify-center border-4 font-black ${size} ${shape} ${meta.node} ${meta.ring}">${meta.icon}</span>
             <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${esc(session)}${kind}</span>
             <span class="text-sm font-bold text-slate-800 leading-tight ${disabled ? 'blur-[0.8px]' : ''}">${esc(quest.title)}</span>
-            <span class="flex flex-wrap justify-center gap-1">${tags}</span>
+            <span class="flex flex-wrap justify-center gap-1">${tags} ${bankBadge}</span>
             ${disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>`;
     }
@@ -168,9 +182,15 @@
             const syl = quest.syllabus || {};
             const disabled = state === 'locked';
             const tags = (quest.question_type_tags || []).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
+            const prog = cache.progress[quest.id];
+            const reqPct = Math.round(((quest.bank_requirement && quest.bank_requirement.min_accuracy) || (quest.unlock_condition && quest.unlock_condition.min_accuracy) || 0.6) * 100);
+            const bankStatus = prog && prog.bank_attempts
+                ? `<p class="mt-1 text-[11px] font-black ${prog.bank_passed ? 'text-emerald-700' : 'text-amber-700'}">${prog.bank_passed ? '✅' : '📊'} Test Bank: ${Math.round((prog.bank_accuracy || 0) * 100)}% (cần ≥ ${reqPct}%)</p>`
+                : `<p class="mt-1 text-[11px] font-bold text-slate-400">Yêu cầu Test Bank: ≥ ${reqPct}%</p>`;
             return `<tr class="border-t border-slate-100 align-top">
                 <td class="p-3 whitespace-nowrap">
-                    <span class="block text-xs font-black text-indigo-700">${esc(syl.session_label || `Buổi ${quest.order}`)}</span>
+                    <span class="block text-xs font-black text-indigo-700">${esc(syl.chapter_label || '')}</span>
+                    <span class="block text-xs font-black text-slate-900">${esc(syl.level_label || syl.session_label || `Level ${quest.order}`)}</span>
                     <span class="text-[10px] font-bold uppercase ${quest.is_boss_fight ? 'text-rose-600' : 'text-slate-400'}">${quest.is_boss_fight ? 'Boss Fight' : quest.is_side_quest ? 'Side Quest' : 'Quest'}</span>
                 </td>
                 <td class="p-3">
@@ -178,7 +198,7 @@
                     <p class="text-xs text-slate-600 mt-1">${esc(syl.lesson_content || `Chủ đề: ${quest.topic_tag}`)}</p>
                     <div class="mt-1.5 flex flex-wrap gap-1">${tags}</div>
                 </td>
-                <td class="p-3 text-xs text-slate-700">${esc(syl.learning_outcome || 'Hoàn thành Briefing + nộp Combat dùng tối thiểu 3 Loot.')}</td>
+                <td class="p-3 text-xs text-slate-700">${esc(syl.learning_outcome || 'Hoàn thành Briefing + nộp Combat dùng tối thiểu 3 Loot.')}${bankStatus}</td>
                 <td class="p-3"><div class="flex flex-col gap-1.5">${bankTestButtonsHtml(quest)}</div></td>
                 <td class="p-3 whitespace-nowrap text-right">
                     ${disabled
@@ -205,7 +225,7 @@
         <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden ${state === 'locked' ? 'opacity-90' : ''}" data-game-tier="${esc(tier.id)}" data-state="${state}">
             <header class="bg-gradient-to-r ${TIER_THEME[tier.order] || TIER_THEME[1]} text-white p-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <p class="text-[10px] font-black uppercase tracking-widest text-white/70">Tier ${esc(tier.order)} · ${esc(band)}</p>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-white/70">${esc(tier.chapter_label || `Tier ${tier.order}`)} · ${esc(band)}</p>
                     <h3 class="text-xl font-black">${esc(tier.name)}</h3>
                     ${tier.syllabus_summary ? `<p class="text-xs text-white/85 mt-1">${esc(tier.syllabus_summary)}</p>` : ''}
                 </div>
@@ -306,8 +326,9 @@
             const tid = bankBtn.dataset.bankTest;
             const partRaw = bankBtn.dataset.bankPart;
             const partIdx = partRaw !== '' && Number.isFinite(Number(partRaw)) ? Number(partRaw) : null;
-            if (typeof window.openTestModeModal === 'function') window.openTestModeModal(tid, partIdx);
-            else if (typeof window.startTest === 'function') window.startTest(tid, partIdx !== null ? [partIdx] : null);
+            if (typeof window.startTest === 'function' && partIdx !== null) window.startTest(tid, [partIdx]);
+            else if (typeof window.openTestModeModal === 'function') window.openTestModeModal(tid, partIdx);
+            else if (typeof window.startTest === 'function') window.startTest(tid, null);
             return;
         }
         const reviveBtn = event.target.closest('[data-revive-quest]');
