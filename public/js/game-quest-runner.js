@@ -164,11 +164,41 @@
         const steps = (c.steps || []).map((s, i) => `<li class="p-3 rounded-xl bg-white border border-slate-200"><p class="font-black text-slate-900">${i + 1}. ${esc(s.title)}</p><p class="text-sm text-slate-600 mt-1">${esc(s.body)}</p></li>`).join('');
         const hasPairRelations = (c.paraphrase_pairs || []).some(p => p.relation_vi || p.relation);
         const pairs = (c.paraphrase_pairs || []).map(p => `<tr><td class="p-2 border border-slate-200">${esc(p.original)}</td><td class="p-2 border border-slate-200">${esc(p.paraphrase)}</td>${hasPairRelations ? `<td class="p-2 border border-slate-200 text-xs font-bold">${esc(p.relation_vi || p.relation || 'Đồng nghĩa')}</td>` : ''}</tr>`).join('');
-        const topicCombat = Boolean(S.quest.syllabus && S.quest.syllabus.topic_combat);
-        const deepPractice = topicCombat
-            ? `<div class="p-3 rounded-xl bg-violet-50 border border-violet-200"><p class="font-black text-violet-900">40–65 phút · Thực hành theo cặp / Brainstorming</p><p class="text-sm text-violet-800 mt-1">Buổi Combat chủ đề: dùng 25 phút luyện nói theo cặp hoặc cùng lớp lập dàn ý, chưa cần làm Test Bank ở phần này.</p></div>`
-            : `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><p class="font-black text-indigo-900">40–65 phút · Deep Practice trên Test Bank</p><p class="text-sm text-indigo-800 mt-1">Sau khi hoàn thành Stage 2, mở đề liên kết bên dưới: bấm giờ làm 15 phút, sau đó dành 10 phút chữa câu sai cùng giáo viên.</p></div>${bankPracticeBarHtml()}`;
-        const pacing = `<section class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black text-slate-900 mb-3">Nhịp buổi học 90 phút</p><div class="grid sm:grid-cols-2 gap-2 text-sm"><div class="p-3 rounded-lg bg-white border"><b>00–10' · Warm-up & Fluency</b><p class="text-slate-600">Chữa nhanh lỗi cũ, đọc/nói lại nội dung quen thuộc.</p></div><div class="p-3 rounded-lg bg-white border"><b>10–25' · Briefing</b><p class="text-slate-600">Đọc/nghe Stage 1, lưu Loot và làm câu hỏi.</p></div><div class="p-3 rounded-lg bg-white border"><b>25–40' · Crafting</b><p class="text-slate-600">Giáo viên hướng dẫn kỹ thuật và thị phạm.</p></div>${deepPractice}<div class="p-3 rounded-lg bg-white border"><b>65–80' · Combat</b><p class="text-slate-600">Làm đầu ra Stage 3; giáo viên theo dõi và hỗ trợ.</p></div><div class="p-3 rounded-lg bg-white border"><b>80–90' · Feedback & Revive</b><p class="text-slate-600">Chữa mẫu, đánh dấu bài cần Revive và giao đề liên kết tiếp theo làm ở nhà.</p></div></div></section>`;
+        const syl = S.quest.syllabus || {};
+        const focus = String(syl.session_focus || '');
+        const topic = String(syl.session_topic || S.quest.title || 'chủ điểm hôm nay');
+        const isClinic = /clinic|feedback|debrief|review|revive|chấm chữa|sửa bài/i.test(`${focus} ${topic}`);
+        const isAssessment = !isClinic && /boss|mock|benchmark|assessment|progress test|mini-boss|exam|kiểm tra/i.test(`${focus} ${topic}`);
+        const isPairPractice = Boolean(syl.topic_combat) || /combat|thực chiến|peer review|chấm 1-1/i.test(`${focus} ${topic}`);
+        const hasOneToOneReview = /chấm 1-1/i.test(focus);
+        const firstSession = /Buổi 1\b/.test(String(syl.session_label || ''));
+        const guideItems = isAssessment
+            ? [
+                ['00–10', 'Khởi động & phổ biến cấu trúc', `Chốt mục tiêu ${topic}, kiểm tra thiết bị và nhắc chiến thuật làm bài.`],
+                ['10–15', 'Đọc hướng dẫn & chuẩn bị', 'Mở bài thi/đề được giao, xác nhận thời gian và cách nộp trên LMS.'],
+                ['15–65', 'Timed Assessment · 50 phút', 'Làm phần thi trọng tâm trong điều kiện bấm giờ. Bài thi chuẩn dài hơn 50 phút được chia tiếp thành phần tự làm trên LMS ngoài giờ lớp.'],
+                ['65–80', 'Tự chấm & lập Error Log', 'Đối chiếu đáp án, ghi lại câu sai và nguyên nhân; với Writing/Speaking ghi rõ tiêu chí cần cải thiện.'],
+                ['80–90', 'Feedback & kế hoạch Revive', 'Giáo viên chốt lỗi ưu tiên, phản hồi nhanh và giao phần sửa tiếp theo.']
+            ]
+            : isClinic
+                ? [
+                    ['00–10', 'Warm-up bằng lỗi thật', 'Chọn lỗi tiêu biểu từ bài gần nhất và tự dự đoán cách sửa.'],
+                    ['10–25', 'Chẩn đoán nguyên nhân', `Phân loại lỗi theo mục tiêu ${topic}; xác định lỗi kỹ năng hay lỗi ngôn ngữ.`],
+                    ['25–40', 'Giáo viên thị phạm', 'Cùng phân tích một bài/câu mẫu và dựng quy trình tự sửa.'],
+                    ['40–65', 'Guided Repair · 25 phút', 'Học viên sửa bài của mình, làm lại câu sai hoặc viết/nói lại phần yếu; giáo viên coaching theo nhóm nhỏ.'],
+                    ['65–80', 'Nộp lại & Peer Review', 'So sánh bản trước/sau, dùng checklist để góp ý chéo và nộp bản Revive trên LMS.'],
+                    ['80–90', 'Feedback & mục tiêu cá nhân', 'Chốt một lỗi cần theo dõi và giao bài củng cố phù hợp.']
+                ]
+                : [
+                    ['00–10', firstSession ? 'Diagnostic Warm-up' : 'Warm-up & Fluency', firstSession ? 'Đọc nhanh 3 câu đơn ngắn để làm quen tốc độ; chưa yêu cầu ôn nội dung buổi trước.' : 'Chữa nhanh 1–2 lỗi buổi trước; đọc nhanh hoặc kể lại nội dung quen thuộc.'],
+                    ['10–25', 'Briefing · Stage 1', 'Đọc/nghe học liệu, lưu Loot và hoàn thành câu hỏi dẫn nhập.'],
+                    ['25–40', 'Crafting · Stage 2', `Giáo viên thị phạm kỹ thuật trọng tâm của buổi: ${topic}.`],
+                    ['40–65', hasOneToOneReview ? 'Teacher 1-1 Review / Pair Practice' : isPairPractice ? 'Pair Work / Brainstorming' : 'Deep Practice · Test Bank', hasOneToOneReview ? `Giáo viên xoay vòng chấm Writing/Speaking 1-1; học viên còn lại luyện Reading/Listening hoặc trao đổi theo cặp về ${topic}.` : isPairPractice ? `Luyện nói theo cặp, brainstorm ý và đổi vai theo chủ đề ${topic}; dùng 25 phút cho output cộng tác.` : 'Sau Stage 2, mở đề liên kết bên dưới: làm bấm giờ 15 phút rồi dành 10 phút chữa lỗi phổ biến cùng giáo viên.'],
+                    ['65–80', 'Combat · Stage 3', 'Hoàn thành đầu ra của buổi, dùng Loot đã lưu; giáo viên theo dõi và hỗ trợ nhóm cần giúp.'],
+                    ['80–90', 'Live Feedback & Revive', 'Chữa mẫu 1–2 bài, đánh dấu bài cần Revive và giao đề liên kết tiếp theo làm ở nhà.']
+                ];
+        const guideClass = isAssessment ? 'bg-amber-50 border-amber-200' : isClinic ? 'bg-orange-50 border-orange-200' : isPairPractice ? 'bg-violet-50 border-violet-200' : 'bg-indigo-50 border-indigo-200';
+        const pacing = `<section class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black text-slate-900 mb-1">Kế hoạch buổi học · ${esc(syl.duration_minutes || 90)} phút</p><p class="text-xs text-slate-500 mb-3">${esc(topic)}</p><div class="grid sm:grid-cols-2 gap-2 text-sm">${guideItems.map(([time, title, body]) => `<div class="p-3 rounded-lg border ${guideClass}"><b>${time}' · ${esc(title)}</b><p class="text-slate-600 mt-1">${esc(body)}</p></div>`).join('')}</div>${!isClinic && !isPairPractice ? `<div class="mt-3">${bankPracticeBarHtml()}</div>` : ''}</section>`;
         el('game-quest-body').innerHTML = `
             ${pacing}
             <ol class="space-y-3 mb-5">${steps}</ol>
