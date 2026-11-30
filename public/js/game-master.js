@@ -34,7 +34,8 @@
             .sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
 
         // Build student list from global USERS if available, plus any UIDs in submissions
-        const rawUsers = Array.isArray(window.USERS) ? window.USERS.filter(u => u.role === 'student' && u.uid) : [];
+        const allUsers = typeof USERS !== 'undefined' && Array.isArray(USERS) ? USERS : (Array.isArray(window.USERS) ? window.USERS : []);
+        const rawUsers = allUsers.filter(u => u.role === 'student' && u.uid);
         const byUid = new Map();
         rawUsers.forEach(u => byUid.set(u.uid, {
             uid: u.uid,

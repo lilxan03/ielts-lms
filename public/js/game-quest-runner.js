@@ -99,7 +99,7 @@
     }
 
     function bankPracticeBarHtml() {
-        const bank = Array.isArray(window.TEST_BANK) ? window.TEST_BANK : [];
+        const bank = (typeof TEST_BANK !== 'undefined' && Array.isArray(TEST_BANK)) ? TEST_BANK : (window.TEST_BANK || []);
         const matches = G().matchBankTestsForQuest(S.quest, bank, 3);
         if (!matches.length) return '';
         const btns = matches.map(m => `

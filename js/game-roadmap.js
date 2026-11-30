@@ -15,6 +15,10 @@
     let cache = { tiers: [], quests: [], progress: {}, skills: {}, vocab: [], submissions: [] };
     let viewMode = 'map'; // 'map' | 'syllabus'
 
+    const getTestBank = () => (typeof TEST_BANK !== 'undefined' && Array.isArray(TEST_BANK) ? TEST_BANK : (window.TEST_BANK || []));
+    const getSubmissions = () => (typeof SUBMISSIONS !== 'undefined' && Array.isArray(SUBMISSIONS) ? SUBMISSIONS : (window.SUBMISSIONS || []));
+    const getCurrentUser = () => (typeof currentUser !== 'undefined' ? currentUser : (window.currentUser || null));
+
     function esc(value) {
         return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     }
@@ -54,12 +58,12 @@
                 }
             });
         }
-        const myUsername = window.currentUser && window.currentUser.user;
-        const bankSubs = Array.isArray(window.SUBMISSIONS) && myUsername
-            ? window.SUBMISSIONS.filter(s => s.student === myUsername)
-            : [];
+        const curUser = getCurrentUser();
+        const myUsername = curUser && curUser.user;
+        const allSubs = getSubmissions();
+        const bankSubs = myUsername ? allSubs.filter(s => s.student === myUsername) : [];
         const mergedProgress = window.LMSGame && typeof window.LMSGame.mergeBankSubmissionsIntoProgress === 'function'
-            ? window.LMSGame.mergeBankSubmissionsIntoProgress(quests, window.TEST_BANK || [], bankSubs, progress)
+            ? window.LMSGame.mergeBankSubmissionsIntoProgress(quests, getTestBank(), bankSubs, progress)
             : progress;
         return { tiers, quests, progress: mergedProgress, skills, vocab, submissions };
     }
@@ -151,21 +155,27 @@
         const tags = (quest.question_type_tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
         const disabled = state === 'locked';
         const outcome = quest.syllabus && quest.syllabus.learning_outcome ? quest.syllabus.learning_outcome : '';
+        const matches = window.LMSGame.matchBankTestsForQuest(quest, getTestBank(), 2);
+        const bankLinks = !disabled && matches.length
+            ? `<div class="mt-1 flex flex-col gap-1 w-full">${matches.map(m => `<button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[10px] font-bold truncate" title="${esc(m.label)}">📚 ${esc(m.label)}</button>`).join('')}</div>`
+            : '';
         return `
+        <div class="flex flex-col items-center gap-1.5 w-48">
         <button type="button" data-game-quest="${esc(quest.id)}" ${disabled ? 'aria-disabled="true"' : ''}
-            class="group flex flex-col items-center gap-2 w-44 text-center ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:-translate-y-1 transition'}"
+            class="group flex flex-col items-center gap-2 w-full text-center ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:-translate-y-1 transition'}"
             title="${esc(disabled ? reason_vi : (outcome || quest.title))}">
             <span class="flex items-center justify-center border-4 font-black ${size} ${shape} ${meta.node} ${meta.ring}">${meta.icon}</span>
             <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${esc(session)}${kind}</span>
             <span class="text-sm font-bold text-slate-800 leading-tight ${disabled ? 'blur-[0.8px]' : ''}">${esc(quest.title)}</span>
             <span class="flex flex-wrap justify-center gap-1">${tags} ${bankBadge}</span>
             ${disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
-        </button>`;
+        </button>
+        ${bankLinks}
+        </div>`;
     }
 
     function bankTestButtonsHtml(quest) {
-        const bank = Array.isArray(window.TEST_BANK) ? window.TEST_BANK : [];
-        const matches = window.LMSGame.matchBankTestsForQuest(quest, bank, 2);
+        const matches = window.LMSGame.matchBankTestsForQuest(quest, getTestBank(), 2);
         if (!matches.length) return '<span class="text-xs text-slate-400">Tích hợp trong Quest</span>';
         return matches.map(m => `
             <button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}"
