@@ -288,11 +288,11 @@ test('B1 Session 1 uses real English Briefing content instead of system placehol
     assert.equal(briefing.passage.length, 5);
     assert.match(briefing.passage[0].text, /hectic schedule/);
     assert.deepEqual(briefing.loot_candidates.map(x => x.text), [
-        'hectic schedule', 'commute to work', 'unwind', 'stick to a budget', 'maintain a work-life balance'
+        'hectic schedule', 'commute to work', 'unwind after studying', 'stick to a budget', 'maintain a work-life balance'
     ]);
     assert.deepEqual(briefing.questions.map(q => q.answer), ['FALSE', 'TRUE', 'NOT GIVEN']);
     assert.deepEqual(briefing.loot_candidates.map(item => item.hint), [
-        '(n) lịch trình bận rộn', '(v) di chuyển đi làm', '(v) thư giãn, xả hơi',
+        '(n phr.) lịch trình bận rộn', '(v phr.) di chuyển đi làm', '(v phr.) thư giãn sau khi học',
         '(v phr.) chi tiêu đúng ngân sách', '(v phr.) giữ cân bằng công việc–cuộc sống'
     ]);
     assert.equal(b1.stages.CRAFTING.steps.length, 2);

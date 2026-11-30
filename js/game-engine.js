@@ -823,6 +823,183 @@
         35:'Choose three errors from your Error Log. Correct each one, explain why it was wrong and write a short plan to avoid repeating it.'
     };
 
+    const ADVANCED_SKILL_TYPES = {
+        intensive: `writing:task1;speaking:speaking_part1;writing:task1;writing:task2_opinion;speaking:speaking_part3;writing:task2_opinion;reading:matching_info;listening:map_labelling_grid;writing:task1;writing:task2_opinion;speaking:speaking_part3;reading:tfng;writing:task1;listening:multiple_choice;writing:task1;reading:fill_blanks;speaking:speaking_part2;writing:task2_opinion;writing:task1;listening:fill_blanks;writing:task1;writing:task2_opinion;speaking:speaking_part1;reading:tfng;writing:task1;speaking:speaking_part3;writing:task1;reading:multiple_choice;speaking:speaking_part3;reading:ynng;writing:task1+task2_opinion;listening:fill_blanks;writing:task1+task2_opinion;writing:task1+task2_opinion;reading:tfng;reading:tfng`,
+        mastery: `writing:task2_opinion;speaking:speaking_part2;writing:task2_opinion;writing:task2_opinion;speaking:speaking_part3;reading:matching_info;writing:task1;speaking:speaking_part3;writing:task1;reading:ynng;speaking:speaking_part3;reading:tfng;writing:task2_opinion;speaking:speaking_part2;writing:task2_opinion;writing:task1;speaking:speaking_part3;writing:task1;writing:task2_opinion;speaking:speaking_part3;writing:task1+task2_opinion;writing:task2_opinion;speaking:speaking_part2;reading:tfng;writing:task2_opinion;speaking:speaking_part2;reading:tfng;writing:task2_opinion;speaking:speaking_part2;reading:tfng;writing:task2_opinion;speaking:speaking_part3;reading:tfng;reading:tfng;speaking:speaking_part2`
+    };
+
+    const ADVANCED_ASSESSMENTS = {
+        intensive: {
+            12:{outcome:'Complete a 90-minute progress checkpoint: timed Reading and Listening selections, one Task 2 body paragraph and a short Speaking response; use the remaining slot for an error log.',prompt:'Complete the assigned timed Reading and Listening sections, write one 120–150-word Task 2 body paragraph and record a short Speaking response. Submit all four skill results, then identify one priority error.',instructions_vi:'Làm các phần Reading/Listening được gắn, viết một đoạn Task 2 và ghi âm câu trả lời Speaking. Giữ tổng thời gian trong buổi 90 phút; ghi lại lỗi ưu tiên sau khi nộp.'},
+            24:{outcome:'Complete timed Listening P1–P2 and Reading P1–P2 selections, produce one PEEL paragraph and complete Speaking P1–P2; diagnose the three largest gaps.',prompt:'Complete the assigned Listening P1–P2 and Reading P1–P2 sections under time limits, write one PEEL paragraph and record a Speaking P1–P2 response. Submit the four skill results and list three errors to revive.',instructions_vi:'Làm phần Listening/Reading theo thời gian được giao, viết một đoạn PEEL và ghi âm Speaking P1–P2. Dùng kết quả để chọn ba lỗi cần Revive.'},
+            32:{outcome:'Complete a timed Listening and Reading speed set and reach the 28–30/40 target; log one timing decision and one accuracy pattern.',prompt:'Complete the assigned timed Listening and Reading mini-boss sections. Aim for 28–30 correct answers out of 40, then record one timing decision and one accuracy pattern to improve.',instructions_vi:'Làm Mini-Boss Listening + Reading có bấm giờ, mục tiêu 28–30/40. Sau khi nộp, ghi lại một quyết định phân bổ thời gian và một dạng lỗi cần sửa.'},
+            36:{outcome:'Complete the final B2 checkpoint across Listening, Reading, Writing and Speaking, then use the band report to set one next-course goal.',prompt:'Complete the selected final Listening and Reading sections, one timed Writing task and a one-to-one Speaking interview. Submit all four skill results and state one evidence-based goal for the next course.',instructions_vi:'Hoàn thành phần cuối khóa Listening, Reading, Writing và Speaking theo thời gian quy định; nộp đủ kết quả và chốt một mục tiêu cụ thể cho khóa tiếp theo.'}
+        },
+        mastery: {
+            12:{outcome:'Complete the four-skill Mastery Benchmark and annotate one evidence gap, one language pattern and one priority for individual coaching.',prompt:'Complete the assigned timed Reading, Listening, Writing and Speaking benchmark sections. Submit all four results, then annotate one evidence gap, one language pattern and one question for individual coaching.',instructions_vi:'Làm bài Benchmark bốn kỹ năng theo phần được giao; nộp kết quả, ghi một lỗ hổng bằng chứng, một mẫu lỗi ngôn ngữ và một câu hỏi cần chữa 1-1.'},
+            24:{outcome:'Complete the four-skill mid-course mock, self-assess against all four IELTS criteria and set one differentiated revision target.',prompt:'Complete the assigned four-skill mid-course mock sections under strict timing. Submit the scores, self-assess Task Response, Coherence & Cohesion, Lexical Resource and Grammar/Pronunciation, then choose one revision target.',instructions_vi:'Làm các phần Mock bốn kỹ năng có bấm giờ; tự đối chiếu đủ bốn tiêu chí IELTS và chọn một mục tiêu sửa cá nhân.'},
+            27:{outcome:'Use this 90-minute mock block to complete selected Listening, Reading and Writing sections, score the block and build an error map; finish the remaining full-mock sections as a separate LMS assignment.',prompt:'For this 90-minute session, complete the assigned timed Listening, Reading and Writing mock block for up to 60 minutes. Use the remaining session time to score it and build an error map; complete any remaining full-length sections as a separate timed LMS assignment.',instructions_vi:'Buổi 90 phút này làm block Listening/Reading/Writing được giao tối đa 60 phút, sau đó chấm và lập bản đồ lỗi. Phần còn lại của full mock được giao thành lượt LMS bấm giờ riêng.'},
+            30:{outcome:'Use the second 90-minute mock block to test Listening, Reading and Writing under pressure, then compare its error map with Mock 01.',prompt:'Complete the assigned timed Listening, Reading and Writing block for up to 60 minutes. Score the block, compare its error map with Mock 01 and identify whether the earlier revision changed performance; complete any remaining full-length sections separately on LMS.',instructions_vi:'Làm block Listening/Reading/Writing có bấm giờ tối đa 60 phút; chấm điểm, so sánh bản đồ lỗi với Mock 01 và xác định thay đổi sau khi Revive.'},
+            35:{outcome:'Complete the 90-minute graduation mock block in Listening, Reading and Writing, submit the score report and identify one final exam-day adjustment.',prompt:'Complete the assigned timed Graduation Mock sections in Listening, Reading and Writing for up to 60 minutes. Use the remaining session to submit the score report and record one final exam-day adjustment.',instructions_vi:'Làm block thi tốt nghiệp Listening/Reading/Writing có bấm giờ tối đa 60 phút; nộp báo cáo điểm và ghi một điều chỉnh chiến thuật cuối cùng.'},
+            36:{outcome:'Complete the one-to-one 14-minute Speaking graduation exam, self-assess all four speaking criteria and set a final exam-day strategy.',prompt:'Complete a one-to-one 14-minute IELTS Speaking graduation interview. Afterwards, self-assess Fluency & Coherence, Lexical Resource, Grammatical Range & Accuracy and Pronunciation, then state your exam-day strategy.',instructions_vi:'Thi Speaking tốt nghiệp 1-1 đủ 14 phút; tự đánh giá bốn tiêu chí Speaking và chốt chiến thuật ngày thi thật.'}
+        }
+    };
+
+    const ADVANCED_QUEST_META = {
+        intensive: {
+            1:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            2:{bank:'listening',tags:['mcq'],output:'speaking',task:'speaking_part2'},
+            3:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            4:{bank:'reading',tags:['ynng'],output:'writing',task:'task2_opinion'},
+            5:{bank:'listening',tags:['mcq'],output:'speaking',task:'speaking_part3'},
+            6:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            7:{bank:'reading',tags:['matching_info'],output:'writing',task:'task1'},
+            8:{bank:'listening',tags:['map_labelling_grid'],output:'speaking',task:'speaking_part2'},
+            9:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            10:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            11:{bank:'listening',tags:['mcq'],output:'speaking',task:'speaking_part3'},
+            12:{bank:'reading',tags:['tfng'],output:'writing',task:'task2_opinion'},
+            13:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            14:{bank:'listening',tags:['mcq'],output:'speaking',task:'speaking_part3'},
+            15:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            16:{bank:'reading',tags:['fill_blanks'],output:'writing',task:'task2_opinion'},
+            17:{bank:'speaking',tags:['speaking_part2'],output:'speaking',task:'speaking_part2'},
+            18:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            19:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            20:{bank:'listening',tags:['fill_blanks'],output:'speaking',task:'speaking_part3'},
+            21:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            22:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            23:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
+            24:{bank:'reading',tags:['tfng'],output:'writing',task:'task2_opinion'},
+            25:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            26:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
+            27:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            28:{bank:'reading',tags:['multiple_choice'],output:'writing',task:'task2_opinion'},
+            29:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
+            30:{bank:'reading',tags:['ynng'],output:'writing',task:'task2_opinion'},
+            31:{bank:'writing',tags:['task1'],output:'writing',task:'task2_opinion'},
+            32:{bank:'listening',tags:['fill_blanks'],output:'listening',task:'fill_blanks'},
+            33:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            34:{bank:'writing',tags:['task1'],output:'writing',task:'task2_opinion'},
+            35:{bank:'reading',tags:['tfng'],output:'writing',task:'task2_opinion'},
+            36:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'}
+        },
+        mastery: {
+            1:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            2:{bank:'speaking',tags:['speaking_part2'],output:'speaking',task:'speaking_part2'},
+            3:{bank:'reading',tags:['matching_info'],output:'writing',task:'task2_opinion'},
+            4:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            5:{bank:'listening',tags:['mcq'],output:'speaking',task:'speaking_part3'},
+            6:{bank:'reading',tags:['matching_info'],output:'writing',task:'task2_opinion'},
+            7:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            8:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
+            9:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            10:{bank:'reading',tags:['ynng'],output:'writing',task:'task2_opinion'},
+            11:{bank:'listening',tags:['fill_blanks'],output:'speaking',task:'speaking_part3'},
+            12:{bank:'reading',tags:['tfng'],output:'writing',task:'task2_opinion'},
+            13:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            14:{bank:'speaking',tags:['speaking_part2'],output:'speaking',task:'speaking_part2'},
+            15:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            16:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            17:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
+            18:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            19:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            20:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
+            21:{bank:'writing',tags:['task1'],output:'writing',task:'task1'},
+            22:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            23:{bank:'speaking',tags:['speaking_part2'],output:'speaking',task:'speaking_part2'},
+            24:{bank:'reading',tags:['tfng'],output:'writing',task:'task2_opinion'},
+            25:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            26:{bank:'speaking',tags:['speaking_part2'],output:'speaking',task:'speaking_part2'},
+            27:{bank:'reading',tags:['tfng'],output:'writing',task:'task2_opinion'},
+            28:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            29:{bank:'listening',tags:['fill_blanks'],output:'speaking',task:'speaking_part3'},
+            30:{bank:'reading',tags:['tfng'],output:'writing',task:'task2_opinion'},
+            31:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            32:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'},
+            33:{bank:'reading',tags:['tfng'],output:'reading',task:'tfng'},
+            34:{bank:'writing',tags:['task2_opinion'],output:'writing',task:'task2_opinion'},
+            35:{bank:'reading',tags:['tfng'],output:'writing',task:'task2_opinion'},
+            36:{bank:'speaking',tags:['speaking_part3'],output:'speaking',task:'speaking_part3'}
+        }
+    };
+
+    const ADVANCED_TOPIC_CHUNKS = {
+        b2: {
+            urban: [['housing affordability','(n phr.) khả năng chi trả nhà ở · Task 2 / formal'],['a marked increase','(n phr.) mức tăng rõ rệt · Task 1'],['put pressure on infrastructure','(v phr.) gây áp lực lên hạ tầng · Task 2'],['a viable alternative','(n phr.) phương án khả thi · Task 2'],['commuting patterns','(n phr.) mô hình đi lại · Writing / Speaking'],['long-term implications','(n phr.) hệ quả dài hạn · formal']],
+            environment: [['curb carbon emissions','(v phr.) hạn chế khí thải carbon · Task 2'],['renewable energy capacity','(n phr.) công suất năng lượng tái tạo · Task 1 / Task 2'],['a measurable reduction','(n phr.) mức giảm có thể đo lường · Task 1'],['transition costs','(n phr.) chi phí chuyển đổi · Task 2'],['a credible alternative','(n phr.) lựa chọn đáng tin cậy · formal'],['long-term resilience','(n phr.) khả năng chống chịu dài hạn · Task 2']],
+            technology: [['automated decision-making','(n phr.) việc ra quyết định tự động · formal'],['data privacy concerns','(n phr.) lo ngại về quyền riêng tư dữ liệu · Task 2'],['human oversight','(n phr.) sự giám sát của con người · Task 2'],['a growing body of evidence','(n phr.) ngày càng nhiều bằng chứng · formal'],['unequal digital access','(n phr.) khả năng tiếp cận số không đồng đều · Task 2'],['an unintended consequence','(n phr.) hệ quả ngoài dự kiến · Task 2']],
+            education: [['student attainment','(n phr.) kết quả học tập của học sinh · formal'],['vocational pathways','(n phr.) lộ trình giáo dục nghề · Task 2'],['a widening skills gap','(n phr.) khoảng cách kỹ năng ngày càng rộng · formal'],['measurable progress','(n phr.) tiến bộ có thể đo lường · Task 1 / Speaking'],['targeted support','(n phr.) hỗ trợ có mục tiêu · Task 2'],['long-term outcomes','(n phr.) kết quả dài hạn · formal']],
+            work: [['flexible working arrangements','(n phr.) thỏa thuận làm việc linh hoạt · Task 2'],['a clear work-life boundary','(n phr.) ranh giới rõ giữa công việc và đời sống · Speaking'],['career progression','(n phr.) sự thăng tiến nghề nghiệp · formal'],['employee retention','(n phr.) việc giữ chân nhân viên · Task 2'],['a substantial proportion','(n phr.) một tỷ lệ đáng kể · Task 1'],['the evidence suggests that','(signpost) bằng chứng cho thấy rằng · cautious']],
+            general: [['a marked increase','(n phr.) mức tăng rõ rệt · Task 1'],['a growing body of evidence','(n phr.) ngày càng nhiều bằng chứng · formal'],['the figures suggest that','(signpost) số liệu cho thấy rằng · Task 1 / cautious'],['put pressure on public services','(v phr.) gây áp lực lên dịch vụ công · Task 2'],['a viable alternative','(n phr.) phương án khả thi · Task 2'],['long-term implications','(n phr.) hệ quả dài hạn · formal']]
+        },
+        c1: {
+            urban: [['institutional inertia','(n phr.) quán tính thể chế · phê phán, formal'],['distributive consequences','(n phr.) hệ quả phân bổ lợi ích/chi phí · phân tích'],['a qualified endorsement','(n phr.) sự ủng hộ có điều kiện · cautious'],['the underlying distribution','(n phr.) phân bố nền tảng · Task 1 / analytical'],['a countervailing trend','(n phr.) xu hướng đối trọng · Task 1'],['a defensible threshold','(n phr.) ngưỡng có thể bảo vệ bằng lập luận · formal']],
+            environment: [['a policy trade-off','(n phr.) sự đánh đổi chính sách · analytical'],['unintended externalities','(n phr.) ngoại tác ngoài dự kiến · formal'],['epistemic uncertainty','(n phr.) bất định về tri thức/bằng chứng · cautious'],['a qualified endorsement','(n phr.) sự ủng hộ có điều kiện · cautious'],['a defensible threshold','(n phr.) ngưỡng có thể bảo vệ bằng lập luận · formal'],['distributive consequences','(n phr.) hệ quả phân bổ lợi ích/chi phí · analytical']],
+            technology: [['epistemic uncertainty','(n phr.) bất định về độ chắc chắn của tri thức · cautious'],['algorithmic accountability','(n phr.) trách nhiệm giải trình của thuật toán · formal'],['a qualified endorsement','(n phr.) sự ủng hộ có điều kiện · cautious'],['institutional inertia','(n phr.) quán tính thể chế · phê phán'],['a plausible counterargument','(n phr.) phản biện có cơ sở · analytical'],['a defensible threshold','(n phr.) ngưỡng có thể bảo vệ bằng lập luận · formal']],
+            academic: [['a plausible counterargument','(n phr.) phản biện có cơ sở · analytical'],['discursive positioning','(n phr.) cách định vị lập trường trong diễn ngôn · formal'],['a tacit assumption','(n phr.) giả định ngầm · critical'],['a qualified endorsement','(n phr.) sự ủng hộ có điều kiện · cautious'],['conceptual boundaries','(n phr.) ranh giới khái niệm · academic'],['a defensible interpretation','(n phr.) cách diễn giải có thể bảo vệ · academic']],
+            data: [['an apparent divergence','(n phr.) độ lệch có vẻ rõ rệt · Task 1'],['the underlying distribution','(n phr.) phân bố nền tảng · Task 1 / analytical'],['a marginal shift','(n phr.) thay đổi cận biên/nhỏ · Task 1'],['a robust inference','(n phr.) suy luận vững chắc · cautious'],['the metric obscures','(v phr.) chỉ số làm khuất lấp · critical'],['a countervailing trend','(n phr.) xu hướng đối trọng · Task 1']],
+            general: [['a qualified endorsement','(n phr.) sự ủng hộ có điều kiện · cautious'],['institutional inertia','(n phr.) quán tính thể chế · phê phán'],['distributive consequences','(n phr.) hệ quả phân bổ lợi ích/chi phí · analytical'],['epistemic uncertainty','(n phr.) bất định về bằng chứng · cautious'],['a plausible counterargument','(n phr.) phản biện có cơ sở · analytical'],['a policy trade-off','(n phr.) sự đánh đổi chính sách · analytical']]
+        }
+    };
+    const ADVANCED_PARAPHRASES = {
+        b2: {
+            'a marked increase':'the measured figure rose sharply',
+            'put pressure on infrastructure':'demand strained existing public systems',
+            'a viable alternative':'an option that could work in practice',
+            'the figures suggest that':'the data indicate that',
+            'a growing body of evidence':'research findings have accumulated over time',
+            'long-term implications':'effects likely to emerge over a longer period',
+            'curb carbon emissions':'reduce the amount of carbon released',
+            'renewable energy capacity':'the ability to generate power from renewable sources',
+            'a measurable reduction':'a decrease that can be quantified',
+            'transition costs':'the expense of moving to a different system',
+            'a credible alternative':'another option supported by evidence',
+            'long-term resilience':'the ability to withstand future pressures',
+            'automated decision-making':'decisions made by computer systems',
+            'data privacy concerns':'worries about how personal information is used',
+            'human oversight':'people reviewing an automated process',
+            'unequal digital access':'differences in people’s ability to use digital services',
+            'an unintended consequence':'an effect that was not planned',
+            'student attainment':'the results learners achieve',
+            'vocational pathways':'routes into practical job training',
+            'a widening skills gap':'a growing mismatch between available skills and job needs',
+            'measurable progress':'improvement that can be tracked',
+            'targeted support':'assistance directed to a specific group',
+            'long-term outcomes':'results that emerge over time',
+            'flexible working arrangements':'work schedules that can be adjusted',
+            'a clear work-life boundary':'a firm separation between work and private time',
+            'career progression':'movement into more advanced roles',
+            'employee retention':'the ability to keep staff',
+            'a substantial proportion':'a sizeable share of the total',
+            'the evidence suggests that':'the available findings point to the view that',
+            'put pressure on public services':'increase demand on services used by the public',
+            'housing affordability':'whether households can afford a place to live',
+            'commuting patterns':'the ways people travel to work'
+        },
+        c1: {
+            'a qualified endorsement':'support that depends on specified conditions',
+            'institutional inertia':'established organisations have been slow to change',
+            'distributive consequences':'the way benefits and burdens are allocated',
+            'epistemic uncertainty':'current evidence cannot establish the claim with confidence',
+            'a plausible counterargument':'an alternative explanation that merits consideration',
+            'a policy trade-off':'a gain that requires accepting a corresponding cost',
+            'unintended externalities':'indirect effects that were not anticipated',
+            'a defensible threshold':'a limit that can be justified with evidence',
+            'algorithmic accountability':'responsibility for the effects of automated systems',
+            'a tacit assumption':'an unstated premise guiding the argument',
+            'discursive positioning':'the way language signals a speaker’s stance',
+            'conceptual boundaries':'the limits used to define an idea',
+            'a defensible interpretation':'a reading supported by a coherent rationale',
+            'an apparent divergence':'a visible difference between the observed patterns',
+            'the underlying distribution':'the way values are spread across the group',
+            'a marginal shift':'a relatively small change',
+            'a robust inference':'a conclusion that remains reliable under scrutiny',
+            'the metric obscures':'the measure conceals an important distinction',
+            'a countervailing trend':'a pattern that moves in the opposite direction'
+        }
+    };
+
     const FOUNDATION_B1_LOOT_NOTES = {
         1: ['(n phr.) lịch trình bận rộn', '(v phr.) di chuyển đi làm', '(v phr.) thư giãn sau khi học', '(v phr.) chi tiêu đúng ngân sách', '(v phr.) giữ cân bằng công việc–cuộc sống'],
         2: ['(n phr.) họ và tên', '(n phr.) số điện thoại', '(n phr.) lớp nhiếp ảnh', '(n phr.) học phí tháng', '(n phr.) quầy đăng ký'],
@@ -1009,6 +1186,287 @@
         };
     }
 
+    function advancedSessionMeta(session, courseKey) {
+        const encoded = ADVANCED_SKILL_TYPES[courseKey] || '';
+        const entry = encoded.split(';')[Math.max(0, Number(session.b) - 1)] || 'reading:tfng';
+        const [skill, typesRaw] = entry.split(':');
+        const tags = (typesRaw || 'tfng').split('+');
+        const inferred = inferSessionMeta(session);
+        return { ...inferred, skill, tags, combat_skill: skill, combat_task: tags[0] };
+    }
+
+    function advancedCombatMeta(session, info) {
+        if (info && info.combat_skill && info.combat_task) {
+            return { skill: info.combat_skill, task: info.combat_task, tags: [info.combat_task] };
+        }
+        const focus = String(session.focus || '');
+        const all = `${focus} ${session.topic || ''} ${session.detail || ''}`;
+        let skill = info.skill;
+        if (/^(Writing|Nộp Writing|Thực chiến 3D|Thực chiến 60|Writing Rewrite|Debrief Mock.*Writing|Chấm Chữa.*W\/S|Chấm Chữa Dual Writing)/i.test(focus)) skill = 'writing';
+        else if (/^(Speaking|Speaking Live Mock|Speaking Full|Thực hành phỏng vấn|Graduation Speaking)/i.test(focus)) skill = 'speaking';
+        else if (/^Nộp Writing/i.test(focus)) skill = 'writing';
+        if (skill === 'writing') {
+            const task = /task\s*1|map|process|chart|data synthesis|mixed chart/i.test(all) ? 'task1'
+                : /task\s*2|essay|opinion|two-part|advantages|problems|solutions/i.test(all) ? 'task2_opinion'
+                    : (info.tags.find(tag => ['task1', 'task2_opinion'].includes(tag)) || 'task2_opinion');
+            return { skill, task, tags: [task] };
+        }
+        if (skill === 'speaking') {
+            const part = /part\s*3|abstract|debate|speculation|discussion|mock interview|three parts|3-part|14-minute/i.test(all) ? 'speaking_part3'
+                : /part\s*2|cue card|story|experience/i.test(all) ? 'speaking_part2'
+                    : (info.tags.find(tag => tag.startsWith('speaking_part')) || 'speaking_part1');
+            return { skill, task: part, tags: [part] };
+        }
+        return { skill, task: info.tags[0], tags: info.tags };
+    }
+
+    function advancedTopicTag(session, courseKey) {
+        const text = `${session.topic || ''} ${session.focus || ''} ${session.detail || ''}`.toLowerCase();
+        if (/chart|data synthesis|mixed chart|trend|statistics|number|table task 1|dynamic chart|static chart/i.test(text)) return 'Data, Trends & Social Change';
+        if (/grading|feedback|peer review|clinic|debrief|rewrite/i.test(text)) return courseKey === 'mastery' ? 'Academic Performance & Self-Revision' : 'Academic Performance & Feedback';
+        if (/urban|city|cities|infrastructure|map|housing|transport|architecture/i.test(text)) return 'Cities & Urban Development';
+        if (/environment|nature|energy|wildlife|ecology|climate|sustainab/i.test(text)) return 'Environment & Sustainability';
+        if (/technology|tech|ai|digital|science|production|manufactur|process/i.test(text)) return 'Technology, Science & Society';
+        if (/education|learning|student|school|university/i.test(text)) return 'Education & Opportunity';
+        if (/work|career|employment|work-life|society|media|social/i.test(text)) return 'Work, Media & Society';
+        if (/speak|listen|fluency|pronunciation|language|storytelling|idiomatic|discourse|chunking|cue card|interview/i.test(text)) return courseKey === 'mastery' ? 'Language, Identity & Pragmatics' : 'Work, Education & Communication';
+        if (/tourism|travel|event|culture|story|people|experience/i.test(text)) return 'Culture, Travel & Identity';
+        if (/econom|policy|government|public service|law|philosophy|psychology|ethic|art|history|consumer/i.test(text)) return 'Policy, Ethics & Public Life';
+        return courseKey === 'mastery' ? 'Academic Argument & Evidence' : 'Social Issues & Public Policy';
+    }
+
+    function advancedThemeKey(topicTag) {
+        const text = String(topicTag || '').toLowerCase();
+        if (/data|trend/.test(text)) return 'data';
+        if (/urban|citie/.test(text)) return 'urban';
+        if (/environment/.test(text)) return 'environment';
+        if (/technology|science/.test(text)) return 'technology';
+        if (/education/.test(text)) return 'education';
+        if (/work|media/.test(text)) return 'work';
+        if (/culture/.test(text)) return 'academic';
+        return 'general';
+    }
+
+    function advancedChunkSet(courseKey, topicTag) {
+        const level = courseKey === 'mastery' ? 'c1' : 'b2';
+        const group = advancedThemeKey(topicTag);
+        const table = ADVANCED_TOPIC_CHUNKS[level];
+        return table[group] || table.general;
+    }
+
+    function advancedParaphrase(chunk, index, courseKey) {
+        const level = courseKey === 'mastery' ? 'c1' : 'b2';
+        const exact = ADVANCED_PARAPHRASES[level][chunk];
+        if (exact) return exact;
+        const b2 = ['the measured figure rose sharply', 'public systems faced growing demand', 'an option that could work in practice', 'research findings have accumulated over time', 'the effects may emerge over a longer period', 'the data point to a comparable pattern'];
+        const c1 = ['support that depends on specified conditions', 'established organisations have been slow to change', 'the way benefits and burdens are allocated', 'current evidence cannot establish the claim with confidence', 'an alternative explanation that merits consideration', 'a gain that requires accepting a corresponding cost'];
+        return (level === 'c1' ? c1 : b2)[index % 6];
+    }
+
+    function advancedLearningOutcome(session, courseKey, info, topicTag) {
+        const c1 = courseKey === 'mastery';
+        const text = `${session.focus || ''} ${session.topic || ''} ${session.detail || ''}`;
+        const assessmentOverride = (ADVANCED_ASSESSMENTS[courseKey] || {})[session.b];
+        if (assessmentOverride) return assessmentOverride.outcome;
+        const outputMeta = advancedCombatMeta(session, info);
+        if (info.isBoss || /mock exam|benchmark|mini-boss|graduation full mock|progress test/i.test(text)) {
+            return c1
+                ? 'Complete the assigned timed skill sections, diagnose performance against all four IELTS criteria and set one evidence-based revision priority.'
+                : 'Complete the assigned timed Reading, Listening, Writing and Speaking sections and submit one error diagnosis for each skill.';
+        }
+        if (/clinic|debrief|feedback|revive|rewrite|chấm chữa/i.test(text)) {
+            return c1
+                ? 'Revise the three highest-impact errors, justify each micro-edit and resubmit a polished draft with a four-criterion self-review.'
+                : 'Correct the three most important errors in the latest draft, explain the correction and resubmit the improved response.';
+        }
+        if (outputMeta.tags.includes('task1')) return c1
+            ? `Write a precise overview and a selective 150–200-word report on ${topicTag}, synthesizing the strongest comparisons without overclaiming.`
+            : `Write an overview and one 150–180-word Task 1 response on ${topicTag}, grouping the key comparisons accurately.`;
+        if (outputMeta.skill === 'speaking') return c1
+            ? `Deliver an unscaffolded timed response on ${topicTag}, qualify the central claim, address a counterview and self-review lexical precision and fluency.`
+            : `Deliver a 1.5–2-minute response on ${topicTag} with a clear position, relevant example and natural discourse markers.`;
+        if (outputMeta.skill === 'writing') return c1
+            ? `Produce a timed, unscaffolded critical paragraph on ${topicTag}; qualify the claim, weigh a counterargument and self-check all four IELTS criteria.`
+            : `Write one coherent 120–150-word body paragraph on ${topicTag} with a clear claim, explanation, example and measured concession.`;
+        if (info.skill === 'listening') return `Complete the linked timed Listening section on ${topicTag}, identify the distractor mechanism and justify each selected answer with a signal or paraphrase.`;
+        return `Complete the linked timed Reading task on ${topicTag}, locate evidence for each answer and explain one structural paraphrase or inference.`;
+    }
+
+    function buildAdvancedPassage(session, courseKey, topicTag, chunks) {
+        const c1 = courseKey === 'mastery';
+        const tag = topicTag.toLowerCase();
+        const [a, b, c, d, e, f] = chunks.map(item => item[0]);
+        const variant = Number(session.b) % 3;
+        if (!c1) {
+            const paragraphs = [
+                `Debates about ${tag} often begin with an appealing promise: wider access, lower costs, or more reliable outcomes. Yet a system-wide average can conceal important differences between neighbourhoods, income groups, and generations. A policy that improves one indicator may leave another unchanged, so decision-makers need to identify who benefits and who bears the cost. This is why analysts distinguish short-term convenience from a durable improvement in living conditions.`,
+                `Recent assessments identify “${a}” as a useful indicator. They also discuss “${b}” as a possible mechanism, while cautioning that neither phrase alone establishes causation. Analysts also track the expression “${c}”; however, access to reliable evidence depends on funding, location, and practical skills. A growing body of evidence warns that the same intervention can produce different results across communities.`,
+                `Advocates cite “${d}”, whereas critics question the role of “${e}”. Both claims should be checked against comparable evidence rather than accepted because they sound plausible. A policy can improve one outcome while creating pressure elsewhere, particularly when existing services already operate near capacity. A balanced comparison therefore considers costs, distribution, and the time required for adjustment.`,
+                `The expression “${f}” should be evaluated against measurable outcomes rather than treated as an automatic consequence. The evidence suggests that outcomes depend on implementation and local conditions, not merely on stated goals. A credible evaluation would compare similar groups, state its assumptions, and report uncertainty clearly. In practice, a gradual trial may reveal whether the proposed change is effective and for whom. The central issue is not whether change is desirable in principle, but whether its benefits are accessible and sustainable.`
+            ];
+            if (variant === 1) paragraphs[1] = paragraphs[1].replace('Recent reports describe', 'Available evidence records').replace('in the relevant service or outcome', 'across the measured population');
+            if (variant === 2) paragraphs[2] = paragraphs[2].replace('Supporters point to', 'Advocates cite').replace('Critics respond that', 'A common objection is that');
+            return paragraphs.join('\n\n');
+        }
+        const paragraphs = [
+            `Arguments about ${tag} are rarely settled by a single indicator. A policy can appear successful when judged by aggregate performance while its costs fall disproportionately on groups with limited influence. The distinction between efficiency and fairness is therefore substantive, not merely rhetorical. Any serious evaluation must ask what is being measured, whose experience is represented, and which outcomes remain outside the frame. These terms are not interchangeable: changing the measure can change which communities appear to have benefited.`,
+            `The available evidence points to ${a}, although the strength of that inference depends on the quality and scope of the underlying data. ${b} may explain why reforms proceed slowly, but institutional continuity can also preserve expertise and prevent abrupt harm. Neither interpretation should be treated as self-evident. In particular, correlation between an intervention and an outcome does not establish that the former produced the latter. This distinction matters when decision-makers convert a descriptive pattern into a claim about cause or responsibility.`,
+            `A further difficulty concerns ${c}. Aggregate gains may coexist with uneven access, creating a distributional question that headline figures obscure. Some advocates regard ${d} as sufficient grounds for action; more cautious analysts note that the phrase “${e}” requires careful interpretation. The disagreement is not simply between optimism and pessimism: it reflects different standards for what counts as adequate evidence and acceptable risk. Accordingly, a finding that supports a limited pilot may not justify immediate system-wide adoption.`,
+            `The strongest counterargument is that delaying intervention also has consequences. Existing arrangements are not neutral, and their costs may be dispersed so gradually that they escape public scrutiny. Nevertheless, the possibility of inaction does not make every proposed remedy proportionate. The expression “${f}” helps define a defensible threshold for action by making explicit which assumptions and groups remain contestable. The relevant threshold may differ where the potential harm is reversible, concentrated or borne by people with little opportunity to opt out.`,
+            `A more rigorous assessment would establish a transparent baseline, distinguish observed outcomes from projected effects, and invite scrutiny from those most affected. This approach cannot remove uncertainty, but it can prevent uncertainty from being used selectively to defend a preferred conclusion. It also makes disagreement more productive by revealing whether critics dispute the evidence, the values used to interpret it, or the proposed remedy. Ultimately, the question is whether the evidence supports a conditional intervention, a narrower pilot, or a decision to reconsider the policy altogether.`
+        ];
+        if (variant === 1) paragraphs[0] = paragraphs[0].replace('Arguments about', 'Public reasoning about').replace('not merely rhetorical', 'central to the analysis');
+        if (variant === 2) paragraphs[3] = paragraphs[3].replace('The strongest counterargument', 'A serious objection').replace('Nevertheless,', 'Even so,');
+        return paragraphs.join('\n\n');
+    }
+
+    function buildAdvancedStages(session, courseKey, info, topicTag) {
+        const c1 = courseKey === 'mastery';
+        const outputMeta = advancedCombatMeta(session, info);
+        const assessmentOverride = (ADVANCED_ASSESSMENTS[courseKey] || {})[session.b];
+        const chunks = advancedChunkSet(courseKey, topicTag);
+        const passage = buildAdvancedPassage(session, courseKey, topicTag, chunks);
+        const passageParts = passage.split('\n\n').map((text, i) => ({ label: String(i + 1), text }));
+        const questions = c1 ? [
+            { id: 1, text: `Which description best captures the writer’s position on ${topicTag}?`, options: [{id:'A',text:'The proposed change is clearly beneficial and needs no further review.'},{id:'B',text:'The evidence supports a conditional judgement, with important limits still unresolved.'},{id:'C',text:'The available evidence is too weak to discuss any possible response.'},{id:'D',text:'The costs are irrelevant once aggregate performance improves.'}], answer: 'B' },
+            { id: 2, text: `What is implied about aggregate results when evaluating ${topicTag}?`, options: [{id:'A',text:'They can hide how benefits and costs are distributed.'},{id:'B',text:'They are always more reliable than local evidence.'},{id:'C',text:'They demonstrate direct causation.'},{id:'D',text:'They make stakeholder experience unnecessary.'}], answer: 'A' },
+            { id: 3, text: `Why does the writer qualify the evidence used to assess ${topicTag}?`, options: [{id:'A',text:'To dismiss the evidence altogether.'},{id:'B',text:'To argue that delay is always preferable.'},{id:'C',text:'To define the limits of confident claims and support proportionate decisions.'},{id:'D',text:'To suggest that measurement should be abandoned.'}], answer: 'C' },
+            { id: 4, text: `Which attitude is conveyed toward competing policy choices related to ${topicTag}?`, options: [{id:'A',text:'Uncritical approval of reform.'},{id:'B',text:'Dismissive opposition to public intervention.'},{id:'C',text:'Neutrality that avoids evaluating evidence.'},{id:'D',text:'Qualified scrutiny of both action and inaction.'}], answer: 'D' }
+        ] : [
+            { id: 1, text: `The writer says that improving one indicator in ${topicTag} may leave other outcomes unchanged.`, answer: 'TRUE' },
+            { id: 2, text: `The writer argues that an improvement in one ${topicTag} indicator guarantees better living conditions for every group.`, answer: 'FALSE' },
+            { id: 3, text: `A national survey of 2,000 residents about ${topicTag} was conducted in 2024.`, answer: 'NOT GIVEN' }
+        ];
+        const questionType = c1 ? 'multiple_choice' : 'tfng';
+        const collocLabel = c1 ? 'Academic chunks' : 'Academic collocations';
+        const hasSignpost = chunks.some(([text]) => text === 'the evidence suggests that');
+        const assessedChunks = c1 || hasSignpost ? chunks : [...chunks, ['the evidence suggests that', '(signpost) bằng chứng cho thấy rằng · cautious / formal']];
+        const lootCandidates = assessedChunks.map(([text, hint]) => ({ text, hint }));
+        const pairs = assessedChunks.map(([original], i) => ({
+            original,
+            paraphrase: advancedParaphrase(original, i, courseKey),
+            relation_vi: i % 2 ? 'Đổi cấu trúc / từ loại' : 'Paraphrase học thuật'
+        }));
+        const task1 = outputMeta.tags.includes('task1');
+        const speaking = outputMeta.skill === 'speaking';
+        const writing = outputMeta.skill === 'writing';
+        const readingOrListening = ['reading', 'listening'].includes(outputMeta.skill);
+        const clinic = /clinic|debrief|feedback|review|revive|chấm chữa|rewrite/i.test(`${session.focus} ${session.topic}`);
+        const assessment = Boolean(info.isBoss || assessmentOverride) || /mock|benchmark|progress test|mini-boss|graduation|đánh giá|kiểm tra/i.test(`${session.focus} ${session.topic}`);
+        const trapMechanic = info.tags.includes('task1')
+            ? 'For Task 1, compare like with like: check the unit, time period, baseline and comparison group before describing a rise, gap or ranking.'
+            : info.skill === 'listening'
+                ? 'Identify the distractor mechanism: a speaker may correct an answer, paraphrase a choice, or mention an attractive but incomplete option. Note the final supported answer.'
+                : info.skill === 'reading' || /matching|summary|ynng/i.test(`${session.focus} ${session.topic}`)
+                    ? 'Locate the exact evidence, resolve the reference and comparison target, then separate contradiction from information the passage does not provide.'
+                    : info.skill === 'writing'
+                        ? 'Map the command words, writer’s stance and comparison target; distinguish a relevant reason from a repeated keyword or unsupported claim.'
+                        : 'Mark the exact evidence, identify the distractor mechanism, and explain why a tempting alternative is only partly supported.';
+        const craftingSteps = c1 ? [
+            { title: '1. Read for stance and limits', body: 'Identify the writer’s explicit claim, implied position, evidence boundary and the strongest counterargument before drafting.' },
+            { title: '2. Refine precision and register', body: advancedNuanceMechanic(session, topicTag) },
+            { title: '3. Calibrate the expression', body: session.b === 13 || /inversion|cleft|participle/i.test(session.topic)
+                ? 'When NOT to use inversion, cleft sentences or participle clauses: avoid them when they obscure the agent, interrupt information flow or sound more emphatic than the argument requires.'
+                : 'Check whether the phrasing is formal, cautious or emphatic, then remove any construction that overstates certainty or weakens the logical link.' }
+        ] : [
+            { title: '1. Map the task and its trap', body: trapMechanic },
+            { title: '2. Compare structural paraphrases', body: 'Match the claim by meaning, grammar and reference; note changes in word form, comparison target or speaker position.' },
+            { title: '3. Rehearse under time pressure', body: `Use the linked ${info.skill.toUpperCase()} Test Bank section and apply the method to a fresh item; record the evidence before selecting an answer.` },
+            ...(Array.isArray(session.speaking_part3_questions) && session.speaking_part3_questions.length ? [{
+                title: 'Speaking Part 3 — Thảo luận mở rộng',
+                body: session.speaking_part3_questions.map((question, index) => `${index + 1}. ${question}`).join('\n')
+            }] : [])
+        ];
+        const topicQuestion = advancedEssayQuestion(topicTag, c1);
+        const speakingPrompt = advancedSpeakingPrompt(outputMeta.task, topicTag, topicQuestion, c1);
+        const prompt = assessmentOverride
+            ? assessmentOverride.prompt
+            : assessment
+                ? `Complete the linked ${info.skill.toUpperCase()} assessment section under timed conditions. Submit the result, then write a concise error diagnosis identifying the evidence, decision and one correction for your next attempt.`
+            : clinic
+                ? `Use your latest ${writing ? 'writing draft' : speaking ? 'speaking recording' : `${info.skill} response`} on ${topicTag}. Correct the three highest-impact errors, explain the change, and resubmit the revised work for focused feedback.`
+                : task1
+                    ? `Use the linked chart, map or process. In ${c1 ? '18' : '20'} minutes, write a concise overview and one fully developed body paragraph (${c1 ? '150–200' : '150–180'} words), selecting the most meaningful comparisons and avoiding unsupported detail.`
+                    : speaking
+                        ? speakingPrompt
+                        : writing
+                            ? `In 20 minutes, write one complete ${c1 ? 'unscaffolded, critical' : 'well-developed'} body paragraph (${c1 ? '150–180' : '120–150'} words) responding to: ${topicQuestion} Support one central claim with a relevant example, acknowledge a limitation and link the reasoning clearly.`
+                : `Complete the linked timed ${info.skill.toUpperCase()} task on ${topicTag}. Submit your answer and cite the evidence or signal that supports it; explain one distractor or inference in a brief review.`;
+        const instructions = assessmentOverride
+            ? assessmentOverride.instructions_vi
+            : c1
+            ? `Timed C1 output. No outline or sentence frame is provided. Use at least three Loot chunks naturally, then self-check Task Response, Coherence & Cohesion, Lexical Resource and Grammar/Pronunciation. ${assessment ? 'Keep the mock section within the assigned 90-minute session block.' : 'Remove any wording that sounds forced or overstates the evidence.'}`
+            : `B2 output: use an outline only, not a fill-in frame. Keep the response to the requested IELTS genre and time limit; use at least three Loot chunks and explain the evidence behind your choice.`;
+        const toneNote = c1
+            ? 'Register note: choose formal, cautious or emphatic wording deliberately. Prefer precise common collocations over conspicuous “big words”; qualify claims when evidence is incomplete.'
+            : 'Register note: use a semi-academic but natural tone. Keep Task 1 description factual, Task 2 reasoning measured, and Speaking conversational rather than essay-like.';
+        const minWords = readingOrListening || speaking || assessment ? 0 : task1 ? (c1 ? 150 : 150) : clinic || writing ? (c1 ? 150 : 120) : 0;
+        const maxWords = minWords ? (task1 ? (c1 ? 200 : 180) : (c1 ? 180 : 150)) : null;
+        return {
+            BRIEFING: {
+                skill: 'reading', question_type: questionType,
+                instructions_vi: c1
+                    ? `Đọc bài phân tích học thuật ${passageParts.length} đoạn về ${topicTag}; lưu 6 cụm từ có sắc thái, rồi xác định hàm ý, lập trường và giới hạn bằng chứng.`
+                    : `Đọc bài bán học thuật về ${topicTag}; lưu 7 collocations/signposts và trả lời câu hỏi theo bằng chứng, chú ý paraphrase cấu trúc và bẫy distractor.`,
+                passage: passageParts, questions, loot_candidates: lootCandidates,
+                colloc_label: collocLabel
+            },
+            CRAFTING: { steps: craftingSteps, paraphrase_pairs: pairs, tone_note: toneNote },
+            COMBAT: {
+                skill: outputMeta.skill, task: outputMeta.task, instructions_vi: instructions, prompt,
+                min_words: minWords, max_words: maxWords, min_loot_used: readingOrListening || assessment ? 0 : 3
+            }
+        };
+    }
+
+    function advancedEssayQuestion(topicTag, c1) {
+        const text = String(topicTag || '').toLowerCase();
+        if (/urban|citie/.test(text)) return c1
+            ? 'To what extent should urban policy prioritize equitable access over aggregate efficiency?'
+            : 'Should city governments prioritize public transport and affordable housing over road expansion?';
+        if (/environment/.test(text)) return c1
+            ? 'How should governments balance climate obligations against the unequal costs of transition?'
+            : 'Should governments accept short-term costs to reduce emissions more quickly?';
+        if (/technology|science/.test(text)) return c1
+            ? 'When should human judgement override an automated decision in public or professional life?'
+            : 'Should the use of AI in education and employment be more strictly regulated?';
+        if (/education/.test(text)) return c1
+            ? 'How should education systems balance measurable attainment with broader intellectual development?'
+            : 'Should public funding give equal priority to vocational and university education?';
+        if (/work|media/.test(text)) return c1
+            ? 'To what extent should institutions protect individual wellbeing when it conflicts with productivity?'
+            : 'Should employers be required to protect workers’ time outside working hours?';
+        if (/data|trend/.test(text)) return c1
+            ? 'What can aggregate data establish about social progress, and what remains invisible?'
+            : 'Should governments use statistical targets to decide which public services receive funding?';
+        return c1
+            ? `To what extent should public institutions intervene in ${topicTag.toLowerCase()} when evidence remains incomplete?`
+            : `Should public institutions take a more active role in ${topicTag.toLowerCase()}? Give one reason and a relevant example.`;
+    }
+
+    function advancedNuanceMechanic(session, topicTag) {
+        const focus = `${session.focus || ''} ${session.topic || ''} ${session.detail || ''}`.toLowerCase();
+        if (/nominalization|nominalisation/.test(focus)) return 'Nominalization: turn a process into a noun only when it makes the relationship clearer (e.g., “prices rose” → “a rise in prices”). Keep the agent and cause visible; do not pack several actions into abstract nouns.';
+        if (/concession|nhượng bộ/.test(focus)) return 'Concession: state the strongest reasonable point on the other side, then show precisely why it does not overturn your claim. Avoid a decorative “Granted” sentence that has no logical link to the rebuttal.';
+        if (/hedging|hóc búa|speculation|dự đoán|forecast/.test(focus)) return 'Hedging: calibrate certainty with “tends to”, “may” or “arguably” when evidence is incomplete. Do not hedge established facts or stack several cautious markers in one clause.';
+        if (/reference|substitution|cohesion|quy chiếu/.test(focus)) return 'Reference & substitution: use “this pattern”, “such a measure” or “the former” only when the antecedent is unmistakable. Repeat a precise noun if substitution would make the reference ambiguous.';
+        if (/data synthesis|chart|map|process|số liệu|biểu đồ/.test(focus)) return 'Data precision: select a small number of comparable values, state the unit and time frame, then synthesize the relationship. Do not list figures or infer a cause that the chart does not show.';
+        if (/inversion|cleft|participle/.test(focus)) return 'Precision: use inversion, cleft sentences or participle clauses only when they clarify focus or compress a clear relationship. Check the “When NOT to use” note before choosing complexity.';
+        if (/prosod|pronunciation|intonation|chunking/.test(focus)) return `Prosodic precision: group information into meaningful chunks, place stress on the contrast, and keep intonation natural. Do not use emphatic stress to imply certainty the evidence does not support.`;
+        if (/idiomatic|lexical|storytelling|emotional nuance/.test(focus)) return 'Lexical nuance: choose collocations that fit the speaker, situation and degree of emotion. Replace a memorized idiom if it sounds rehearsed, dated or stronger than the intended meaning.';
+        return `Compare each paraphrase pair for structural change; use hedging, nominalization or concession only where the discussion of ${topicTag} warrants it. Avoid idioms and inflated wording.`;
+    }
+
+    function advancedSpeakingPrompt(task, topicTag, part3Question, c1) {
+        if (task === 'speaking_part1') {
+            return `Answer four concise IELTS Speaking Part 1 questions connected to ${topicTag}: What experience have you had with this topic? How has it changed in recent years? Which aspect matters most to you? Would your view be different in another context? Keep each answer natural, about 15–30 seconds, and support at least one with a brief example.`;
+        }
+        if (task === 'speaking_part2') {
+            return `IELTS Speaking Part 2 cue card: Describe a change, decision or experience connected to ${topicTag} that affected you or your community. Say what happened, what influenced it, how people responded and what you learned from it. Prepare for one minute and speak for up to two minutes; include a reflective detail rather than a memorized idiom.`;
+        }
+        return `IELTS Speaking Part 3 discussion: ${part3Question} Give a qualified view, explain the wider social effect, address a plausible counterargument and state what evidence could change your opinion. Aim for 45–60 seconds per answer.`;
+    }
+
     /**
      * Converts the landing-page SYLLABUS_DATA (foundation/intensive/mastery) into
      * Gamified LMS Tiers (Chapters/Months) and Quests (Sessions 1..36).
@@ -1055,10 +1513,16 @@
                     const qid = `${tierId}_b${s.b}`;
                     const inferredInfo = inferSessionMeta(s);
                     const lessonQa = courseKey === 'foundation' ? FOUNDATION_B1_QA[s.b] : null;
+                    const advancedQa = ['intensive', 'mastery'].includes(courseKey) ? advancedSessionMeta(s, courseKey) : null;
+                    const advancedLesson = (ADVANCED_QUEST_META[courseKey] || {})[s.b] || null;
                     const info = lessonQa
                         ? { ...inferredInfo, skill: lessonQa.skill, tags: lessonQa.tags }
-                        : inferredInfo;
-                    const topicTag = s.topic_tag || (courseKey === 'foundation' ? FOUNDATION_B1_TOPIC_TAGS[s.b] || 'Daily Life' : s.topic);
+                        : advancedLesson
+                            ? { ...inferredInfo, skill: advancedLesson.bank, tags: advancedLesson.tags, combat_skill: advancedLesson.output, combat_task: advancedLesson.task }
+                            : advancedQa || inferredInfo;
+                    const topicTag = s.topic_tag || (courseKey === 'foundation'
+                        ? FOUNDATION_B1_TOPIC_TAGS[s.b] || 'Daily Life'
+                        : advancedTopicTag(s, courseKey));
                     const minAcc = info.isBoss ? 0.7 : 0.6;
                     const fluencyWarmup = courseKey === 'foundation'
                         ? (s.b === 1
@@ -1110,6 +1574,8 @@
                     if (courseKey === 'foundation') {
                         stages = buildFoundationB1Stages(s, info, topicTag);
                         stages.BRIEFING.instructions_vi = [fluencyWarmup, stages.BRIEFING.instructions_vi].filter(Boolean).join(' ');
+                    } else {
+                        stages = buildAdvancedStages(s, courseKey, info, topicTag);
                     }
 
                     quests.push({
@@ -1134,14 +1600,14 @@
                             level_label: `Buổi ${s.b} (${s.mode})`,
                             session_label: `Buổi ${s.b} · Tuần ${s.w} (${s.mode})`,
                             duration_minutes: 90,
-                            topic_combat: s.focus === 'Combat Output' || /\(Combat\)/i.test(s.topic),
+                            topic_combat: s.focus === 'Combat Output' || /\(Combat\)|Combat|Thực chiến/i.test(s.topic || ''),
                             session_focus: s.focus,
                             session_topic: s.topic,
                             session_detail: s.detail,
                             lesson_content: [fluencyWarmup, s.detail, ...(s.speaking_part3_questions || [])].filter(Boolean).join(' '),
                             learning_outcome: s.learning_outcome || (courseKey === 'foundation'
                                 ? FOUNDATION_B1_OUTCOMES[s.b]
-                                : `${s.focus} — Đạt ≥ ${Math.round(minAcc * 100)}% bài Test Bank / Quest`)
+                                : advancedLearningOutcome(s, courseKey, info, topicTag))
                         },
                         bank_requirement: { skill: info.skill, question_types: info.tags, min_accuracy: minAcc },
                         stages

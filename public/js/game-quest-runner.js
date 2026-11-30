@@ -138,14 +138,21 @@
             ? `<div class="mb-4 p-3 rounded-xl bg-slate-100 text-sm"><p class="font-black mb-1">List of Headings</p>${b.headings.map(h => `<p><strong>${esc(h.id)}</strong> ${esc(h.text)}</p>`).join('')}</div>`
             : '';
         const options = b.headings ? b.headings.map(h => h.id) : TFNG;
-        const questions = b.questions.map(q => `
+        const questions = b.questions.map(q => {
+            const qOptions = Array.isArray(q.options) ? q.options : options;
+            return `
             <label class="flex flex-col sm:flex-row sm:items-center gap-2 py-2 border-b border-slate-100">
                 <span class="flex-1 text-sm"><strong>${esc(q.id)}.</strong> ${esc(q.text)}</span>
                 <select data-answer="${esc(q.id)}" class="border-2 border-slate-300 rounded-lg p-2 text-sm font-bold bg-white">
                     <option value="">—</option>
-                    ${options.map(o => `<option value="${esc(o)}" ${S.answers[q.id] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+                    ${qOptions.map(o => {
+                        const value = typeof o === 'string' ? o : o.id;
+                        const label = typeof o === 'string' ? o : `${o.id}. ${o.text}`;
+                        return `<option value="${esc(value)}" ${S.answers[q.id] === value ? 'selected' : ''}>${esc(label)}</option>`;
+                    }).join('')}
                 </select>
-            </label>`).join('');
+            </label>`;
+        }).join('');
         el('game-quest-body').innerHTML = `
             ${syllabusBannerHtml()}
             <p class="text-sm font-bold text-indigo-700 mb-3">${esc(b.instructions_vi)}</p>
@@ -162,7 +169,7 @@
     function renderCrafting() {
         const c = S.quest.stages.CRAFTING;
         const steps = (c.steps || []).map((s, i) => {
-            const title = /^(Bước|Step)\s*\d+\s*[:.)-]/i.test(String(s.title || '').trim()) ? s.title : `${i + 1}. ${s.title}`;
+            const title = /^(?:(Bước|Step)\s*\d+|\d+)\s*[:.)-]/i.test(String(s.title || '').trim()) ? s.title : `${i + 1}. ${s.title}`;
             return `<li class="p-3 rounded-xl bg-white border border-slate-200"><p class="font-black text-slate-900">${esc(title)}</p><p class="text-sm text-slate-600 mt-1">${esc(s.body)}</p></li>`;
         }).join('');
         const hasPairRelations = (c.paraphrase_pairs || []).some(p => p.relation_vi || p.relation);
@@ -175,7 +182,8 @@
         const isPairPractice = Boolean(syl.topic_combat) || /combat|thực chiến|peer review|chấm 1-1/i.test(`${focus} ${topic}`);
         const hasOneToOneReview = /chấm 1-1/i.test(focus);
         const firstSession = /Buổi 1\b/.test(String(syl.session_label || ''));
-        const guideItems = isAssessment
+        const isC1Lesson = syl.course_key === 'mastery';
+        const generalGuideItems = isAssessment
             ? [
                 ['00–10', 'Khởi động & phổ biến cấu trúc', `Chốt mục tiêu ${topic}, kiểm tra thiết bị và nhắc chiến thuật làm bài.`],
                 ['10–15', 'Đọc hướng dẫn & chuẩn bị', 'Mở bài thi/đề được giao, xác nhận thời gian và cách nộp trên LMS.'],
@@ -196,10 +204,36 @@
                     ['00–10', firstSession ? 'Diagnostic Warm-up' : 'Warm-up & Fluency', firstSession ? 'Đọc nhanh 3 câu đơn ngắn để làm quen tốc độ; chưa yêu cầu ôn nội dung buổi trước.' : 'Chữa nhanh 1–2 lỗi buổi trước; đọc nhanh hoặc kể lại nội dung quen thuộc.'],
                     ['10–25', 'Briefing · Stage 1', 'Đọc/nghe học liệu, lưu Loot và hoàn thành câu hỏi dẫn nhập.'],
                     ['25–40', 'Crafting · Stage 2', `Giáo viên thị phạm kỹ thuật trọng tâm của buổi: ${topic}.`],
-                    ['40–65', hasOneToOneReview ? 'Teacher 1-1 Review / Pair Practice' : isPairPractice ? 'Pair Work / Brainstorming' : 'Deep Practice · Test Bank', hasOneToOneReview ? `Giáo viên xoay vòng chấm Writing/Speaking 1-1; học viên còn lại luyện Reading/Listening hoặc trao đổi theo cặp về ${topic}.` : isPairPractice ? `Luyện nói theo cặp, brainstorm ý và đổi vai theo chủ đề ${topic}; dùng 25 phút cho output cộng tác.` : 'Sau Stage 2, mở đề liên kết bên dưới: làm bấm giờ 15 phút rồi dành 10 phút chữa lỗi phổ biến cùng giáo viên.'],
+                    ['40–65', hasOneToOneReview ? 'Teacher 1-1 Review / Pair Practice' : isPairPractice ? 'Pair Work / Brainstorming' : 'Deep Practice · Test Bank', hasOneToOneReview ? `Giáo viên xoay vòng chấm Writing/Speaking 1-1; học viên còn lại luyện Reading/Listening hoặc trao đổi theo cặp về ${topic}.` : isPairPractice ? `Luyện nói theo cặp, brainstorm ý và đổi vai theo chủ đề ${topic}; dùng 25 phút cho output cộng tác.` : syl.course_key === 'intensive' ? 'Chọn một đề liên kết, làm bấm giờ 20 phút thật; dành 5 phút cuối ghi bẫy và lỗi đáp án để giáo viên chữa.' : 'Sau Stage 2, mở đề liên kết bên dưới: làm bấm giờ 15 phút rồi dành 10 phút chữa lỗi phổ biến cùng giáo viên.'],
                     ['65–80', 'Combat · Stage 3', 'Hoàn thành đầu ra của buổi, dùng Loot đã lưu; giáo viên theo dõi và hỗ trợ nhóm cần giúp.'],
                     ['80–90', 'Live Feedback & Revive', 'Chữa mẫu 1–2 bài, đánh dấu bài cần Revive và giao đề liên kết tiếp theo làm ở nhà.']
                 ];
+        const c1GuideItems = isAssessment
+            ? [
+                ['00–05', 'Setup & pressure target', `Confirm the mock block for ${topic}, timing, device and submission route.`],
+                ['05–10', 'Rapid strategy check', 'Review instructions and choose a time-management rule; keep theory to five minutes.'],
+                ['10–70', 'Timed Mock Block · 60 minutes', 'Complete the selected linked exam section under strict timing. Any full-length exam exceeding 60 minutes continues as an LMS assignment outside this 90-minute session.'],
+                ['70–85', 'Score & diagnose', 'Review high-impact errors and distinguish evidence gaps, language errors and timing decisions.'],
+                ['85–90', 'Next action', 'Record one specific revision priority for the next meeting.']
+            ]
+            : isClinic
+                ? [
+                    ['00–05', 'Retrieve one error', 'Bring one sentence or response from the previous draft and identify the score criterion it affects.'],
+                    ['05–15', 'Micro-lesson · 10 minutes', `Review one precision issue in ${topic}; keep explanation brief and compare a natural and an overworked version.`],
+                    ['15–25', 'Set a revision target', 'Choose the two edits with the greatest effect on meaning, cohesion or accuracy.'],
+                    ['25–65', 'Timed Rewrite / Speaking Retry · 40 minutes', 'Produce a revised passage or timed speaking response without a sentence frame; use the linked material where relevant.'],
+                    ['65–85', '1-1 Micro-edit & feedback', 'Teacher reviews the draft directly; peer checks one alternative reading using the four IELTS criteria.'],
+                    ['85–90', 'Self-regulation note', 'Record the edit that improved the response and one pattern to monitor next time.']
+                ]
+                : [
+                    ['00–05', 'Fluency retrieval', 'Retrieve one collocation or argument from the previous lesson and use it in a precise sentence.'],
+                    ['05–15', 'Briefing · Stage 1', 'Read the academic text, identify the implied position and save six nuanced Loot chunks.'],
+                    ['15–25', 'Crafting · Stage 2', `Instructor models one precision choice from ${topic}; identify register and when the more complex form would sound forced.`],
+                    ['25–65', isPairPractice ? 'Timed Debate / Peer Analysis · 40 minutes' : 'High-pressure Deep Practice · 40 minutes', isPairPractice ? `Debate ${topic} in pairs, switch positions, and evaluate each argument against evidence and a counterview.` : 'Complete the linked Test Bank section with a strict timer, then draft or answer under exam pressure; use the final minutes to check the four IELTS criteria.'],
+                    ['65–80', 'Live Feedback & Micro-edit', 'Teacher gives focused 1-1 feedback on one draft or recording; revise the most consequential phrase or inference.'],
+                    ['80–90', 'Self-check & Revive', 'Use the four-criterion checklist, record one revision goal and submit a targeted correction.']
+                ];
+        const guideItems = isC1Lesson ? c1GuideItems : generalGuideItems;
         const guideClass = isAssessment ? 'bg-amber-50 border-amber-200' : isClinic ? 'bg-orange-50 border-orange-200' : isPairPractice ? 'bg-violet-50 border-violet-200' : 'bg-indigo-50 border-indigo-200';
         const pacing = `<section class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black text-slate-900 mb-1">Kế hoạch buổi học · ${esc(syl.duration_minutes || 90)} phút</p><p class="text-xs text-slate-500 mb-3">${esc(topic)}</p><div class="grid sm:grid-cols-2 gap-2 text-sm">${guideItems.map(([time, title, body]) => `<div class="p-3 rounded-lg border ${guideClass}"><b>${time}' · ${esc(title)}</b><p class="text-slate-600 mt-1">${esc(body)}</p></div>`).join('')}</div><div class="mt-3"><p class="text-xs font-bold text-slate-600 mb-1">Đề Test Bank liên kết · dùng cho Deep Practice hoặc giao luyện tập tiếp theo</p>${bankPracticeBarHtml()}</div></section>`;
         el('game-quest-body').innerHTML = `
