@@ -99,3 +99,59 @@ test('side quests are optional and do not block tier completion', () => {
     assert.equal(road[0].state, 'completed');
     assert.equal(states(road, 'tier_1_camp').side1, 'unlocked');
 });
+
+// ---------- Phase 3: runner helpers ----------
+const boss1 = quests[2];
+const q1 = quests[0];
+
+test('scoreBriefing is case/space insensitive', () => {
+    const r = G.scoreBriefing(q1.stages.BRIEFING.questions, { 1: 'true', 2: ' FALSE ', 3: 'TRUE', 4: 'TRUE', 5: '' });
+    assert.deepEqual(r, { correct: 3, total: 5, accuracy: 0.6 });
+});
+
+test('levelProgress gives pct toward next level and caps at Lv.5', () => {
+    assert.deepEqual(G.levelProgress(0), { level: 1, pct: 0, current: 0, next: 100 });
+    assert.equal(G.levelProgress(175).pct, 50);
+    assert.equal(G.levelProgress(175).level, 2);
+    assert.deepEqual(G.levelProgress(2000), { level: 5, pct: 100, current: 2000, next: null });
+});
+
+test('lootRequired is min(5, candidates)', () => {
+    assert.equal(G.lootRequired(7), 5);
+    assert.equal(G.lootRequired(5), 5);
+    assert.equal(G.lootRequired(3), 3);
+});
+
+test('checkCombat enforces word count and >=3 Loot used', () => {
+    const loot = q1.stages.BRIEFING.loot_candidates.map(l => l.text);
+    const combat = { min_words: 5, min_loot_used: 3 };
+    let r = G.checkCombat('a fixed time and increase anxiety', loot, combat);
+    assert.equal(r.ok, false);
+    assert.equal(r.lootUsed.length, 2);
+    assert.match(r.problems_vi[0], /Loot/);
+    r = G.checkCombat('a fixed time, feel less stressed and increase anxiety', loot, combat);
+    assert.equal(r.ok, true);
+    assert.equal(G.checkCombat('too short', loot, { min_words: 50, min_loot_used: 0 }).ok, false);
+});
+
+test('nextQuestProgress: stages advance, best accuracy kept, boss waits for approval', () => {
+    let p = G.nextQuestProgress(null, { type: 'briefing', accuracy: 0.8, loot: ['x'] });
+    assert.equal(p.stage_reached, 'CRAFTING');
+    assert.equal(p.status, 'in_progress');
+    p = G.nextQuestProgress(p, { type: 'briefing', accuracy: 0.4, loot: ['x', 'y'] });
+    assert.equal(p.best_accuracy, 0.8);
+    p = G.nextQuestProgress(p, { type: 'crafting' });
+    assert.equal(p.stage_reached, 'COMBAT');
+    assert.equal(G.nextQuestProgress(p, { type: 'combat', isBoss: false }).status, 'completed');
+    const b = G.nextQuestProgress(p, { type: 'combat', isBoss: true });
+    assert.equal(b.status, 'in_progress');
+    assert.equal(b.combat_submitted, true);
+    assert.equal(boss1.is_boss_fight, true);
+});
+
+test('completing Quest 1 via runner events unlocks Quest 2 on the roadmap', () => {
+    let p = G.nextQuestProgress(null, { type: 'briefing', accuracy: 0.8, loot: [] });
+    p = G.nextQuestProgress(G.nextQuestProgress(p, { type: 'crafting' }), { type: 'combat', isBoss: false });
+    const road = G.computeRoadmap(tiers, quests, { [q1.id]: p });
+    assert.equal(road[0].quests[1].state, 'unlocked');
+});

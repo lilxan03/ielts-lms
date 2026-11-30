@@ -28,11 +28,69 @@
         const tiers = tierSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         const quests = questSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         const progress = {};
+        const skills = {};
+        const vocab = [];
         if (uid) {
-            const progSnap = await window.fsGetDocs(window.fsCollection(db, window.fPath('game_quest_progress'), uid, 'quests'));
+            const [progSnap, skillSnap, vocabSnap] = await Promise.all([
+                window.fsGetDocs(window.fsCollection(db, window.fPath('game_quest_progress'), uid, 'quests')),
+                window.fsGetDocs(window.fsCollection(db, window.fPath('game_skill_progress'), uid, 'skills')),
+                window.fsGetDocs(window.fsCollection(db, window.fPath('game_vocab_bank'), uid, 'items'))
+            ]);
             progSnap.docs.forEach(d => { progress[d.id] = d.data(); });
+            skillSnap.docs.forEach(d => { skills[d.id] = d.data(); });
+            vocabSnap.docs.forEach(d => vocab.push({ id: d.id, ...d.data() }));
         }
-        return { tiers, quests, progress };
+        return { tiers, quests, progress, skills, vocab };
+    }
+
+    const QT_LABEL = {
+        tfng: 'True / False / Not Given', matching_headings: 'Matching Headings',
+        task2_opinion: 'Task 2 · Opinion', task2_discussion: 'Task 2 · Discussion'
+    };
+    const SKILL_META = { reading: '📖 Reading', listening: '🎧 Listening', writing: '✍️ Writing', speaking: '🎤 Speaking' };
+
+    function skillTreeHtml() {
+        // Every question type that appears in a quest (so locked ones show Lv.1) + anything already earned.
+        const rows = {};
+        cache.quests.forEach(q => {
+            const b = q.stages && q.stages.BRIEFING;
+            const c = q.stages && q.stages.COMBAT;
+            if (b) rows[b.question_type] = rows[b.question_type] || { skill: b.skill };
+            if (c) rows[c.task] = rows[c.task] || { skill: c.skill };
+        });
+        Object.entries(cache.skills || {}).forEach(([type, data]) => { rows[type] = { skill: data.skill, data }; });
+        const bySkill = {};
+        Object.entries(rows).forEach(([type, row]) => {
+            const data = (cache.skills || {})[type];
+            (bySkill[row.skill] = bySkill[row.skill] || []).push({ type, data });
+        });
+        const html = Object.keys(SKILL_META).filter(s => bySkill[s]).map(skill => `
+            <div>
+                <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">${SKILL_META[skill]}</p>
+                ${bySkill[skill].map(({ type, data }) => {
+                    const lp = window.LMSGame.levelProgress(data ? data.xp : 0);
+                    const acc = data && data.total ? ` · ${Math.round((data.accuracy || 0) * 100)}%` : '';
+                    return `<div class="mb-2">
+                        <div class="flex justify-between text-xs font-bold text-slate-700"><span>${esc(QT_LABEL[type] || type)}</span><span>Lv. ${lp.level}${acc}</span></div>
+                        <div class="h-2.5 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lp.pct}"><div class="h-full bg-gradient-to-r from-amber-400 to-orange-500" style="width:${lp.pct}%"></div></div>
+                        <p class="text-[10px] text-slate-400">${lp.next ? `${lp.current}/${lp.next} XP` : `${lp.current} XP · MAX`}</p>
+                    </div>`;
+                }).join('')}
+            </div>`).join('');
+        return `<section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="Skill Tree">
+            <h3 class="font-black text-slate-900 mb-3">🌳 Skill Tree</h3>
+            <div class="grid sm:grid-cols-2 gap-x-6">${html || '<p class="text-sm text-slate-500">Hoàn thành Quest đầu tiên để bắt đầu.</p>'}</div>
+        </section>`;
+    }
+
+    function vocabBankHtml() {
+        const items = cache.vocab || [];
+        return `<details class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <summary class="font-black text-slate-900 cursor-pointer">💎 Vocab Bank (${items.length})</summary>
+            <ul class="mt-3 grid sm:grid-cols-2 gap-2">${items.length
+                ? items.map(i => `<li class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-sm"><strong>${esc(i.text)}</strong>${i.note ? `<span class="block text-xs text-slate-500">${esc(i.note)}</span>` : ''}</li>`).join('')
+                : '<li class="text-sm text-slate-500">Chưa có Loot. Lưu Loot trong Stage Briefing.</li>'}</ul>
+        </details>`;
     }
 
     function questNodeHtml(entry, tierOrder) {
@@ -87,7 +145,7 @@
         if (!body || !window.LMSGame) return;
         const road = window.LMSGame.computeRoadmap(cache.tiers, cache.quests, cache.progress);
         body.innerHTML = road.length
-            ? road.map(tierHtml).join('')
+            ? skillTreeHtml() + vocabBankHtml() + road.map(tierHtml).join('')
             : '<p class="text-center text-slate-500 py-10">Chưa có dữ liệu Game Roadmap.</p>';
     }
 
@@ -115,10 +173,9 @@
         if (!node || node.getAttribute('aria-disabled') === 'true') return;
         const questId = node.dataset.gameQuest;
         if (!window.LMSGame.canStartQuest(questId, cache.tiers, cache.quests, cache.progress)) return;
-        if (typeof window.openGameQuest === 'function') window.openGameQuest(questId);
-        else {
-            const hint = document.getElementById('game-roadmap-hint');
-            if (hint) hint.textContent = 'Quest Runner sẽ có trong Phase 3.';
+        if (typeof window.openGameQuest === 'function') {
+            const quest = cache.quests.find(q => q.id === questId);
+            window.openGameQuest(quest, cache.progress[questId]);
         }
     });
 })();

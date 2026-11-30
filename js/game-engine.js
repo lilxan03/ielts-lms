@@ -219,7 +219,72 @@
         return false;
     }
 
+    // ---------------- Quest Runner helpers (Phase 3) ----------------
+
+    function normAnswer(value) {
+        return String(value == null ? '' : value).trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    /** Scores Briefing answers. answers: { [questionId]: string }. */
+    function scoreBriefing(questions, answers) {
+        const list = questions || [];
+        const correct = list.filter(q => normAnswer((answers || {})[q.id]) === normAnswer(q.answer)).length;
+        return { correct, total: list.length, accuracy: list.length ? correct / list.length : 0 };
+    }
+
+    /** XP bar data for the Skill Tree widget. */
+    function levelProgress(xp) {
+        const value = Math.max(0, Number(xp) || 0);
+        const level = levelFromXp(value);
+        if (level >= LEVEL_XP.length) return { level, pct: 100, current: value, next: null };
+        const floor = LEVEL_XP[level - 1];
+        const next = LEVEL_XP[level];
+        return { level, pct: Math.round(((value - floor) / (next - floor)) * 100), current: value, next };
+    }
+
+    /** Minimum Loot a student must save before leaving the Briefing. */
+    function lootRequired(candidateCount) {
+        return Math.min(LOOT_MIN, Math.max(0, candidateCount | 0));
+    }
+
+    /** Combat submit gate. Returns { ok, words, lootUsed, problems_vi[] }. */
+    function checkCombat(text, lootItems, combat) {
+        const words = (String(text || '').trim().match(/\S+/g) || []).length;
+        const used = findLootUsed(text, lootItems);
+        const minWords = (combat && combat.min_words) || 0;
+        const minLoot = Math.min((combat && combat.min_loot_used) || COMBAT_MIN_LOOT_USED, (lootItems || []).length);
+        const problems_vi = [];
+        if (words < minWords) problems_vi.push(`Cần tối thiểu ${minWords} từ (hiện có ${words})`);
+        if (used.length < minLoot) problems_vi.push(`Cần dùng ít nhất ${minLoot} Loot (hiện dùng ${used.length})`);
+        return { ok: !problems_vi.length, words, lootUsed: used, problems_vi };
+    }
+
+    /**
+     * Merges a stage event into a quest_progress doc. Pure.
+     * event: { type:'briefing', accuracy, loot[] } | { type:'crafting' } | { type:'combat', isBoss }
+     */
+    function nextQuestProgress(prev, event) {
+        const base = { status: 'in_progress', stage_reached: 'BRIEFING', best_accuracy: 0, loot: [], combat_submitted: false, ...(prev || {}) };
+        const order = STAGES;
+        const reach = stage => (order.indexOf(stage) > order.indexOf(base.stage_reached) ? stage : base.stage_reached);
+        if (event.type === 'briefing') {
+            return { ...base, stage_reached: reach('CRAFTING'), best_accuracy: Math.max(base.best_accuracy, event.accuracy || 0), loot: [...(event.loot || [])] };
+        }
+        if (event.type === 'crafting') return { ...base, stage_reached: reach('COMBAT') };
+        if (event.type === 'combat') {
+            // Boss Fights wait for Game Master approval (Phase 4); normal quests complete on submit.
+            return { ...base, stage_reached: 'COMBAT', combat_submitted: true, status: event.isBoss ? 'in_progress' : 'completed' };
+        }
+        return base;
+    }
+
+    /** Skill XP for a combat submission. */
+    function combatXp(lootUsedCount) {
+        return 30 + 5 * Math.max(0, lootUsedCount | 0);
+    }
+
     return Object.freeze({
+        scoreBriefing, levelProgress, lootRequired, checkCombat, nextQuestProgress, combatXp,
         evaluateCondition, evaluateTierUnlock, computeRoadmap, canStartQuest,
         STAGES, SUBMISSION_STATUSES, LOOT_MIN, LOOT_MAX, COMBAT_MIN_LOOT_USED,
         TIERS, LEVEL_XP, levelFromXp, applySkillResult, validateQuest, findLootUsed

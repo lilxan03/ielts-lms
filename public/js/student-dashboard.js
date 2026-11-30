@@ -1273,7 +1273,10 @@
         if (route.section !== 'history') document.getElementById('student-history-modal')?.classList.add('hidden');
         if (route.section !== 'flashcards') document.getElementById('student-fc-panel')?.classList.add('hidden');
         if (route.section !== 'leaderboard') document.getElementById('test-leaderboard-modal')?.classList.add('hidden');
-        if (route.section !== 'game') document.getElementById('game-roadmap-panel')?.classList.add('hidden');
+        if (route.section !== 'game') {
+          document.getElementById('game-roadmap-panel')?.classList.add('hidden');
+          document.getElementById('game-quest-panel')?.classList.add('hidden');
+        }
         document.getElementById('chat-panel')?.classList.add('hidden');
         if (route.section !== 'peer-review' && route.section !== 'leaderboard') document.getElementById('custom-modal')?.classList.add('hidden');
         if (route.section === 'hall-of-fame') {
