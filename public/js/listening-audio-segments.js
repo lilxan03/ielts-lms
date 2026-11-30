@@ -11,6 +11,36 @@
         return Number.isFinite(audio.duration) ? Math.max(0, audio.duration - segment.start) : 0;
     }
 
+    function getSentenceCues(audio) {
+        const container = audio.closest?.('#passage-container') || audio.ownerDocument;
+        if (!container || typeof container.querySelectorAll !== 'function') return [];
+        const lines = Array.from(container.querySelectorAll('[data-karaoke-index]'));
+        if (!lines.length) return [];
+
+        const savedCues = lines.map(line => ({
+            start: Number(line.dataset.karaokeStart),
+            weight: Math.max(1, Number(line.dataset.karaokeWeight) || 1)
+        }));
+        const segment = audio.listeningAudioSegment;
+        if (savedCues.every(cue => Number.isFinite(cue.start))) {
+            return savedCues.map(cue => ({
+                start: segment && cue.start < segment.start ? segment.start + cue.start : cue.start
+            }));
+        }
+
+        const duration = segment
+            ? getSegmentDuration(audio, segment)
+            : Number.isFinite(audio.duration) ? audio.duration : 0;
+        const totalWeight = savedCues.reduce((sum, cue) => sum + cue.weight, 0);
+        if (duration <= 0 || totalWeight <= 0) return [];
+        let elapsedWeight = 0;
+        return savedCues.map(cue => {
+            const start = (segment?.start || 0) + duration * elapsedWeight / totalWeight;
+            elapsedWeight += cue.weight;
+            return { start };
+        });
+    }
+
     function createSegmentControls(audio) {
         if (!audio.controls || !audio.ownerDocument || !audio.parentNode) return null;
 
@@ -18,11 +48,25 @@
         const controls = document.createElement('div');
         controls.className = 'w-full min-w-0 flex flex-1 items-center gap-2';
 
+        const previousButton = document.createElement('button');
+        previousButton.type = 'button';
+        previousButton.className = 'shrink-0 rounded px-2 py-1 text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40';
+        previousButton.setAttribute('aria-label', 'Previous sentence');
+        previousButton.title = 'Previous sentence';
+        previousButton.textContent = '⏮';
+
         const playButton = document.createElement('button');
         playButton.type = 'button';
         playButton.className = 'shrink-0 rounded px-2 py-1 text-slate-700 hover:bg-slate-100';
         playButton.setAttribute('aria-label', 'Play audio part');
         playButton.textContent = '▶';
+
+        const nextButton = document.createElement('button');
+        nextButton.type = 'button';
+        nextButton.className = previousButton.className;
+        nextButton.setAttribute('aria-label', 'Next sentence');
+        nextButton.title = 'Next sentence';
+        nextButton.textContent = '⏭';
 
         const progress = document.createElement('input');
         progress.type = 'range';
@@ -37,7 +81,7 @@
         time.className = 'shrink-0 font-mono text-xs text-slate-700';
         time.textContent = '0:00 / 0:00';
 
-        controls.append(playButton, progress, time);
+        controls.append(previousButton, playButton, nextButton, progress, time);
         audio.parentNode.insertBefore(controls, audio);
         audio.controls = false;
         audio.listeningAudioSegmentWasHidden = audio.classList.contains('hidden');
@@ -48,12 +92,38 @@
             if (!segment) return;
             const duration = getSegmentDuration(audio, segment);
             const elapsed = Math.min(duration, Math.max(0, audio.currentTime - segment.start));
+            const cues = getSentenceCues(audio);
+            const currentCueIndex = cues.reduce((index, cue, cueIndex) =>
+                cue.start <= audio.currentTime ? cueIndex : index, -1);
             progress.max = String(duration);
             progress.value = String(elapsed);
             time.textContent = `${formatTime(elapsed)} / ${formatTime(duration)}`;
+            previousButton.disabled = currentCueIndex <= 0;
+            nextButton.disabled = currentCueIndex >= cues.length - 1;
             playButton.textContent = audio.paused ? '▶' : '❚❚';
             playButton.setAttribute('aria-label', audio.paused ? 'Play audio part' : 'Pause audio part');
         };
+
+        const seekSentence = direction => {
+            const cues = getSentenceCues(audio);
+            const currentCueIndex = cues.reduce((index, cue, cueIndex) =>
+                cue.start <= audio.currentTime ? cueIndex : index, -1);
+            const targetCue = cues[currentCueIndex + direction];
+            if (!targetCue) return;
+            const segment = audio.listeningAudioSegment;
+            const targetTime = Math.max(segment.start, targetCue.start);
+            audio.currentTime = segment.end === null ? targetTime : Math.min(targetTime, segment.end);
+            update();
+            const result = audio.play();
+            if (result && typeof result.catch === 'function') {
+                result.catch(error => {
+                    console.error('Could not play Listening sentence:', error);
+                    root.showToast?.('Audio playback failed', 'Please try playing this sentence again.', 'error');
+                });
+            }
+        };
+        previousButton.addEventListener('click', () => seekSentence(-1));
+        nextButton.addEventListener('click', () => seekSentence(1));
 
         playButton.addEventListener('click', () => {
             if (audio.paused) {

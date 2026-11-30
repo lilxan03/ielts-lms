@@ -871,7 +871,9 @@
             const hasTime = cue.start !== null;
             const clickAttr = hasTime ? `onclick="window.seekKaraokeSentence(${index}, event)"` : '';
             const styleClass = hasTime ? 'cursor-pointer hover:bg-blue-50' : '';
-            return `<div class="karaoke-line block w-full px-1.5 py-0.5 rounded transition-all duration-200 ${styleClass}" data-karaoke-index="${index}" ${clickAttr}>${lineText}</div>`;
+            const weight = countListeningTextSyllables(cue.text);
+            const startAttr = hasTime ? `data-karaoke-start="${Number(cue.start)}"` : '';
+            return `<div class="karaoke-line block w-full px-1.5 py-0.5 rounded transition-all duration-200 ${styleClass}" data-karaoke-index="${index}" data-karaoke-weight="${weight}" ${startAttr} ${clickAttr}>${lineText}</div>`;
         }).join('')}</div>`;
     }
 

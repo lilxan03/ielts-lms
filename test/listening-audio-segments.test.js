@@ -24,11 +24,19 @@ function createAudio({ currentTime = 0, readyState = 1 } = {}) {
         pause() {
             this.paused = true;
             this.pauseCount++;
+        },
+        play() {
+            this.paused = false;
+            return Promise.resolve();
         }
     };
 }
 
-function addCustomControlSupport(audio) {
+function addCustomControlSupport(audio, cueLines = [
+    { dataset: { karaokeStart: '10', karaokeWeight: '1' } },
+    { dataset: { karaokeStart: '14', karaokeWeight: '1' } },
+    { dataset: { karaokeStart: '18', karaokeWeight: '1' } }
+]) {
     const classes = new Set();
     const createElement = tagName => {
         const elementListeners = new Map();
@@ -36,6 +44,7 @@ function addCustomControlSupport(audio) {
             tagName,
             children: [],
             attributes: {},
+            disabled: false,
             addEventListener(name, listener) {
                 const entries = elementListeners.get(name) || [];
                 entries.push(listener);
@@ -56,7 +65,10 @@ function addCustomControlSupport(audio) {
         };
     };
     audio.controls = true;
-    audio.ownerDocument = { createElement };
+    audio.ownerDocument = {
+        createElement,
+        querySelectorAll: () => cueLines
+    };
     audio.parentNode = {
         children: [audio],
         insertBefore(element, before) {
@@ -141,9 +153,16 @@ test('segmented audio controls show and seek within the selected part only', () 
     setListeningAudioSegment(audio, 10, 20);
 
     const controls = audio.parentNode.children[0];
-    const [playButton, progress, time] = controls.children;
+    const [previousButton, playButton, nextButton, progress, time] = controls.children;
     assert.equal(audio.controls, false);
     assert.equal(time.textContent, '0:00 / 0:10');
+    assert.equal(previousButton.disabled, true);
+    assert.equal(nextButton.disabled, false);
+
+    nextButton.dispatch('click');
+    assert.equal(audio.currentTime, 14);
+    previousButton.dispatch('click');
+    assert.equal(audio.currentTime, 10);
 
     progress.value = '4';
     progress.dispatch('input');
@@ -160,4 +179,19 @@ test('segmented audio controls show and seek within the selected part only', () 
     assert.equal(audio.controls, true);
     assert.equal(controls.removed, true);
     assert.equal(audio.classList.contains('hidden'), false);
+});
+
+test('sentence navigation estimates cue positions when transcript timing is unavailable', () => {
+    const audio = createAudio();
+    audio.duration = 40;
+    addCustomControlSupport(audio, [
+        { dataset: { karaokeWeight: '1' } },
+        { dataset: { karaokeWeight: '3' } }
+    ]);
+
+    setListeningAudioSegment(audio, 0, 40);
+
+    const [, , nextButton] = audio.parentNode.children[0].children;
+    nextButton.dispatch('click');
+    assert.equal(audio.currentTime, 10);
 });
