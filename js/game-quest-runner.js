@@ -148,7 +148,6 @@
             </label>`).join('');
         el('game-quest-body').innerHTML = `
             ${syllabusBannerHtml()}
-            ${bankPracticeBarHtml()}
             <p class="text-sm font-bold text-indigo-700 mb-3">${esc(b.instructions_vi)}</p>
             <article class="p-4 rounded-xl bg-white border border-slate-200 leading-relaxed text-slate-800 mb-4">${passage}</article>
             <div class="mb-4"><p class="text-xs font-black uppercase tracking-widest text-amber-700 mb-2">💎 Loot — bấm để lưu vào Vocab Bank <span id="game-loot-count" class="ml-2 text-slate-500 normal-case tracking-normal"></span></p>
@@ -165,7 +164,13 @@
         const steps = (c.steps || []).map((s, i) => `<li class="p-3 rounded-xl bg-white border border-slate-200"><p class="font-black text-slate-900">${i + 1}. ${esc(s.title)}</p><p class="text-sm text-slate-600 mt-1">${esc(s.body)}</p></li>`).join('');
         const hasPairRelations = (c.paraphrase_pairs || []).some(p => p.relation_vi || p.relation);
         const pairs = (c.paraphrase_pairs || []).map(p => `<tr><td class="p-2 border border-slate-200">${esc(p.original)}</td><td class="p-2 border border-slate-200">${esc(p.paraphrase)}</td>${hasPairRelations ? `<td class="p-2 border border-slate-200 text-xs font-bold">${esc(p.relation_vi || p.relation || 'Đồng nghĩa')}</td>` : ''}</tr>`).join('');
+        const topicCombat = Boolean(S.quest.syllabus && S.quest.syllabus.topic_combat);
+        const deepPractice = topicCombat
+            ? `<div class="p-3 rounded-xl bg-violet-50 border border-violet-200"><p class="font-black text-violet-900">40–65 phút · Thực hành theo cặp / Brainstorming</p><p class="text-sm text-violet-800 mt-1">Buổi Combat chủ đề: dùng 25 phút luyện nói theo cặp hoặc cùng lớp lập dàn ý, chưa cần làm Test Bank ở phần này.</p></div>`
+            : `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><p class="font-black text-indigo-900">40–65 phút · Deep Practice trên Test Bank</p><p class="text-sm text-indigo-800 mt-1">Sau khi hoàn thành Stage 2, mở đề liên kết bên dưới: bấm giờ làm 15 phút, sau đó dành 10 phút chữa câu sai cùng giáo viên.</p></div>${bankPracticeBarHtml()}`;
+        const pacing = `<section class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black text-slate-900 mb-3">Nhịp buổi học 90 phút</p><div class="grid sm:grid-cols-2 gap-2 text-sm"><div class="p-3 rounded-lg bg-white border"><b>00–10' · Warm-up & Fluency</b><p class="text-slate-600">Chữa nhanh lỗi cũ, đọc/nói lại nội dung quen thuộc.</p></div><div class="p-3 rounded-lg bg-white border"><b>10–25' · Briefing</b><p class="text-slate-600">Đọc/nghe Stage 1, lưu Loot và làm câu hỏi.</p></div><div class="p-3 rounded-lg bg-white border"><b>25–40' · Crafting</b><p class="text-slate-600">Giáo viên hướng dẫn kỹ thuật và thị phạm.</p></div>${deepPractice}<div class="p-3 rounded-lg bg-white border"><b>65–80' · Combat</b><p class="text-slate-600">Làm đầu ra Stage 3; giáo viên theo dõi và hỗ trợ.</p></div><div class="p-3 rounded-lg bg-white border"><b>80–90' · Feedback & Revive</b><p class="text-slate-600">Chữa mẫu, đánh dấu bài cần Revive và giao đề liên kết tiếp theo làm ở nhà.</p></div></div></section>`;
         el('game-quest-body').innerHTML = `
+            ${pacing}
             <ol class="space-y-3 mb-5">${steps}</ol>
             ${pairs ? `<p class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Paraphrasing</p><table class="w-full text-sm mb-5"><thead><tr class="bg-slate-100"><th class="p-2 border border-slate-200 text-left">Bài đọc / Câu hỏi</th><th class="p-2 border border-slate-200 text-left">Cách diễn đạt đối chiếu</th>${hasPairRelations ? '<th class="p-2 border border-slate-200 text-left">Quan hệ</th>' : ''}</tr></thead><tbody>${pairs}</tbody></table>` : ''}
             ${c.tone_note ? `<p class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sm text-sky-900 mb-5"><strong>Tone:</strong> ${esc(c.tone_note)}</p>` : ''}

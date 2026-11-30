@@ -904,6 +904,7 @@
                             chapter_label: `Tháng ${m.month} · Tuần ${s.w}`,
                             level_label: `Buổi ${s.b} (${s.mode})`,
                             session_label: `Buổi ${s.b} · Tuần ${s.w} (${s.mode})`,
+                            topic_combat: s.focus === 'Combat Output' || /\(Combat\)/i.test(s.topic),
                             lesson_content: [fluencyWarmup, s.detail, ...(s.speaking_part3_questions || [])].filter(Boolean).join(' '),
                             learning_outcome: s.learning_outcome || `${s.focus} — Đạt ≥ ${Math.round(minAcc * 100)}% bài Test Bank / Quest`
                         },
