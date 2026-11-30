@@ -1347,13 +1347,13 @@
             paraphrase: advancedParaphrase(original, i, courseKey),
             relation_vi: i % 2 ? 'Đổi cấu trúc / từ loại' : 'Paraphrase học thuật'
         }));
-        const task1 = outputMeta.tags.includes('task1');
+        const task1 = outputMeta.tags.some(t => t.startsWith('task1'));
         const speaking = outputMeta.skill === 'speaking';
         const writing = outputMeta.skill === 'writing';
         const readingOrListening = ['reading', 'listening'].includes(outputMeta.skill);
         const clinic = /clinic|debrief|feedback|review|revive|chấm chữa|rewrite/i.test(`${session.focus} ${session.topic}`);
         const assessment = Boolean(info.isBoss || assessmentOverride) || /mock|benchmark|progress test|mini-boss|graduation|đánh giá|kiểm tra/i.test(`${session.focus} ${session.topic}`);
-        const trapMechanic = info.tags.includes('task1')
+        const trapMechanic = info.tags.some(t => t.startsWith('task1'))
             ? 'For Task 1, compare like with like: check the unit, time period, baseline and comparison group before describing a rise, gap or ranking.'
             : info.skill === 'listening'
                 ? 'Identify the distractor mechanism: a speaker may correct an answer, paraphrase a choice, or mention an attractive but incomplete option. Note the final supported answer.'
@@ -1367,7 +1367,11 @@
             { title: '2. Refine precision and register', body: advancedNuanceMechanic(session, topicTag) },
             { title: '3. Calibrate the expression', body: session.b === 13 || /inversion|cleft|participle/i.test(session.topic)
                 ? 'When NOT to use inversion, cleft sentences or participle clauses: avoid them when they obscure the agent, interrupt information flow or sound more emphatic than the argument requires.'
-                : 'Check whether the phrasing is formal, cautious or emphatic, then remove any construction that overstates certainty or weakens the logical link.' }
+                : 'Check whether the phrasing is formal, cautious or emphatic, then remove any construction that overstates certainty or weakens the logical link.' },
+            ...(Number(session.b) === 15 || /peer review/i.test(`${session.focus} ${session.topic}`) ? [{
+                title: '4. Peer Review Rubric (Band 7.0+)',
+                body: 'Check 4 criteria on your partner’s draft: (1) Over-generalization (qualify absolute claims), (2) Hedging (cautious modality), (3) Logical progression (clear concession & topic links), (4) Lexical precision (natural C1 collocations).'
+            }] : [])
         ] : [
             { title: '1. Map the task and its trap', body: trapMechanic },
             { title: '2. Compare structural paraphrases', body: 'Match the claim by meaning, grammar and reference; note changes in word form, comparison target or speaker position.' },

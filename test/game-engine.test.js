@@ -484,4 +484,10 @@ test('B2/C1 Writing quests use granular task1/task2 tags and still match Writing
     const mockBank = [{ id: 'w1', title: 'Writing Sample', module: 'writing', parts: [{ title: 'Task 2', questions: [{ type: 'essay' }] }] }];
     assert.equal(G.matchBankTestsForQuest(b22, mockBank).length, 1);
     assert.equal(G.matchBankTestsForQuest(b13, mockBank).length, 1);
+    assert.match(b13.stages.COMBAT.prompt, /chart, map or process/i);
+
+    const c15 = cur.quests.find(q => q.id === 'mastery_m2_b15');
+    const peerStep = c15.stages.CRAFTING.steps.find(step => step.title === '4. Peer Review Rubric (Band 7.0+)');
+    assert.ok(peerStep, 'C1 Session 15 includes Band 7.0+ Peer Review Rubric step');
+    assert.match(peerStep.body, /Over-generalization/);
 });
