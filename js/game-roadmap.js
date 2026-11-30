@@ -14,6 +14,7 @@
 
     let cache = { tiers: [], quests: [], progress: {}, skills: {}, vocab: [], submissions: [] };
     let viewMode = 'map'; // 'map' | 'syllabus'
+    let activeCourse = 'foundation'; // 'foundation' | 'intensive' | 'mastery' | 'all'
 
     const getTestBank = () => (typeof TEST_BANK !== 'undefined' && Array.isArray(TEST_BANK) ? TEST_BANK : (window.TEST_BANK || []));
     const getSubmissions = () => (typeof SUBMISSIONS !== 'undefined' && Array.isArray(SUBMISSIONS) ? SUBMISSIONS : (window.SUBMISSIONS || []));
@@ -30,8 +31,20 @@
             window.fsGetDocs(window.fsCollection(db, window.fPath('game_tiers'))),
             window.fsGetDocs(window.fsCollection(db, window.fPath('game_quests')))
         ]);
-        const tiers = tierSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const quests = questSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const sylData = typeof SYLLABUS_DATA !== 'undefined' ? SYLLABUS_DATA : window.SYLLABUS_DATA;
+        const fromSyl = sylData && window.LMSGame && typeof window.LMSGame.buildCurriculumFromSyllabus === 'function'
+            ? window.LMSGame.buildCurriculumFromSyllabus(sylData)
+            : { tiers: [], quests: [] };
+
+        let tiers = fromSyl.tiers.length ? fromSyl.tiers : tierSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        let quests = [...fromSyl.quests];
+        const customQuests = questSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        // Merge any custom teacher-created quests that aren't the old mock placeholders
+        customQuests.forEach(cq => {
+            if (fromSyl.quests.length && ['camp_q1_daily_routine_tfng', 'camp_q2_home_life_headings', 'camp_boss_daily_life'].includes(cq.id)) return;
+            const idx = quests.findIndex(q => q.id === cq.id);
+            if (idx >= 0) quests[idx] = cq; else quests.push(cq);
+        });
         const progress = {};
         const skills = {};
         const vocab = [];
@@ -254,16 +267,24 @@
 
     function viewToggleHtml() {
         const btn = (mode, label) => `<button type="button" data-roadmap-view="${mode}" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition ${viewMode === mode ? 'bg-slate-900 text-white shadow' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${label}</button>`;
-        return `<div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs font-bold text-slate-500">Roadmap tích hợp Giáo trình (Syllabus) &amp; Ngân hàng đề</p>
-            <div class="flex gap-1.5">${btn('map', '🗺️ Bản đồ (Map)')}${btn('syllabus', '📖 Giáo trình (Syllabus)')}</div>
+        const courseBtn = (key, label) => `<button type="button" data-roadmap-course="${key}" class="px-3 py-1.5 rounded-xl text-xs font-black transition ${activeCourse === key ? 'bg-indigo-600 text-white shadow' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${label}</button>`;
+        const hasCourses = cache.tiers.some(t => t.course_key);
+        return `<div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs font-bold text-slate-500">Giáo trình chính thức (Landing Syllabus) tích hợp Ngân hàng đề</p>
+                <div class="flex gap-1.5">${btn('map', '🗺️ Bản đồ (Map)')}${btn('syllabus', '📖 Giáo trình (Syllabus)')}</div>
+            </div>
+            ${hasCourses ? `<div class="flex flex-wrap gap-1.5">${courseBtn('foundation', 'Khóa 1 · Foundation (B1: 4.5–5.5)')}${courseBtn('intensive', 'Khóa 2 · Intensive (B2: 5.5–6.5)')}${courseBtn('mastery', 'Khóa 3 · Mastery (C1: 7.0–7.5+)')}${courseBtn('all', 'Tất cả (9 Tháng)')}</div>` : ''}
         </div>`;
     }
 
     function render() {
         if (!window.LMSGame) return;
-        const road = window.LMSGame.computeRoadmap(cache.tiers, cache.quests, cache.progress);
-        const html = road.length
+        const allRoad = window.LMSGame.computeRoadmap(cache.tiers, cache.quests, cache.progress);
+        const road = activeCourse === 'all' || !allRoad.some(r => r.tier.course_key)
+            ? allRoad
+            : allRoad.filter(r => r.tier.course_key === activeCourse);
+        const html = allRoad.length
             ? reviveInboxHtml() + skillTreeHtml() + vocabBankHtml() + viewToggleHtml() + road.map(tierHtml).join('')
             : '<p class="text-center text-slate-500 py-10">Chưa có dữ liệu Game Roadmap.</p>';
         const inlineBody = document.getElementById('student-game-home-body');
@@ -328,6 +349,12 @@
         const viewBtn = event.target.closest('[data-roadmap-view]');
         if (viewBtn) {
             viewMode = viewBtn.dataset.roadmapView;
+            render();
+            return;
+        }
+        const courseBtn = event.target.closest('[data-roadmap-course]');
+        if (courseBtn) {
+            activeCourse = courseBtn.dataset.roadmapCourse;
             render();
             return;
         }

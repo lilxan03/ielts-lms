@@ -235,3 +235,18 @@ test('matchBankTestsForQuest matches real TEST_BANK parts by question type and e
     const road = G.computeRoadmap(tiers, quests, merged);
     assert.equal(road[0].quests[1].state, 'unlocked');
 });
+
+test('buildCurriculumFromSyllabus converts landing-page SYLLABUS_DATA (foundation/intensive/mastery) into Tiers and 108 Quests', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    assert.equal(cur.tiers.length, 9);
+    assert.equal(cur.quests.length, 108);
+    assert.equal(cur.tiers[0].cefr, 'B1');
+    assert.equal(cur.tiers[3].cefr, 'B2');
+    assert.equal(cur.tiers[6].cefr, 'C1');
+    const b7 = cur.quests.find(q => q.id === 'foundation_m1_b7');
+    assert.ok(b7);
+    assert.ok(b7.question_type_tags.includes('tfng'));
+    const b12 = cur.quests.find(q => q.id === 'foundation_m1_b12');
+    assert.equal(b12.is_boss_fight, true);
+});

@@ -28,8 +28,18 @@
             window.fsGetDocs(window.fsCollection(db, window.fPath('game_quests'))),
             window.fsGetDocs(window.fsCollection(db, window.fPath('game_submissions')))
         ]);
-        gmState.tiers = tierSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.order - b.order);
-        gmState.quests = questSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.order - b.order);
+        const sylData = typeof SYLLABUS_DATA !== 'undefined' ? SYLLABUS_DATA : window.SYLLABUS_DATA;
+        const fromSyl = sylData && G() && typeof G().buildCurriculumFromSyllabus === 'function'
+            ? G().buildCurriculumFromSyllabus(sylData)
+            : { tiers: [], quests: [] };
+        gmState.tiers = (fromSyl.tiers.length ? fromSyl.tiers : tierSnap.docs.map(d => ({ id: d.id, ...d.data() }))).sort((a, b) => a.order - b.order);
+        const mergedQuests = [...fromSyl.quests];
+        questSnap.docs.map(d => ({ id: d.id, ...d.data() })).forEach(cq => {
+            if (fromSyl.quests.length && ['camp_q1_daily_routine_tfng', 'camp_q2_home_life_headings', 'camp_boss_daily_life'].includes(cq.id)) return;
+            const idx = mergedQuests.findIndex(q => q.id === cq.id);
+            if (idx >= 0) mergedQuests[idx] = cq; else mergedQuests.push(cq);
+        });
+        gmState.quests = mergedQuests.sort((a, b) => a.order - b.order);
         gmState.submissions = subSnap.docs.map(d => ({ id: d.id, ...d.data() }))
             .sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
 

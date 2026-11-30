@@ -544,7 +544,147 @@
         return out;
     }
 
+    function inferSessionMeta(session) {
+        const text = `${session.focus || ''} ${session.topic || ''} ${session.detail || ''}`.toLowerCase();
+        let skill = 'reading';
+        if (/listening|nghe|dictation|part\s*[1-4]/i.test(text) && !/reading|passage/i.test(session.focus || '')) skill = 'listening';
+        else if (/writing|task\s*[12]|essay|biểu đồ|line\/bar/i.test(session.focus || '')) skill = 'writing';
+        else if (/speaking/i.test(session.focus || '')) skill = 'speaking';
+
+        const tags = [];
+        if (/true\s*\/\s*false|tfng/i.test(text)) tags.push('tfng');
+        if (/yes\s*\/\s*no|ynng/i.test(text)) tags.push('ynng');
+        if (/matching headings|headings/i.test(text)) tags.push('matching_headings');
+        if (/matching info|matching features|kéo thả thông tin/i.test(text)) tags.push('matching_info');
+        if (/map\s*labelling|map grid|map hotspots/i.test(text)) tags.push('map_labelling_grid');
+        if (/multiple choice|mcq|pick\s*2/i.test(text)) tags.push('mcq');
+        if (/gap-?fill|completion|form fill|note fill|summary|diagram|flowchart/i.test(text)) tags.push('fill_blanks');
+        if (/task\s*1|dynamic|static|process|map/i.test(text) && skill === 'writing') tags.push('task1');
+        if (/task\s*2|opinion|discussion|essay/i.test(text)) tags.push('task2_opinion');
+        if (/speaking part\s*1/i.test(text)) tags.push('speaking_part1');
+        if (/speaking part\s*2/i.test(text)) tags.push('speaking_part2');
+        if (/speaking part\s*3/i.test(text)) tags.push('speaking_part3');
+        if (!tags.length) tags.push(skill === 'listening' ? 'fill_blanks' : skill === 'writing' ? 'task2_opinion' : skill === 'speaking' ? 'speaking_part2' : 'tfng');
+
+        const isBoss = (session.b % 12 === 0) || /kiểm tra|mock exam|progress test|đánh giá đầu ra|final/i.test(`${session.focus || ''} ${session.topic || ''}`);
+        return { skill, tags, isBoss };
+    }
+
+    /**
+     * Converts the landing-page SYLLABUS_DATA (foundation/intensive/mastery) into
+     * Gamified LMS Tiers (Chapters/Months) and Quests (Sessions 1..36).
+     */
+    function buildCurriculumFromSyllabus(syllabusData) {
+        if (!syllabusData || typeof syllabusData !== 'object') return { tiers: [], quests: [] };
+        const COURSE_META = {
+            foundation: { orderBase: 0, cefr: 'B1', band: [4.5, 5.5], contexts: ['personal', 'daily_life'] },
+            intensive: { orderBase: 3, cefr: 'B2', band: [5.5, 6.5], contexts: ['social', 'work'] },
+            mastery: { orderBase: 6, cefr: 'C1', band: [6.5, 7.5], contexts: ['academic', 'abstract'] }
+        };
+        const tiers = [];
+        const quests = [];
+        let prevTierId = null;
+
+        ['foundation', 'intensive', 'mastery'].forEach(courseKey => {
+            const course = syllabusData[courseKey];
+            if (!course || !Array.isArray(course.months)) return;
+            const meta = COURSE_META[courseKey];
+
+            course.months.forEach(m => {
+                const tierId = `${courseKey}_m${m.month}`;
+                const order = meta.orderBase + m.month;
+                tiers.push({
+                    id: tierId,
+                    order,
+                    course_key: courseKey,
+                    course_title: course.title,
+                    course_badge: course.badge,
+                    cefr: meta.cefr,
+                    name: `Tháng ${m.month}`,
+                    chapter_label: `${courseKey.toUpperCase()} (${meta.cefr}) · Tháng ${m.month}`,
+                    band_range: meta.band,
+                    contexts: meta.contexts,
+                    unlock_rules: prevTierId
+                        ? { type: 'boss_fight_passed', tier_id: prevTierId, min_accuracy: 0.6 }
+                        : { type: 'none' },
+                    syllabus_summary: m.title,
+                    exit_goal: m.goal
+                });
+
+                let prevQuestId = null;
+                (m.sessions || []).forEach(s => {
+                    const qid = `${tierId}_b${s.b}`;
+                    const info = inferSessionMeta(s);
+                    const minAcc = info.isBoss ? 0.7 : 0.6;
+                    quests.push({
+                        id: qid,
+                        tier_id: tierId,
+                        order: s.b,
+                        title: s.topic,
+                        topic_tag: s.topic,
+                        question_type_tags: info.tags,
+                        is_side_quest: false,
+                        is_boss_fight: info.isBoss,
+                        unlock_condition: prevQuestId
+                            ? { type: 'previous_quest', quest_id: prevQuestId, min_accuracy: minAcc }
+                            : { type: 'none' },
+                        syllabus: {
+                            course_key: courseKey,
+                            chapter_label: `Tháng ${m.month} · Tuần ${s.w}`,
+                            level_label: `Buổi ${s.b} (${s.mode})`,
+                            session_label: `Buổi ${s.b} · Tuần ${s.w} (${s.mode})`,
+                            lesson_content: s.detail,
+                            learning_outcome: `${s.focus} — Đạt ≥ ${Math.round(minAcc * 100)}% bài Test Bank / Quest`
+                        },
+                        bank_requirement: { skill: info.skill, question_types: info.tags, min_accuracy: minAcc },
+                        stages: {
+                            BRIEFING: {
+                                skill: info.skill === 'writing' || info.skill === 'speaking' ? 'reading' : info.skill,
+                                question_type: info.tags[0],
+                                instructions_vi: `Buổi ${s.b}: ${s.detail}`,
+                                passage: `Chủ đề buổi học: ${s.topic}. ${s.detail}`,
+                                questions: [
+                                    { id: 1, text: `Mục tiêu chính của buổi học là: ${s.topic}`, answer: 'TRUE' },
+                                    { id: 2, text: `Buổi học này thuộc hình thức ${s.mode}.`, answer: 'TRUE' }
+                                ],
+                                loot_candidates: [
+                                    { text: s.topic, hint: 'Chủ đề trọng tâm' },
+                                    { text: s.focus, hint: 'Kỹ năng chính' },
+                                    { text: info.tags[0], hint: 'Dạng bài IELTS' },
+                                    { text: `${meta.cefr} target`, hint: 'Mục tiêu band' },
+                                    { text: `Buổi ${s.b}`, hint: 'Tiến độ giáo trình' }
+                                ]
+                            },
+                            CRAFTING: {
+                                steps: [
+                                    { title: s.topic, body: s.detail },
+                                    { title: 'Thực hành trên Test Bank', body: `Mở đề ${info.skill.toUpperCase()} (${info.tags.join(', ')}) từ Ngân hàng đề để luyện trực tiếp.` }
+                                ],
+                                paraphrase_pairs: [],
+                                tone_note: s.focus
+                            },
+                            COMBAT: {
+                                skill: 'writing',
+                                task: info.tags.includes('task1') ? 'task1' : 'task2_opinion',
+                                instructions_vi: `Tổng kết Buổi ${s.b}: viết đoạn ngắn (≥ 60 từ) hoặc hoàn thành bài tập Test Bank liên kết.`,
+                                prompt: `Tóm tắt kiến thức & viết ví dụ ứng dụng cho chủ đề: ${s.topic} (${s.detail})`,
+                                min_words: 60,
+                                min_loot_used: 3
+                            }
+                        }
+                    });
+                    prevQuestId = qid;
+                });
+
+                prevTierId = tierId;
+            });
+        });
+
+        return { tiers, quests };
+    }
+
     return Object.freeze({
+        inferSessionMeta, buildCurriculumFromSyllabus,
         extractPartQuestionTypes, matchBankTestsForQuest, parseSubmissionAccuracy,
         evaluateBankProgressForQuest, mergeBankSubmissionsIntoProgress,
         buildReviveResubmission, applyTeacherDecision, computePlayerAnalytics,
