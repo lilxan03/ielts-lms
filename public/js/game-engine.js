@@ -590,7 +590,8 @@
         if (!tags.length) tags.push(skill === 'listening' ? 'fill_blanks' : skill === 'writing' ? 'task2_opinion' : skill === 'speaking' ? 'speaking_part2' : 'tfng');
 
         const isErrorClinic = /error clinic|buff cuối/i.test(`${session.focus || ''} ${session.topic || ''}`);
-        const isBoss = !isErrorClinic && ((session.b % 12 === 0) || /mini-boss|final boss|kiểm tra|mock exam|progress test|đánh giá đầu ra/i.test(`${session.focus || ''} ${session.topic || ''}`));
+        const inferredBoss = !isErrorClinic && ((session.b % 12 === 0) || /mini-boss|final boss|kiểm tra|mock exam|progress test|đánh giá đầu ra/i.test(`${session.focus || ''} ${session.topic || ''}`));
+        const isBoss = typeof session.is_boss_fight === 'boolean' ? session.is_boss_fight : inferredBoss;
         return { skill, tags, isBoss };
     }
 

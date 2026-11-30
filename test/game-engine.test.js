@@ -406,3 +406,27 @@ test('C1 Mastery: masteredSkills (8.0+) auto-clears non-boss Reading/Listening q
     if (readingQ) assert.equal(readingQ.auto_cleared, true);
     assert.equal(bossQ.auto_cleared, false);
 });
+
+test('C1 graduation uses one L/R/W Boss Fight followed by a non-boss Speaking closeout', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const monthThree = syllabus.mastery.months.find(month => month.month === 3);
+    const session35 = monthThree.sessions.find(session => session.b === 35);
+    const session36 = monthThree.sessions.find(session => session.b === 36);
+    assert.match(session35.focus, /L \+ R \+ W/);
+    assert.match(session36.focus, /Graduation Speaking Exam/);
+    assert.match(session36.detail, /Skill Tree/);
+
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    const graduationExam = cur.quests.find(quest => quest.id === 'mastery_m3_b35');
+    const speakingCloseout = cur.quests.find(quest => quest.id === 'mastery_m3_b36');
+    assert.equal(graduationExam.is_boss_fight, true);
+    assert.equal(speakingCloseout.is_boss_fight, false);
+
+    const road = G.computeRoadmap(cur.tiers, cur.quests, {}, ['mastery_m3'], ['reading', 'listening']);
+    const month = road.find(entry => entry.tier.id === 'mastery_m3');
+    const readQuest = month.quests.find(item => item.quest.bank_requirement.skill === 'reading' && !item.quest.is_boss_fight);
+    const listenQuest = month.quests.find(item => item.quest.bank_requirement.skill === 'listening' && !item.quest.is_boss_fight);
+    assert.equal(readQuest.auto_cleared, true);
+    assert.equal(listenQuest.auto_cleared, true);
+    assert.equal(month.quests.find(item => item.quest.id === graduationExam.id).auto_cleared, false);
+});

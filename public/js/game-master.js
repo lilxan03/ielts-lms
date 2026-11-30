@@ -173,7 +173,7 @@
             const mSkills = Array.isArray(stMeta.mastered_skills_8plus) ? stMeta.mastered_skills_8plus : [];
             const skillSkipBtns = ['reading', 'listening'].map(sk => {
                 const on = mSkills.includes(sk);
-                return `<button type="button" data-gm-skip-uid="${esc(st.uid)}" data-gm-skip-skill="${sk}" class="px-2 py-1 rounded-lg text-[10px] font-black border ${on ? 'bg-cyan-100 border-cyan-300 text-cyan-800' : 'bg-white border-slate-200 text-slate-500 hover:bg-cyan-50'}">${on ? '⚡' : '+'} 8.0+ ${sk[0].toUpperCase()}</button>`;
+                return `<button type="button" data-gm-skip-uid="${esc(st.uid)}" data-gm-skip-skill="${sk}" title="${on ? 'Tắt' : 'Bật'} Auto-clear ${sk} cho học viên đã xác nhận Band 8.0+" aria-label="${on ? 'Tắt' : 'Bật'} Auto-clear ${sk} Band 8.0+" aria-pressed="${on}" class="px-2 py-1 rounded-lg text-[10px] font-black border ${on ? 'bg-cyan-100 border-cyan-300 text-cyan-800' : 'bg-white border-slate-200 text-slate-500 hover:bg-cyan-50'}">${on ? '⚡' : '+'} 8.0+ ${sk[0].toUpperCase()}</button>`;
             }).join('');
             const bypassBtns = `
                 <button type="button" data-gm-unlock-uid="${esc(st.uid)}" data-gm-unlock-tier="intensive_m1" title="Mở thẳng B2 Tháng 1 cho học viên đã đạt Placement Band 5.5+" aria-label="${hasB2 ? 'Tắt Placement Bypass B2 Tháng 1' : 'Mở B2 Tháng 1 cho học viên đạt Placement Band 5.5+'}" class="px-2 py-1 rounded-lg text-[11px] font-black border ${hasB2 ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50'}">${hasB2 ? '✔ B2 M1 đã mở' : '🎯 Mở B2 M1 (≥5.5)'}</button>
@@ -199,7 +199,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-[11px] font-black uppercase tracking-widest text-slate-500">
-                        <tr><th class="p-3">Học viên</th><th class="p-3">Quests xong</th><th class="p-3">Boss Pass</th><th class="p-3">Điểm nghẽn (Skill Tree)</th><th class="p-3">Character Build</th><th class="p-3">Placement Bypass (B2 ≥5.5)</th></tr>
+                        <tr><th class="p-3">Học viên</th><th class="p-3">Quests xong</th><th class="p-3">Boss Pass</th><th class="p-3">Điểm nghẽn (Skill Tree)</th><th class="p-3">Character Build</th><th class="p-3">Placement / Auto-clear</th></tr>
                     </thead>
                     <tbody>${rows}</tbody>
                 </table>
