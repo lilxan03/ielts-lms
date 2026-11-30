@@ -3,7 +3,7 @@ const test = require('node:test');
 const { SEGMENT_STARTS, buildSegmentedParts } = require('../scripts/migrate-listening-audio-segments.js');
 
 test('all targeted Listening tests have four increasing segment start times', () => {
-    assert.equal(Object.keys(SEGMENT_STARTS).length, 31);
+    assert.equal(Object.keys(SEGMENT_STARTS).length, 37);
     for (const [id, starts] of Object.entries(SEGMENT_STARTS)) {
         assert.equal(starts.length, 4, id);
         assert.equal(starts[0], 0, id);
@@ -20,8 +20,8 @@ test('segment migration preserves part content and makes the last segment open-e
         audioEndSeconds: 9999
     }));
 
-    const parts = buildSegmentedParts('orig_vol3_listening_test1', sourceParts);
-    const starts = SEGMENT_STARTS.orig_vol3_listening_test1;
+    const parts = buildSegmentedParts('vol6_listening_test1', sourceParts);
+    const starts = SEGMENT_STARTS.vol6_listening_test1;
 
     assert.deepEqual(parts.map(part => part.audioStartSeconds), starts);
     assert.deepEqual(parts.map(part => part.audioEndSeconds), [starts[1], starts[2], starts[3], undefined]);

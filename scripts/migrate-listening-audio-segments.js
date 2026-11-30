@@ -4,6 +4,12 @@ const fs = require('node:fs');
 const { findServiceAccountPath } = require('./import-test');
 
 const SEGMENT_STARTS = Object.freeze({
+  vol6_listening_test1: [0, 397, 703, 1043],
+  vol6_listening_test2: [0, 392, 706, 1059],
+  vol6_listening_test3: [0, 440, 763, 1124],
+  vol6_listening_test4: [0, 413, 779, 1133],
+  vol6_listening_test5: [0, 389, 706, 1024],
+  vol6_listening_test6: [0, 391, 715, 1058],
   orig_vol3_listening_test1: [0, 441.92, 834.43, 1235.78],
   orig_vol3_listening_test2: [0, 413.17, 876.89, 1245.94],
   orig_vol3_listening_test3: [0, 431.86, 802.74, 1123.54],

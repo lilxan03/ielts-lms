@@ -28,6 +28,48 @@ function createAudio({ currentTime = 0, readyState = 1 } = {}) {
     };
 }
 
+function addCustomControlSupport(audio) {
+    const classes = new Set();
+    const createElement = tagName => {
+        const elementListeners = new Map();
+        return {
+            tagName,
+            children: [],
+            attributes: {},
+            addEventListener(name, listener) {
+                const entries = elementListeners.get(name) || [];
+                entries.push(listener);
+                elementListeners.set(name, entries);
+            },
+            dispatch(name) {
+                for (const listener of elementListeners.get(name) || []) listener();
+            },
+            append(...children) {
+                this.children.push(...children);
+            },
+            setAttribute(name, value) {
+                this.attributes[name] = value;
+            },
+            remove() {
+                this.removed = true;
+            }
+        };
+    };
+    audio.controls = true;
+    audio.ownerDocument = { createElement };
+    audio.parentNode = {
+        children: [audio],
+        insertBefore(element, before) {
+            this.children.splice(this.children.indexOf(before), 0, element);
+        }
+    };
+    audio.classList = {
+        contains: name => classes.has(name),
+        add: name => classes.add(name),
+        remove: name => classes.delete(name)
+    };
+}
+
 test('switching a full-track audio to another part seeks to its start', () => {
     const audio = createAudio({ currentTime: 12 });
 
@@ -89,4 +131,33 @@ test('the final part can play to the natural end of the source audio', () => {
     audio.dispatch('timeupdate');
     assert.equal(audio.currentTime, 500);
     assert.equal(audio.pauseCount, 0);
+});
+
+test('segmented audio controls show and seek within the selected part only', () => {
+    const audio = createAudio();
+    audio.duration = 90;
+    addCustomControlSupport(audio);
+
+    setListeningAudioSegment(audio, 10, 20);
+
+    const controls = audio.parentNode.children[0];
+    const [playButton, progress, time] = controls.children;
+    assert.equal(audio.controls, false);
+    assert.equal(time.textContent, '0:00 / 0:10');
+
+    progress.value = '4';
+    progress.dispatch('input');
+    assert.equal(audio.currentTime, 14);
+
+    audio.currentTime = 16;
+    audio.dispatch('timeupdate');
+    assert.equal(progress.max, '10');
+    assert.equal(progress.value, '6');
+    assert.equal(time.textContent, '0:06 / 0:10');
+    assert.equal(playButton.attributes['aria-label'], 'Pause audio part');
+
+    setListeningAudioSegment(audio);
+    assert.equal(audio.controls, true);
+    assert.equal(controls.removed, true);
+    assert.equal(audio.classList.contains('hidden'), false);
 });
