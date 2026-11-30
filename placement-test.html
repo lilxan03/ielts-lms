@@ -3,66 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thi Thử IELTS Đầu Vào Miễn Phí (Mini Placement Test) | IELTS W KHANH</title>
-  <meta name="description" content="Làm bài kiểm tra trình độ IELTS miễn phí trong 5 phút, chấm điểm tự động, dự đoán Band điểm và nhận lộ trình học B1/B2/C1 phù hợp." />
-  <meta property="og:title" content="Thi Thử IELTS Đầu Vào Miễn Phí | IELTS W KHANH" />
-  <meta property="og:description" content="Kiểm tra nhanh năng lực Reading & Grammar/Vocab chuẩn IELTS, nhận kết quả Band điểm ngay lập tức." />
+  <title>Test Đầu Vào IELTS Thích Ứng (Duolingo-Style) | IELTS W KHANH</title>
+  <meta name="description" content="Bài test đầu vào IELTS thích ứng thông minh (Adaptive Test) phân loại chính xác trình độ B1 / B2 / C1 trong 3–5 phút, kèm phân tích 4 kỹ năng nền tảng." />
+  <meta property="og:title" content="Test Đầu Vào IELTS Thích Ứng | IELTS W KHANH" />
+  <meta property="og:description" content="Hệ thống câu hỏi tự điều chỉnh độ khó theo từng câu trả lời, phân loại chính xác lộ trình B1 Foundation, B2 Intensive hoặc C1 Mastery." />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
-    .wrap { max-width: 820px; margin: 0 auto; padding: 28px 18px 60px; }
-    .hero { background: linear-gradient(135deg, #1e3a8a, #0f172a); border: 1px solid #334155; border-radius: 16px; padding: 24px; margin-bottom: 22px; }
-    .hero h1 { font-size: 24px; color: #fff; margin-bottom: 8px; }
-    .hero p { font-size: 14px; color: #cbd5e1; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; margin-bottom: 18px; }
-    .card h2 { font-size: 16px; color: #38bdf8; margin-bottom: 10px; }
-    .passage { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; font-size: 14px; color: #cbd5e1; margin-bottom: 14px; }
-    .q-item { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
-    .q-item:last-child { border-bottom: none; margin-bottom: 0; }
-    .q-title { font-size: 14px; font-weight: 600; color: #f8fafc; margin-bottom: 8px; }
-    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
-    .opt { background: #0f172a; border: 1px solid #475569; border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-    .opt:hover { border-color: #38bdf8; }
-    .btn { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 12px 22px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; }
-    .btn:hover { background: #1d4ed8; }
-    .result { display: none; background: linear-gradient(135deg, #064e3b, #0f172a); border: 1px solid #10b981; border-radius: 14px; padding: 22px; margin-top: 20px; }
-    .band { font-size: 34px; font-weight: 800; color: #34d399; margin: 6px 0; }
-    .lead-form { margin-top: 16px; display: grid; gap: 10px; }
-    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 26px 18px 64px; }
     .back { display: inline-block; color: #94a3b8; font-size: 13px; text-decoration: none; margin-bottom: 12px; }
     .back:hover { color: #fff; }
+    .hero { background: linear-gradient(135deg, #1e3a8a, #0f172a); border: 1px solid #334155; border-radius: 16px; padding: 22px 24px; margin-bottom: 20px; }
+    .hero-badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; background: rgba(56, 189, 248, .15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, .35); border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+    .hero h1 { font-size: 23px; color: #fff; margin-bottom: 6px; }
+    .hero p { font-size: 14px; color: #cbd5e1; }
+
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+    .progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 13px; color: #cbd5e1; }
+    .progress-track { width: 100%; height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid #334155; margin-bottom: 18px; }
+    .progress-fill { height: 100%; width: 8%; background: linear-gradient(90deg, #22c55e, #38bdf8); border-radius: 999px; transition: width .3s ease; }
+
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #0f172a; border: 1px solid #334155; color: #94a3b8; }
+    .pill-domain { color: #38bdf8; border-color: rgba(56, 189, 248, .35); }
+    .pill-cefr { color: #fbbf24; border-color: rgba(251, 191, 36, .35); }
+
+    .passage { background: #0f172a; border-left: 3px solid #38bdf8; border-radius: 8px; padding: 14px 16px; font-size: 14px; color: #e2e8f0; margin-bottom: 16px; }
+    .q-title { font-size: 17px; font-weight: 700; color: #f8fafc; margin-bottom: 16px; }
+    .opts { display: grid; gap: 10px; }
+    .opt-btn { width: 100%; text-align: left; background: #0f172a; border: 2px solid #334155; color: #e2e8f0; border-radius: 12px; padding: 13px 16px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .15s ease; display: flex; align-items: center; gap: 10px; }
+    .opt-btn:hover:not(:disabled) { border-color: #38bdf8; background: #162238; }
+    .opt-btn.selected { border-color: #38bdf8; background: rgba(56, 189, 248, .12); color: #fff; }
+    .opt-btn.correct { border-color: #10b981; background: rgba(16, 185, 129, .16); color: #a7f3d0; }
+    .opt-btn.wrong { border-color: #f43f5e; background: rgba(244, 63, 94, .16); color: #fecdd3; }
+    .opt-btn:disabled { cursor: default; }
+    .opt-key { width: 24px; height: 24px; border-radius: 6px; background: #1e293b; border: 1px solid #475569; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+
+    .feedback-banner { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 14px; }
+    .feedback-banner.ok { background: rgba(16, 185, 129, .14); border: 1px solid #10b981; color: #a7f3d0; }
+    .feedback-banner.err { background: rgba(244, 63, 94, .14); border: 1px solid #f43f5e; color: #fecdd3; }
+
+    .actions-row { margin-top: 18px; display: flex; gap: 10px; }
+    .btn { background: #2563eb; color: #fff; border: none; border-radius: 12px; padding: 13px 22px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; transition: background .15s ease; }
+    .btn:hover:not(:disabled) { background: #1d4ed8; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-next { background: #10b981; color: #052e16; display: none; }
+    .btn-next:hover:not(:disabled) { background: #059669; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid #475569; color: #cbd5e1; width: auto; padding: 10px 16px; font-size: 13px; }
+    .btn-outline:hover { background: #334155; color: #fff; }
+
+    .result { display: none; background: linear-gradient(135deg, #064e3b, #0f172a); border: 1px solid #10b981; border-radius: 16px; padding: 24px; }
+    .band { font-size: 34px; font-weight: 800; color: #34d399; margin: 6px 0; }
+    .rec-box { background: rgba(15, 23, 42, .75); border: 1px solid #334155; border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+    .domain-grid { display: grid; gap: 10px; margin: 16px 0; }
+    .domain-item { background: rgba(15, 23, 42, .65); border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; }
+    .domain-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .domain-bar { height: 7px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+    .domain-bar-fill { height: 100%; background: #38bdf8; border-radius: 999px; }
+
+    .cta-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 18px; }
+    .link-btn { display: inline-block; text-decoration: none; background: #38bdf8; color: #0f172a; font-weight: 800; font-size: 13px; padding: 10px 16px; border-radius: 10px; }
+    .link-btn:hover { background: #7dd3fc; }
+
+    .review-list { margin-top: 14px; display: none; gap: 10px; }
+    .review-item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 13px; }
+    .lead-form { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(148, 163, 184, .25); display: grid; gap: 10px; }
+    input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
   </style>
 </head>
 <body>
   <main class="wrap">
     <a class="back" href="/">← Quay lại trang chủ IELTS W KHANH</a>
     <header class="hero">
-      <h1>Thi Thử IELTS Đầu Vào Miễn Phí (5 Phút)</h1>
-      <p>Không cần đăng nhập • Chấm điểm tự động • Dự đoán Band điểm & gợi ý lớp B1 / B2 / C1 phù hợp.</p>
+      <span class="hero-badge">⚡ Adaptive Placement Test (Duolingo-Style)</span>
+      <h1>Kiểm Tra Trình Độ Đầu Vào Thông Minh (8–12 Câu)</h1>
+      <p>Độ khó tự động điều chỉnh theo từng câu trả lời của bạn để định vị chính xác lớp <strong>B1 Foundation</strong>, <strong>B2 Intensive</strong> hoặc <strong>C1 Mastery</strong>.</p>
     </header>
 
-    <section class="card">
-      <h2>Phần 1: Mini Reading (5 câu)</h2>
-      <div class="passage">
-        Urban vertical farms use controlled indoor lighting and hydroponic systems to grow leafy greens year-round. Because water is recirculated in a closed loop, these farms consume up to 90% less water than conventional open-field agriculture. However, high electricity costs for LED lighting remain a major barrier for growing staple crops such as wheat or rice indoors.
+    <section class="card" id="quiz-card">
+      <div class="progress-row">
+        <span id="progress-text">Câu 1 / tối đa 12</span>
+        <span id="adaptive-status">Đang hiệu chỉnh trình độ...</span>
       </div>
-      <div id="reading-qs"></div>
-    </section>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
 
-    <section class="card">
-      <h2>Phần 2: Grammar & Academic Vocabulary (5 câu)</h2>
-      <div id="gv-qs"></div>
-    </section>
+      <div class="meta-pills">
+        <span class="pill pill-domain" id="q-domain">Đọc hiểu &amp; Suy luận</span>
+        <span class="pill pill-cefr" id="q-cefr">Mức B2</span>
+      </div>
 
-    <button class="btn" id="submit-btn">Nộp bài & Xem Band điểm ngay</button>
+      <div class="passage" id="q-passage" style="display:none;"></div>
+      <div class="q-title" id="q-prompt"></div>
+      <div class="opts" id="q-opts"></div>
+
+      <div class="feedback-banner" id="feedback-banner"></div>
+
+      <div class="actions-row">
+        <button type="button" class="btn" id="check-btn" disabled>Kiểm tra đáp án</button>
+        <button type="button" class="btn btn-next" id="next-btn">Tiếp tục →</button>
+      </div>
+    </section>
 
     <section class="result" id="result-box">
-      <div style="font-size:13px;color:#a7f3d0;font-weight:700;">KẾT QUẢ ĐÁNH GIÁ SƠ BỘ</div>
+      <div style="font-size:12px;color:#a7f3d0;font-weight:800;letter-spacing:.04em;">KẾT QUẢ ĐỊNH VỊ TRÌNH ĐỘ (ADAPTIVE CAT)</div>
       <div class="band" id="band-text">Band 6.0</div>
-      <p id="score-detail" style="font-size:14px;color:#e2e8f0;margin-bottom:8px;"></p>
-      <p id="class-rec" style="font-size:14px;color:#fde047;font-weight:600;"></p>
+      <p id="score-detail" style="font-size:14px;color:#e2e8f0;"></p>
+
+      <div class="rec-box">
+        <div id="class-rec" style="font-size:15px;color:#fde047;font-weight:800;margin-bottom:4px;"></div>
+        <div id="diagnostic-note" style="font-size:13px;color:#cbd5e1;"></div>
+      </div>
+
+      <div class="domain-grid" id="domain-grid"></div>
+
+      <div class="cta-links">
+        <a href="/ielts-syllabus.html" id="syllabus-link" class="link-btn">Xem Syllabus lộ trình phù hợp →</a>
+        <button type="button" class="btn btn-outline" id="toggle-review-btn">Xem lại chi tiết từng câu</button>
+        <button type="button" class="btn btn-outline" id="restart-btn">Làm lại bài test</button>
+      </div>
+
+      <div class="review-list" id="review-list"></div>
+
       <form class="lead-form" id="lead-form">
-        <div style="font-size:13px;font-weight:700;color:#fff;margin-top:6px;">Đăng ký nhận lộ trình chi tiết & tư vấn 1-1 miễn phí:</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;">Đăng ký nhận lộ trình chi tiết &amp; tư vấn 1-1 miễn phí:</div>
         <input type="text" id="lead-name" placeholder="Họ và tên của bạn" required />
         <input type="tel" id="lead-phone" placeholder="Số điện thoại / Zalo" required />
         <input type="text" id="lead-target" placeholder="Band mục tiêu (ví dụ: 6.5 hoặc 7.5)" />
@@ -72,62 +137,180 @@
     </section>
   </main>
 
+  <script src="js/placement-engine.js"></script>
   <script src="js/lead-capture.js"></script>
   <script>
-    const QS = [
-      { sec: 'reading-qs', q: '1. Vertical farms grow crops indoors throughout the entire year.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], ans: 'TRUE', exp: 'Đoạn văn nêu rõ "grow leafy greens year-round" (trồng quanh năm).' },
-      { sec: 'reading-qs', q: '2. Vertical farms use more water than traditional outdoor farming.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], ans: 'FALSE', exp: 'Đoạn văn nêu "consume up to 90% less water than conventional open-field agriculture" (tiêu thụ ít hơn tới 90% nước).' },
-      { sec: 'reading-qs', q: '3. Most vertical farms are located in European cities.', opts: ['TRUE', 'FALSE', 'NOT GIVEN'], ans: 'NOT GIVEN', exp: 'Bài đọc hoàn toàn không nhắc tới khu vực châu Âu.' },
-      { sec: 'reading-qs', q: '4. High electricity costs make it difficult to grow ____ indoors.', opts: ['leafy greens', 'staple crops', 'hydroponic systems'], ans: 'staple crops', exp: 'Đoạn văn nêu "high electricity costs... remain a major barrier for growing staple crops".' },
-      { sec: 'reading-qs', q: '5. The word "consume" in the passage is closest in meaning to:', opts: ['use', 'waste', 'produce'], ans: 'use', exp: '"Consume" = tiêu thụ / sử dụng (use).' },
-      { sec: 'gv-qs', q: '6. ____ the high initial cost, renewable energy is expanding rapidly.', opts: ['Although', 'Despite', 'However'], ans: 'Despite', exp: 'Sau chỗ trống là cụm danh từ "the high initial cost" nên dùng giới từ "Despite".' },
-      { sec: 'gv-qs', q: '7. The report ____ by the research team last month.', opts: ['published', 'was published', 'has publishing'], ans: 'was published', exp: 'Câu bị động ở thì quá khứ đơn ("last month" + "by the research team").' },
-      { sec: 'gv-qs', q: '8. A sharp ____ in global temperatures was recorded.', opts: ['increase', 'increasing', 'increased'], ans: 'increase', exp: 'Sau mạo từ "A" và tính từ "sharp" cần một danh từ ("increase").' },
-      { sec: 'gv-qs', q: '9. Students ____ attend classes regularly tend to achieve higher scores.', opts: ['which', 'who', 'whom'], ans: 'who', exp: 'Đại từ quan hệ làm chủ ngữ chỉ người ("Students") cho động từ "attend" là "who".' },
-      { sec: 'gv-qs', q: '10. Choose the best academic synonym for "important":', opts: ['crucial', 'tiny', 'temporary'], ans: 'crucial', exp: '"Crucial" = thiết yếu, cực kỳ quan trọng (từ vựng học thuật Band 7.0+).' },
-    ];
-
-    QS.forEach((item, idx) => {
-      const el = document.createElement('div');
-      el.className = 'q-item';
-      el.id = `q-card-${idx}`;
-      el.innerHTML = `<div class="q-title">${item.q}</div><div class="opts">${item.opts.map(o => `<label class="opt"><input type="radio" name="q${idx}" value="${o}"> ${o}</label>`).join('')}</div><div id="q-exp-${idx}" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;"></div>`;
-      document.getElementById(item.sec).appendChild(el);
-    });
-
+    const PE = window.PlacementEngine;
+    let session = PE.createPlacementSession();
+    let currentItem = PE.selectNextItem(session);
+    let selectedOption = null;
     let lastPlacementResult = null;
 
-    document.getElementById('submit-btn').onclick = () => {
-      let score = 0;
-      QS.forEach((item, idx) => {
-        const sel = document.querySelector(`input[name="q${idx}"]:checked`);
-        const isCorrect = Boolean(sel && sel.value === item.ans);
-        if (isCorrect) score++;
-        const expEl = document.getElementById(`q-exp-${idx}`);
-        if (expEl) {
-          expEl.style.display = 'block';
-          expEl.style.background = isCorrect ? 'rgba(16, 185, 129, 0.14)' : 'rgba(244, 63, 94, 0.14)';
-          expEl.style.border = isCorrect ? '1px solid #10b981' : '1px solid #f43f5e';
-          expEl.style.color = isCorrect ? '#a7f3d0' : '#fecdd3';
-          const userChoice = sel ? sel.value : 'Chưa chọn';
-          expEl.innerHTML = isCorrect
-            ? `<strong>✓ Chính xác (${item.ans}):</strong> ${item.exp}`
-            : `<strong>✗ Bạn chọn: ${userChoice} • Đáp án đúng: ${item.ans}.</strong> ${item.exp}`;
-        }
+    const quizCard = document.getElementById('quiz-card');
+    const resultBox = document.getElementById('result-box');
+    const progressText = document.getElementById('progress-text');
+    const adaptiveStatus = document.getElementById('adaptive-status');
+    const progressFill = document.getElementById('progress-fill');
+    const qDomain = document.getElementById('q-domain');
+    const qCefr = document.getElementById('q-cefr');
+    const qPassage = document.getElementById('q-passage');
+    const qPrompt = document.getElementById('q-prompt');
+    const qOpts = document.getElementById('q-opts');
+    const feedbackBanner = document.getElementById('feedback-banner');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    function renderQuestion() {
+      if (!currentItem || session.completed) {
+        showResult();
+        return;
+      }
+      selectedOption = null;
+      const stepNum = session.history.length + 1;
+      progressText.textContent = `Câu ${stepNum} / tối đa ${session.maxQuestions}`;
+      adaptiveStatus.textContent = stepNum === 1
+        ? 'Bắt đầu ở mức trung bình (B2)'
+        : `Ước lượng hiện tại: ~Band ${session.theta.toFixed(1)}`;
+      progressFill.style.width = `${Math.min(100, Math.round((stepNum / session.maxQuestions) * 100))}%`;
+
+      qDomain.textContent = PE.DOMAIN_LABELS_VI[currentItem.domain] || currentItem.domain;
+      qCefr.textContent = `Độ khó ${currentItem.cefr} (~${currentItem.difficulty.toFixed(1)})`;
+
+      if (currentItem.passage) {
+        qPassage.style.display = 'block';
+        qPassage.textContent = currentItem.passage;
+      } else {
+        qPassage.style.display = 'none';
+        qPassage.textContent = '';
+      }
+
+      qPrompt.textContent = currentItem.prompt;
+      qOpts.innerHTML = '';
+      const keys = ['A', 'B', 'C', 'D'];
+      currentItem.opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="opt-key">${keys[idx] || idx + 1}</span><span>${opt}</span>`;
+        btn.onclick = () => {
+          if (checkBtn.style.display === 'none') return;
+          selectedOption = opt;
+          Array.from(qOpts.children).forEach(c => c.classList.remove('selected'));
+          btn.classList.add('selected');
+          checkBtn.disabled = false;
+        };
+        qOpts.appendChild(btn);
       });
-      const band = score <= 3 ? '4.0 – 4.5' : score <= 5 ? '5.0 – 5.5' : score <= 7 ? '6.0 – 6.5' : score <= 9 ? '7.0' : '7.5+';
-      const rec = score <= 4 ? 'Gợi ý lớp: Bands 4 - 5 (B1)' : score <= 7 ? 'Gợi ý lớp: Bands 5 - 6.5 (B2)' : 'Gợi ý lớp: Bands 6.5 - 7.5 (C1)';
+
+      feedbackBanner.style.display = 'none';
+      feedbackBanner.className = 'feedback-banner';
+      checkBtn.style.display = 'block';
+      checkBtn.disabled = true;
+      nextBtn.style.display = 'none';
+    }
+
+    checkBtn.onclick = () => {
+      if (!selectedOption || !currentItem) return;
+      session = PE.submitPlacementAnswer(session, currentItem, selectedOption);
+      const last = session.history[session.history.length - 1];
+
+      Array.from(qOpts.children).forEach((btn, idx) => {
+        btn.disabled = true;
+        const val = currentItem.opts[idx];
+        if (val === currentItem.ans) btn.classList.add('correct');
+        else if (val === selectedOption && !last.isCorrect) btn.classList.add('wrong');
+      });
+
+      feedbackBanner.style.display = 'block';
+      feedbackBanner.className = `feedback-banner ${last.isCorrect ? 'ok' : 'err'}`;
+      feedbackBanner.innerHTML = last.isCorrect
+        ? `<strong>✓ Chính xác!</strong> ${currentItem.exp}`
+        : `<strong>✗ Chưa đúng (Đáp án: ${currentItem.ans}).</strong> ${currentItem.exp}`;
+
+      checkBtn.style.display = 'none';
+      nextBtn.style.display = 'block';
+      nextBtn.textContent = session.completed ? 'Xem kết quả định vị →' : 'Câu tiếp theo →';
+    };
+
+    nextBtn.onclick = () => {
+      if (session.completed) {
+        showResult();
+        return;
+      }
+      currentItem = PE.selectNextItem(session);
+      if (!currentItem) {
+        showResult();
+        return;
+      }
+      renderQuestion();
+    };
+
+    function showResult() {
+      quizCard.style.display = 'none';
+      resultBox.style.display = 'block';
+      const res = PE.computePlacementResult(session);
+
       lastPlacementResult = {
-        placementScore: `${score}/${QS.length}`,
-        placementBand: `Band ${band}`,
-        recommendedClass: rec.replace('Gợi ý lớp: ', '')
+        placementScore: `${res.correct}/${res.total} (Theta ${res.theta})`,
+        placementBand: `Band ${res.band}`,
+        recommendedClass: res.recommendedClass
       };
-      document.getElementById('band-text').textContent = `Band ${band}`;
-      document.getElementById('score-detail').textContent = `Bạn trả lời đúng ${score} / ${QS.length} câu.`;
-      document.getElementById('class-rec').textContent = rec;
-      const box = document.getElementById('result-box');
-      box.style.display = 'block';
-      box.scrollIntoView({ behavior: 'smooth' });
+
+      document.getElementById('band-text').textContent = `Band ${res.band} (${res.cefr})`;
+      document.getElementById('score-detail').textContent =
+        `Hoàn thành ${res.total} câu thích ứng (${res.correct}/${res.total} câu đúng · Độ hội tụ ${res.convergedEarly ? 'sớm như Duolingo' : 'đầy đủ'}).`;
+      document.getElementById('class-rec').textContent = `Gợi ý lộ trình: ${res.recommendedClass}`;
+
+      const autoNote = res.masteredSkills.length
+        ? ' • Đủ điều kiện Auto-clear kỹ năng Reading 8.0+ trên LMS.'
+        : '';
+      document.getElementById('diagnostic-note').textContent =
+        `Điểm mạnh nhất: ${res.strongestDomain} • Cần ưu tiên cải thiện: ${res.weakestDomain}${autoNote}`;
+
+      document.getElementById('syllabus-link').href = `/ielts-syllabus.html#${res.courseKey}`;
+
+      const domainGrid = document.getElementById('domain-grid');
+      domainGrid.innerHTML = PE.DOMAINS.map(d => {
+        const st = res.domainStats[d];
+        return `
+          <div class="domain-item">
+            <div class="domain-top">
+              <span>${st.label}</span>
+              <span>${st.correct}/${st.total} (${st.accuracy}%)</span>
+            </div>
+            <div class="domain-bar"><div class="domain-bar-fill" style="width:${st.accuracy}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      const reviewList = document.getElementById('review-list');
+      reviewList.innerHTML = res.history.map((h, i) => `
+        <div class="review-item">
+          <div style="font-weight:700;color:${h.isCorrect ? '#34d399' : '#fda4af'};margin-bottom:4px;">
+            Câu ${i + 1} [${h.cefr} · ~${h.difficulty.toFixed(1)}] — ${h.isCorrect ? '✓ Đúng' : '✗ Sai'}
+          </div>
+          <div style="color:#f8fafc;margin-bottom:4px;">${h.prompt}</div>
+          <div style="color:#cbd5e1;">Bạn chọn: <strong>${h.selected}</strong> • Đáp án: <strong>${h.ans}</strong></div>
+          <div style="color:#94a3b8;margin-top:4px;">${h.exp}</div>
+        </div>
+      `).join('');
+
+      resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.getElementById('toggle-review-btn').onclick = () => {
+      const list = document.getElementById('review-list');
+      const isHidden = list.style.display === '' || list.style.display === 'none';
+      list.style.display = isHidden ? 'grid' : 'none';
+    };
+
+    document.getElementById('restart-btn').onclick = () => {
+      session = PE.createPlacementSession();
+      currentItem = PE.selectNextItem(session);
+      resultBox.style.display = 'none';
+      document.getElementById('review-list').style.display = 'none';
+      quizCard.style.display = 'block';
+      renderQuestion();
     };
 
     document.getElementById('lead-form').onsubmit = async (e) => {
@@ -163,6 +346,8 @@
         btn.textContent = 'Gửi thông tin tư vấn';
       }
     };
+
+    renderQuestion();
   </script>
 </body>
 </html>
