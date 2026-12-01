@@ -10,6 +10,9 @@
     function esc(value) {
         return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     }
+    const cleanBankLabel = value => typeof window.cleanTestBankLabel === 'function'
+        ? window.cleanTestBankLabel(value)
+        : String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     const el = id => document.getElementById(id);
     const uid = () => window.isAdminStudentDemo && window.adminStudentDemoUid
         ? window.adminStudentDemoUid
@@ -111,7 +114,7 @@
         const btns = matches.map(m => `
             <button type="button" data-runner-bank-test="${esc(m.id)}" data-runner-bank-part="${m.part_index ?? ''}"
                 class="px-3 py-1.5 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">
-                📚 ${esc(m.label)}
+                📚 ${esc(cleanBankLabel(m.label))}
             </button>`).join('');
         return `<div class="mb-4 p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-black text-indigo-900">Ngân hàng đề liên kết (${matches[0].is_suggested ? 'Gợi ý theo kỹ năng' : 'Giáo viên gắn'}):</span>

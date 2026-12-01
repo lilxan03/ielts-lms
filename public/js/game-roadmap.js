@@ -48,6 +48,12 @@
         return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     }
 
+    function cleanBankLabel(value) {
+        return typeof window.cleanTestBankLabel === 'function'
+            ? window.cleanTestBankLabel(value)
+            : String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
     async function loadGameData() {
         const db = window.db;
         const uid = window.isAdminStudentDemo && window.adminStudentDemoUid
@@ -295,7 +301,7 @@
         const outcome = quest.syllabus && quest.syllabus.learning_outcome ? quest.syllabus.learning_outcome : '';
         const matches = getRoadmapBankMatches(quest);
         const bankLinks = !disabled && matches.length
-            ? `<div class="mt-1 flex flex-col gap-1 w-full">${matches.map(m => `<button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[10px] font-bold truncate" title="${esc(m.label)}">📚 ${esc(m.label)}</button>`).join('')}</div>`
+            ? `<div class="mt-1 flex flex-col gap-1 w-full">${matches.map(m => `<button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[10px] font-bold truncate" title="${esc(cleanBankLabel(m.label))}">📚 ${esc(cleanBankLabel(m.label))}</button>`).join('')}</div>`
             : '';
         return `
         <div class="flex flex-col items-center gap-1.5 w-48">
@@ -318,7 +324,7 @@
         return matches.map(m => `
             <button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}"
                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold transition text-left">
-                <span>📚</span><span>${esc(m.label)}</span>
+                <span>📚</span><span>${esc(cleanBankLabel(m.label))}</span>
             </button>`).join(' ');
     }
 

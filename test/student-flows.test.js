@@ -1223,6 +1223,14 @@ test('test banks create searchable single-part entries alongside the full test',
     assert.equal(cleanTestBankLabel('Transport from Airport to Milton<br>'), 'Transport from Airport to Milton');
 });
 
+test('roadmap and quest runner clean HTML from test-bank labels before rendering', () => {
+    for (const script of ['game-roadmap.js', 'game-quest-runner.js']) {
+        const source = readAppScript(script);
+        assert.match(source, /window\.cleanTestBankLabel\(value\)/, `${script} should use the shared test-bank label cleaner`);
+        assert.match(source, /esc\(cleanBankLabel\(m\.label\)\)/, `${script} should escape the cleaned test-bank label`);
+    }
+});
+
 test('teacher test bank renders virtual part entries and labels parent-test actions', () => {
     const source = readAppScript('teacher-dashboard.js');
 
