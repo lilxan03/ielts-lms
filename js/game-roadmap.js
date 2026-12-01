@@ -141,9 +141,7 @@
     const SKILL_META = { reading: '📖 Reading', listening: '🎧 Listening', writing: '✍️ Writing', speaking: '🎤 Speaking' };
 
     function qaBlockReason(quest) {
-        if (!quest || !quest.syllabus || !['foundation', 'intensive', 'mastery'].includes(quest.syllabus.course_key)) return '';
-        const matches = getRoadmapBankMatches(quest);
-        return matches.length ? '' : 'QA chưa đạt: cần gắn ít nhất 1 đề Test Bank khớp kỹ năng và dạng bài trước khi mở Quest.';
+        return '';
     }
 
     function streakBannerHtml() {
@@ -322,10 +320,6 @@
         const tags = (quest.question_type_tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
         const disabled = state === 'locked' || Boolean(qaReason);
         const outcome = quest.syllabus && quest.syllabus.learning_outcome ? quest.syllabus.learning_outcome : '';
-        const matches = getRoadmapBankMatches(quest);
-        const bankLinks = !disabled && matches.length
-            ? `<div class="mt-1 flex flex-col gap-1 w-full">${matches.map(m => `<button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[10px] font-bold truncate" title="${esc(cleanBankLabel(m.label))}">📚 ${esc(cleanBankLabel(m.label))}</button>`).join('')}</div>`
-            : '';
         return `
         <div class="flex flex-col items-center gap-1.5 w-48">
         <button type="button" data-game-quest="${esc(quest.id)}" ${disabled ? 'aria-disabled="true"' : ''}
@@ -337,18 +331,17 @@
             <span class="flex flex-wrap justify-center gap-1">${gemBadge} ${chestBadge} ${tags} ${bankBadge} ${masteryBadge} ${autoBadge} ${qaReason ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">QA blocked</span>' : ''}</span>
             ${qaReason ? `<span class="text-[11px] text-rose-700 leading-snug">${esc(qaReason)}</span>` : disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>
-        ${bankLinks}
         </div>`;
     }
 
     function bankTestButtonsHtml(quest) {
         const matches = getRoadmapBankMatches(quest);
-        if (!matches.length) return '<span class="text-xs text-slate-400">Tích hợp trong Quest</span>';
-        return matches.map(m => `
+        if (!matches.length) return '<span class="text-xs text-slate-400">Chưa có đề thi bổ trợ; làm bài chính trong sách như hướng dẫn.</span>';
+        return `<p class="mb-1 text-[10px] font-bold text-slate-500">Đề thi bổ trợ · tùy chọn, không thay bài trong sách</p>${matches.map(m => `
             <button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}"
                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold transition text-left">
                 <span>📚</span><span>${esc(cleanBankLabel(m.label))}</span>
-            </button>`).join(' ');
+            </button>`).join(' ')}`;
     }
 
     function syllabusRowsHtml(quests) {
@@ -363,11 +356,12 @@
             const prog = cache.progress[quest.id];
             const plan = syl.lesson_plan || {};
             const books = syl.textbook_materials || {};
+            const workflow = syl.textbook_session || {};
             const phases = (plan.phases || []).map(phase => `<li>${esc(phase.minutes)}′ · <strong>${esc(phase.phase)}:</strong> ${esc(phase.activity)}</li>`).join('');
             const reqPct = Math.round(((quest.bank_requirement && quest.bank_requirement.min_accuracy) || (quest.unlock_condition && quest.unlock_condition.min_accuracy) || 0.6) * 100);
             const bankStatus = prog && prog.bank_attempts
-                ? `<p class="mt-1 text-[11px] font-black ${prog.bank_passed ? 'text-emerald-700' : 'text-amber-700'}">${prog.bank_passed ? '✅' : '📊'} Test Bank: ${Math.round((prog.bank_accuracy || 0) * 100)}% (cần ≥ ${reqPct}%)</p>`
-                : `<p class="mt-1 text-[11px] font-bold text-slate-400">Yêu cầu Test Bank: ≥ ${reqPct}%</p>`;
+                ? `<p class="mt-1 text-[11px] font-black ${prog.bank_passed ? 'text-emerald-700' : 'text-slate-500'}">${prog.bank_passed ? '✅' : '📊'} Bài thi bổ trợ: ${Math.round((prog.bank_accuracy || 0) * 100)}% (không phải điều kiện Quest)</p>`
+                : '<p class="mt-1 text-[11px] font-bold text-slate-400">Test Bank/Cambridge: tùy chọn, chỉ luyện thêm</p>';
             return `<tr class="border-t border-slate-100 align-top">
                 <td class="p-3 whitespace-nowrap">
                     <span class="block text-xs font-black text-indigo-700">${esc(syl.chapter_label || '')}</span>
@@ -378,7 +372,10 @@
                     <p class="font-bold text-slate-900 text-sm">${esc(quest.title)} ${entry.mastery ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">⭐⭐⭐ Mastery</span>' : ''}</p>
                     <p class="text-xs text-slate-600 mt-1">${esc(syl.lesson_content || `Chủ đề: ${quest.topic_tag}`)}</p>
                     <div class="mt-1.5 flex flex-wrap gap-1">${tags}</div>
-                    ${syl.source_label ? `<p class="mt-2 text-[11px] font-bold text-amber-800">${esc(syl.source_label)}</p>` : ''}
+                    ${workflow.assignment ? `<div class="mt-2 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-2 text-[11px] text-amber-950"><p class="font-black">📘 BÀI CHÍNH — LÀM TRONG SÁCH</p><p class="mt-0.5">${esc(workflow.assignment)}</p></div>` : ''}
+                    ${workflow.alignment_status === 'supplementary' ? `<div class="mt-1 rounded-lg bg-orange-50 border border-orange-200 px-2.5 py-2 text-[11px] text-orange-950"><p><strong>Nội dung mở rộng, ngoài chủ điểm sách:</strong> ${esc(workflow.alignment_note || '')}</p>${workflow.recommended_material ? `<p class="mt-1"><strong>Sách đề xuất:</strong> ${esc(workflow.recommended_material)}</p>` : ''}</div>` : ''}
+                    ${syl.session_detail ? `<p class="mt-1 text-[11px] text-slate-500"><strong>LMS bổ trợ:</strong> ${esc(syl.session_detail)}</p>` : ''}
+                    ${workflow.pre ? `<details class="mt-2 text-xs"><summary class="cursor-pointer font-black text-indigo-700">Lộ trình Pre–In–Post · ${esc(workflow.micro_skill_ratio || 'micro-skill chọn lọc')}</summary><ol class="mt-1 space-y-1"><li><strong>Pre · LMS:</strong> ${esc(workflow.pre)}</li><li><strong>In · Trên lớp:</strong> ${esc(workflow.in_class)}</li><li><strong>Post · LMS:</strong> ${esc(workflow.post)}</li></ol></details>` : ''}
                     ${plan.success_criteria ? `<details class="mt-2 text-xs"><summary class="cursor-pointer font-black text-indigo-700">Giáo án ${esc(plan.duration_minutes || 90)} phút · minh chứng · bài tập</summary>
                         <ol class="mt-1 space-y-1">${phases}</ol>
                         ${books.primary ? `<p><strong>Sách trục chính:</strong> ${esc(books.primary)} · <strong>Bổ trợ:</strong> ${esc(books.supplementary || '—')}</p><p>${esc(books.guidance || '')} Chọn Unit theo kỹ năng/chủ điểm; đối chiếu đúng ấn bản, không gán số trang khi chưa xác nhận.</p>` : ''}
@@ -398,7 +395,7 @@
                 </td>
             </tr>`;
         }).join('');
-        return `<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500"><tr><th class="p-3">Buổi</th><th class="p-3">Nội dung buổi học</th><th class="p-3">Mục tiêu đầu ra</th><th class="p-3">Ngân hàng đề</th><th class="p-3 text-right">Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        return `        <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500"><tr><th class="p-3">Buổi</th><th class="p-3">Nội dung buổi học</th><th class="p-3">Mục tiêu đầu ra</th><th class="p-3">Đề thi bổ trợ (tùy chọn)</th><th class="p-3 text-right">Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
 
     function getUserListField(field) {
@@ -473,13 +470,7 @@
             ? streakBannerHtml() + skillEvidenceHtml() + reviveInboxHtml() + '<div class="grid lg:grid-cols-2 gap-4">' + skillTreeHtml() + leaderboardHtml() + '</div>' + vocabBankHtml() + viewToggleHtml() + road.map(tierHtml).join('')
             : '<p class="text-center text-slate-500 py-10">Chưa có dữ liệu Game Roadmap.</p>';
         const inlineBody = document.getElementById('student-game-home-body');
-        const modalBody = document.getElementById('game-roadmap-body');
         if (inlineBody) inlineBody.innerHTML = html;
-        if (modalBody) modalBody.innerHTML = html;
-    }
-
-    function setPanelVisible(visible) {
-        document.getElementById('game-roadmap-panel')?.classList.toggle('hidden', !visible);
     }
 
     let loadingPromise = null;
@@ -510,25 +501,45 @@
 
     window.openGameRoadmap = async function () {
         const inlineSec = document.getElementById('student-game-home-section');
-        if (inlineSec) {
-            setPanelVisible(false);
-            await window.renderInlineGameRoadmap(true);
-            inlineSec.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+        if (!inlineSec) {
+            console.error('Game Roadmap section is missing from the student dashboard.');
             return;
         }
-        setPanelVisible(true);
-        const body = document.getElementById('game-roadmap-body');
-        if (body) body.innerHTML = '<p class="text-center text-slate-500 py-10">Đang tải bản đồ...</p>';
+        document.getElementById('game-quest-panel')?.classList.add('hidden');
+        inlineSec.classList.remove('hidden');
+        await window.renderInlineGameRoadmap(true);
+        inlineSec.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.openGameQuestById = async function (questId) {
         try {
-            cache = await loadGameData();
-            render();
+            if (!cache.quests.length) {
+                cache = await loadGameData();
+                render();
+            }
+            const quest = cache.quests.find(item => item.id === questId);
+            if (!quest) {
+                const inlineSection = document.getElementById('student-game-home-section');
+                const inlineBody = document.getElementById('student-game-home-body');
+                document.getElementById('game-quest-panel')?.classList.add('hidden');
+                inlineSection?.classList.remove('hidden');
+                if (inlineBody) inlineBody.innerHTML = '<p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-900">Không tìm thấy Quest trong giáo trình hiện tại. Hãy chọn lại từ Game Roadmap.</p>';
+                return;
+            }
+            await window.openGameQuest(quest, cache.progress[questId], { updateRoute: false });
         } catch (error) {
-            console.error('Game roadmap failed to load', error);
-            if (body) body.innerHTML = '<p class="text-center text-red-600 py-10 font-bold">Không tải được Game Roadmap. Vui lòng thử lại.</p>';
+            console.error('Could not open routed game quest', error);
+            const inlineSection = document.getElementById('student-game-home-section');
+            const inlineBody = document.getElementById('student-game-home-body');
+            document.getElementById('game-quest-panel')?.classList.add('hidden');
+            inlineSection?.classList.remove('hidden');
+            if (inlineBody) inlineBody.innerHTML = '<p class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-900">Không tải được Quest. Vui lòng quay lại Game Roadmap và thử lại.</p>';
         }
     };
 
-    window.closeGameRoadmap = function () { setPanelVisible(false); };
+    window.closeGameRoadmap = function () {
+        if (typeof window.navigateAppRoute === 'function') window.navigateAppRoute('student/dashboard', true);
+    };
 
     document.addEventListener('click', event => {
         const viewBtn = event.target.closest('[data-roadmap-view]');

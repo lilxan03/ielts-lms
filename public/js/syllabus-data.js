@@ -12,8 +12,8 @@
         wsPct: 30,
         materials: {
           primary: 'Complete IELTS Bands 4–5',
-          supplementary: 'Mindset for IELTS Level 1',
-          guidance: 'Dùng Complete IELTS làm trục bài học; chọn bài Mindset để củng cố đúng kỹ năng hoặc chủ điểm đang học. Không cần chạy tuần tự cả hai sách.'
+          supplementary: 'Cambridge IELTS 7–9 (đề thi tính giờ)',
+          guidance: 'Lộ trình 36 buổi đi lần lượt theo 10 Unit của Complete IELTS Bands 4–5; mỗi buổi gắn task/kỹ năng và trang trong Unit tương ứng. Chủ điểm hoặc kỹ thuật ngoài sách được ghi là phần mở rộng, không gán thành nội dung sách, và có sách bổ trợ đề xuất khi cần. Trước buổi học, giao từ vựng/ngữ pháp trọng tâm và 1–2 micro-skill ngắn; giữ khoảng 60–70% bài nhỏ có đáp án cố định. Trong lớp, dùng lead-in, thảo luận cặp/nhóm và hướng dẫn bài lớn. Sau buổi, giao Exam Task tính giờ; với Listening mở audio/transcript sau khi nộp. Dùng checklist hoặc bài mẫu do giáo viên biên soạn thay cho các bài mẫu Writing cũ.'
         },
         months: [
           {
@@ -104,9 +104,9 @@
         rlPct: 35,
         wsPct: 65,
         materials: {
-          primary: 'Mindset for IELTS Level 2',
-          supplementary: 'Complete IELTS Bands 5–6.5',
-          guidance: 'Dùng Mindset làm trục bài học; lấy bài Complete IELTS để bổ sung dạng bài hoặc cách luyện đúng điểm yếu. Không cần chạy tuần tự cả hai sách.'
+          primary: 'Complete IELTS Bands 5–6.5',
+          supplementary: 'Cambridge IELTS 10–15 (đề thi tính giờ)',
+          guidance: 'Lộ trình 36 buổi đi lần lượt theo 8 Unit có trong Complete IELTS Bands 5–6.5; mỗi buổi gắn task/kỹ năng và trang trong Unit tương ứng. Chủ điểm hoặc kỹ thuật ngoài sách được ghi là phần mở rộng, không gán thành nội dung sách, và có sách bổ trợ đề xuất khi cần. Chỉ giữ khoảng 20–30% micro-skill thật sự có giá trị (ưu tiên paraphrasing, collocations và grammar); gộp các bước Writing thành checklist ngắn. Lead-in và thảo luận cặp/nhóm để trên lớp. Sau buổi, dùng đề Cambridge tính giờ để rèn sức bền.'
         },
         months: [
           {
@@ -183,13 +183,13 @@
       mastery: {
         badge: 'KHÓA 3 • TRÌNH ĐỘ C1 → ĐẦU RA 6.5 – 7.5+',
         title: 'IELTS Mastery — 3 Tháng (12 Tuần • 36 Buổi)',
-        ratioText: 'Tỷ trọng: 75% Writing & Speaking Band 7.0–7.5+ (Tư duy phản biện, Nominalization, Rewrite 1-1) • 25% R/L Band 8.0+ & Full Mock',
+        ratioText: 'Tỷ trọng: 50% Mindset for IELTS Level 3 (kỹ thuật, ngôn ngữ C1, sửa tư duy) • 50% Cambridge IELTS 16–20 (sức bền và áp lực thời gian)',
         rlPct: 25,
         wsPct: 75,
         materials: {
           primary: 'Mindset for IELTS Level 3',
-          supplementary: 'Complete IELTS Bands 6.5–7.5',
-          guidance: 'Dùng Mindset làm trục bài học; chọn bài Complete IELTS để phân tích đề và luyện có mục tiêu. Bổ sung nhiệm vụ nâng cao khi bài sách chưa đủ chiều sâu.'
+          supplementary: 'Cambridge IELTS 16–20 (đề thi tính giờ)',
+          guidance: 'Lộ trình 36 buổi đi lần lượt theo 8 Unit của Mindset for IELTS Level 3, đồng thời chọn module Reading/Writing/Listening/Speaking theo mục tiêu buổi. Chủ điểm hoặc kỹ thuật ngoài sách được ghi là phần mở rộng, không gán thành nội dung Mindset, và có sách bổ trợ đề xuất khi cần. Phối hợp khoảng 50% Mindset 3 với 50% Cambridge IELTS 16–20 để rèn sức bền. Trên LMS ưu tiên Exam Skills, nhận diện distractor, paraphrasing và grammar C1; lead-in để trên lớp, gộp phân tích Writing thành annotated sample. Khi chữa Reading/Listening, giải thích cả distractor. Speaking Part 3 cần diễn đạt lại tự nhiên, không học thuộc collocations.'
         },
         months: [
           {

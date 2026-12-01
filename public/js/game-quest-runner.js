@@ -110,7 +110,7 @@
     function bankPracticeBarHtml() {
         const bank = (typeof TEST_BANK !== 'undefined' && Array.isArray(TEST_BANK)) ? TEST_BANK : (window.TEST_BANK || []);
         const matches = G().matchBankTestsForQuest(S.quest, bank, 4);
-        if (!matches.length) return `<div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-900"><strong>QA chưa đạt:</strong> chưa có đề Test Bank khớp ${esc(S.quest.bank_requirement && S.quest.bank_requirement.skill || 'kỹ năng')} / ${(S.quest.question_type_tags || []).map(esc).join(', ')}. Giáo viên cần gắn ít nhất 1 đề phù hợp trước khi mở buổi này.</div>`;
+        if (!matches.length) return `<div class="mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-600"><strong>Chưa có đề thi bổ trợ liên kết.</strong> Hãy làm bài chính trong sách theo hướng dẫn; Test Bank không bắt buộc cho Quest này.</div>`;
         const btns = matches.map(m => `
             <button type="button" data-runner-bank-test="${esc(m.id)}" data-runner-bank-part="${m.part_index ?? ''}"
                 class="px-3 py-1.5 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">
@@ -127,16 +127,27 @@
         if (!syl) return '';
         const plan = syl.lesson_plan || {};
         const books = syl.textbook_materials || {};
+        const workflow = syl.textbook_session || {};
         const phases = (plan.phases || []).map(phase => `
             <li class="flex gap-2"><span class="font-black text-indigo-700">${esc(phase.minutes)}′</span><span><strong>${esc(phase.phase)}:</strong> ${esc(phase.activity)}</span></li>`).join('');
+        const workflowHtml = workflow.pre
+            ? `<div class="mt-2 grid gap-2 sm:grid-cols-3">
+                <p class="rounded-lg bg-white p-2"><strong>Pre · LMS:</strong> ${esc(workflow.pre)}</p>
+                <p class="rounded-lg bg-white p-2"><strong>In · Trên lớp:</strong> ${esc(workflow.in_class)}</p>
+                <p class="rounded-lg bg-white p-2"><strong>Post · LMS:</strong> ${esc(workflow.post)}</p>
+            </div><p class="mt-2 text-[11px] font-bold text-indigo-800">Tỷ lệ micro-skill trên LMS: ${esc(workflow.micro_skill_ratio || 'chọn lọc theo trình độ')}.</p>`
+            : '';
         const assessmentLabel = plan.requires_teacher_review ? 'Bắt buộc giáo viên duyệt trước khi hoàn thành Quest.' : 'Tự/đồng đánh giá cho bài luyện; không quy đổi thành band IELTS.';
         return `<div class="mb-4 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 space-y-1">
             <p><strong class="text-indigo-800">${esc(syl.session_label || 'Nội dung buổi học')}</strong></p>
             ${syl.source_label ? `<p class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900"><strong>Nguồn học liệu:</strong> ${esc(syl.source_label)}</p>` : ''}
+            ${workflow.assignment ? `<div class="p-3 rounded-lg bg-amber-50 border-2 border-amber-300 text-amber-950"><p class="font-black">📘 NHIỆM VỤ CHÍNH — MỞ SÁCH VÀ LÀM BÀI NÀY</p><p class="mt-1">${esc(workflow.assignment)}</p><p class="mt-1 text-[11px]">Hãy làm trực tiếp trên sách/phiếu bài tập. Phần câu hỏi LMS phía dưới chỉ là luyện tập bổ trợ.</p></div>` : ''}
+            ${workflow.alignment_status === 'supplementary' ? `<div class="mt-2 p-3 rounded-lg bg-orange-50 border border-orange-200 text-orange-950"><p><strong>Nội dung mở rộng, ngoài chủ điểm sách:</strong> ${esc(workflow.alignment_note || '')}</p>${workflow.recommended_material ? `<p class="mt-1"><strong>Sách đề xuất:</strong> ${esc(workflow.recommended_material)}</p>` : ''}</div>` : ''}
+            ${workflowHtml}
             ${syl.learning_outcome ? `<p><strong class="text-emerald-800">🎯 Mục tiêu đầu ra:</strong> ${esc(syl.learning_outcome)}</p>` : ''}
             ${plan.success_criteria ? `<details class="pt-1"><summary class="cursor-pointer font-black text-indigo-800">Giáo án ${esc(plan.duration_minutes || syl.duration_minutes || 90)} phút · tiêu chí, minh chứng & bài tập</summary>
                 <ol class="mt-2 space-y-1">${phases}</ol>
-                ${books.primary ? `<p><strong>Sách trục chính:</strong> ${esc(books.primary)} · <strong>Bổ trợ:</strong> ${esc(books.supplementary || '—')}</p><p>${esc(books.guidance || '')} Chọn Unit theo kỹ năng/chủ điểm; đối chiếu đúng ấn bản, không gán số trang khi chưa xác nhận.</p>` : ''}
+                ${books.primary ? `<p><strong>Sách trục chính:</strong> ${esc(books.primary)} · <strong>Bổ trợ:</strong> ${esc(books.supplementary || '—')}</p>                <p>${esc(books.guidance || '')} Ưu tiên tham chiếu đã xác nhận; với bản scan chưa đối chiếu trang, dùng mục lục theo kỹ năng/chủ điểm.</p>` : ''}
                 <p><strong>Hình thức đánh giá:</strong> ${esc(assessmentLabel)}</p>
                 <p class="mt-2"><strong>Tiêu chí đạt:</strong> ${esc(plan.success_criteria)}</p>
                 <p><strong>Minh chứng:</strong> ${esc(plan.evidence)}</p>
@@ -190,6 +201,7 @@
         el('game-quest-body').innerHTML = `
             ${syllabusBannerHtml()}
             <p class="text-sm font-bold text-indigo-700 mb-3">${esc(b.instructions_vi)}</p>
+            ${b.material_note ? `<p class="mb-2 rounded-lg bg-slate-50 border border-slate-200 p-2 text-xs font-bold text-slate-600">${esc(b.material_note)}</p>` : ''}
             <article class="p-4 rounded-xl bg-white border border-slate-200 leading-relaxed text-slate-800 mb-4">${passage}</article>
             <div class="mb-4"><p class="text-xs font-black uppercase tracking-widest text-amber-700 mb-2">💎 Loot — bấm để lưu vào Vocab Bank <span id="game-loot-count" class="ml-2 text-slate-500 normal-case tracking-normal"></span></p>
                 <div class="flex flex-wrap gap-2">${b.loot_candidates.map(lootChipHtml).join('')}</div></div>
@@ -238,9 +250,9 @@
                     ['00–10', firstSession ? 'Diagnostic Warm-up' : 'Warm-up & Fluency', firstSession ? 'Đọc nhanh 3 câu đơn ngắn để làm quen tốc độ; chưa yêu cầu ôn nội dung buổi trước.' : 'Chữa nhanh 1–2 lỗi buổi trước; đọc nhanh hoặc kể lại nội dung quen thuộc.'],
                     ['10–25', 'Briefing · Stage 1', 'Đọc/nghe học liệu, lưu Loot và hoàn thành câu hỏi dẫn nhập.'],
                     ['25–40', 'Crafting · Stage 2', `Giáo viên thị phạm kỹ thuật trọng tâm của buổi: ${topic}.`],
-                    ['40–65', hasOneToOneReview ? 'Teacher 1-1 Review / Pair Practice' : isPairPractice ? 'Pair Work / Brainstorming' : 'Deep Practice · Test Bank', hasOneToOneReview ? `Giáo viên xoay vòng chấm Writing/Speaking 1-1; học viên còn lại luyện Reading/Listening hoặc trao đổi theo cặp về ${topic}.` : isPairPractice ? `Luyện nói theo cặp, brainstorm ý và đổi vai theo chủ đề ${topic}; dùng 25 phút cho output cộng tác.` : syl.course_key === 'intensive' ? 'Chọn một đề liên kết, làm bấm giờ 20 phút thật; dành 5 phút cuối ghi bẫy và lỗi đáp án để giáo viên chữa.' : 'Sau Stage 2, mở đề liên kết bên dưới: làm bấm giờ 15 phút rồi dành 10 phút chữa lỗi phổ biến cùng giáo viên.'],
+                    ['40–65', hasOneToOneReview ? 'Teacher 1-1 Review / Pair Practice trên bài sách' : isPairPractice ? 'Pair Work / Brainstorming trên bài sách' : 'Làm tiếp bài sách & chữa lỗi', hasOneToOneReview ? `Giáo viên chấm Writing/Speaking; học viên còn lại hoàn thành/đối chiếu bài sách và trao đổi theo cặp.` : isPairPractice ? `Dùng câu hỏi/hoạt động trong sách để luyện cặp, brainstorm và đổi vai; LMS/Test Bank chỉ là bài thêm.` : 'Hoàn thành phần Exam Task/micro-skill được giao từ sách; ghi lỗi và bằng chứng. Đề Test Bank bên dưới chỉ dùng nếu còn thời gian hoặc được giáo viên giao thêm.'],
                     ['65–80', 'Combat · Stage 3', 'Hoàn thành đầu ra của buổi, dùng Loot đã lưu; giáo viên theo dõi và hỗ trợ nhóm cần giúp.'],
-                    ['80–90', 'Live Feedback & Revive', 'Chữa mẫu 1–2 bài, đánh dấu bài cần Revive và giao đề liên kết tiếp theo làm ở nhà.']
+                    ['80–90', 'Live Feedback & Revive', 'Chữa mẫu 1–2 bài, đánh dấu bài cần Revive và giao bài sách tiếp theo; Test Bank chỉ là phần tùy chọn.']
                 ];
         const c1GuideItems = isAssessment
             ? [
@@ -263,13 +275,13 @@
                     ['00–05', 'Fluency retrieval', 'Retrieve one collocation or argument from the previous lesson and use it in a precise sentence.'],
                     ['05–15', 'Briefing · Stage 1', 'Read the academic text, identify the implied position and save six nuanced Loot chunks.'],
                     ['15–25', 'Crafting · Stage 2', `Instructor models one precision choice from ${topic}; identify register and when the more complex form would sound forced.`],
-                    ['25–65', isPairPractice ? 'Timed Debate / Peer Analysis · 40 minutes' : 'High-pressure Deep Practice · 40 minutes', isPairPractice ? `Debate ${topic} in pairs, switch positions, and evaluate each argument against evidence and a counterview.` : 'Complete the linked Test Bank section with a strict timer, then draft or answer under exam pressure; use the final minutes to check the four IELTS criteria.'],
+                    ['25–65', isPairPractice ? 'Peer Analysis · bài Mindset' : 'Timed Exam Skills · Mindset 3', isPairPractice ? `Dùng prompt/hoạt động trong module Mindset làm việc theo cặp, đổi lập trường và đánh giá bằng chứng.` : 'Hoàn thành timed task trong sách, chữa distractors và đối chiếu đáp án/giải thích. Test Bank Cambridge chỉ là bài thêm tùy chọn theo mục tiêu 50/50 của khóa.'],
                     ['65–80', 'Live Feedback & Micro-edit', 'Teacher gives focused 1-1 feedback on one draft or recording; revise the most consequential phrase or inference.'],
                     ['80–90', 'Self-check & Revive', 'Use the four-criterion checklist, record one revision goal and submit a targeted correction.']
                 ];
         const guideItems = isC1Lesson ? c1GuideItems : generalGuideItems;
         const guideClass = isAssessment ? 'bg-amber-50 border-amber-200' : isClinic ? 'bg-orange-50 border-orange-200' : isPairPractice ? 'bg-violet-50 border-violet-200' : 'bg-indigo-50 border-indigo-200';
-        const pacing = `<section class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black text-slate-900 mb-1">Kế hoạch buổi học · ${esc(syl.duration_minutes || 90)} phút</p><p class="text-xs text-slate-500 mb-3">${esc(topic)}</p><div class="grid sm:grid-cols-2 gap-2 text-sm">${guideItems.map(([time, title, body]) => `<div class="p-3 rounded-lg border ${guideClass}"><b>${time}' · ${esc(title)}</b><p class="text-slate-600 mt-1">${esc(body)}</p></div>`).join('')}</div><div class="mt-3"><p class="text-xs font-bold text-slate-600 mb-1">Đề Test Bank liên kết · dùng cho Deep Practice hoặc giao luyện tập tiếp theo</p>${bankPracticeBarHtml()}</div></section>`;
+        const pacing = `<section class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black text-slate-900 mb-1">Kế hoạch buổi học · ${esc(syl.duration_minutes || 90)} phút</p><p class="text-xs text-slate-500 mb-3">${esc(syl.textbook_session && syl.textbook_session.lesson_title || topic)}</p><div class="grid sm:grid-cols-2 gap-2 text-sm">${guideItems.map(([time, title, body]) => `<div class="p-3 rounded-lg border ${guideClass}"><b>${time}' · ${esc(title)}</b><p class="text-slate-600 mt-1">${esc(body)}</p></div>`).join('')}</div><div class="mt-3">${bankPracticeBarHtml()}</div></section>`;
         el('game-quest-body').innerHTML = `
             ${pacing}
             <ol class="space-y-3 mb-5">${steps}</ol>
@@ -446,10 +458,17 @@
     }
 
     // ---------- Public API ----------
-    window.openGameQuest = async function (quest, progress) {
+    window.openGameQuest = async function (quest, progress, options = {}) {
         if (!quest || !uid()) return;
         S = { quest, stage: 'BRIEFING', answers: {}, loot: new Set(), progress: progress || {}, submission: null, draft: '' };
+        document.getElementById('student-game-home-section')?.classList.add('hidden');
         el('game-quest-panel')?.classList.remove('hidden');
+        if (options.updateRoute !== false) {
+            const hash = `#/student/game/${encodeURIComponent(quest.id)}`;
+            if (window.location.hash !== hash) {
+                window.history.pushState({ lmsRoute: 'student' }, '', hash);
+            }
+        }
         // Restore saved Loot selection and any existing submission.
         const candidates = quest.stages.BRIEFING.loot_candidates;
         (S.progress.loot || []).forEach(text => { const i = candidates.findIndex(c => c.text === text); if (i >= 0) S.loot.add(i); });
@@ -472,9 +491,8 @@
     };
 
     window.closeGameQuest = function () {
-        el('game-quest-panel')?.classList.add('hidden');
         S = null;
-        if (typeof window.openGameRoadmap === 'function') window.openGameRoadmap();
+        if (typeof window.navigateAppRoute === 'function') window.navigateAppRoute('student/game', true);
     };
 
     document.addEventListener('click', event => {

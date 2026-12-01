@@ -367,9 +367,9 @@ test('all 108 curriculum sessions expose measurable lesson plans, evidence, feed
     const syllabus = require('../js/syllabus-data.js');
     const cur = G.buildCurriculumFromSyllabus(syllabus);
     const expectedBooks = {
-        foundation: { primary: 'Complete IELTS Bands 4–5', supplementary: 'Mindset for IELTS Level 1' },
-        intensive: { primary: 'Mindset for IELTS Level 2', supplementary: 'Complete IELTS Bands 5–6.5' },
-        mastery: { primary: 'Mindset for IELTS Level 3', supplementary: 'Complete IELTS Bands 6.5–7.5' }
+        foundation: { primary: 'Complete IELTS Bands 4–5', supplementary: 'Cambridge IELTS 7–9 (đề thi tính giờ)', microSkillRatio: '60–70% bài nhỏ có đáp án cố định' },
+        intensive: { primary: 'Complete IELTS Bands 5–6.5', supplementary: 'Cambridge IELTS 10–15 (đề thi tính giờ)', microSkillRatio: '20–30% micro-skill chọn lọc' },
+        mastery: { primary: 'Mindset for IELTS Level 3', supplementary: 'Cambridge IELTS 16–20 (đề thi tính giờ)', microSkillRatio: 'Chỉ micro-skill giá trị cao: distractors, paraphrasing và grammar C1' }
     };
     cur.quests.forEach(quest => {
         const plan = quest.syllabus.lesson_plan;
@@ -382,20 +382,54 @@ test('all 108 curriculum sessions expose measurable lesson plans, evidence, feed
         assert.ok(plan.homework, quest.id);
         assert.equal(typeof plan.requires_teacher_review, 'boolean', quest.id);
         assert.ok(quest.syllabus.learning_outcome, quest.id);
-        assert.equal(quest.syllabus.source_type, 'lms_generated_practice', quest.id);
-        assert.match(quest.syllabus.source_label, /không phải đề Cambridge/i, quest.id);
+        assert.equal(quest.syllabus.source_type, 'textbook_primary_lms_supplement', quest.id);
+        assert.match(quest.syllabus.source_label, /Sách là học liệu chính/i, quest.id);
         const books = expectedBooks[quest.syllabus.course_key];
         assert.equal(quest.syllabus.textbook_materials.primary, books.primary, quest.id);
         assert.equal(quest.syllabus.textbook_materials.supplementary, books.supplementary, quest.id);
         assert.ok(quest.syllabus.textbook_materials.guidance, quest.id);
+        assert.equal(quest.syllabus.textbook_session.micro_skill_ratio, books.microSkillRatio, quest.id);
+        const unitCounts = { foundation: 10, intensive: 8, mastery: 8 };
+        const expectedUnit = Math.floor(((quest.order - 1) / 36) * unitCounts[quest.syllabus.course_key]) + 1;
+        assert.match(quest.syllabus.textbook_session.unit_label, new RegExp(`Unit 0?${expectedUnit} ·`), quest.id);
+        assert.ok(['aligned', 'supplementary'].includes(quest.syllabus.textbook_session.alignment_status), quest.id);
+        if (quest.syllabus.textbook_session.alignment_status === 'supplementary') {
+            assert.ok(quest.syllabus.textbook_session.recommended_material, quest.id);
+            assert.ok(quest.syllabus.textbook_session.alignment_note, quest.id);
+        }
+        assert.ok(quest.syllabus.textbook_session.pre, quest.id);
+        assert.ok(quest.syllabus.textbook_session.in_class, quest.id);
+        assert.ok(quest.syllabus.textbook_session.post, quest.id);
+        assert.match(quest.syllabus.textbook_session.assignment, /Unit \d+|Exam Skills/, quest.id);
+        assert.match(quest.syllabus.textbook_session.assignment, /tr\. \d+[–-]\d+/, quest.id);
+        assert.match(quest.title, /Unit \d+/i, quest.id);
+        assert.match(quest.syllabus.textbook_session.in_class, /Bài chính trong lớp/i, quest.id);
+        assert.match(quest.stages.BRIEFING.instructions_vi, /Bài chính:/i, quest.id);
+        assert.ok(quest.stages.BRIEFING.material_note, quest.id);
+        assert.ok(quest.stages.CRAFTING.steps.some(step => /Nhiệm vụ chính/.test(step.title) && step.body === quest.syllabus.textbook_session.assignment), quest.id);
+        assert.match(quest.syllabus.lesson_plan.success_criteria, /bài sách/i, quest.id);
         assert.equal(G.questRequiresHumanAssessment(quest), quest.is_boss_fight || (['writing', 'speaking'].includes(quest.stages.COMBAT.skill) && plan.requires_teacher_review), quest.id);
         if (!['writing', 'speaking'].includes(quest.stages.COMBAT.skill)) {
-            assert.match(plan.success_criteria, new RegExp(`${Math.round(quest.bank_requirement.min_accuracy * 100)}%`), quest.id);
+            assert.match(plan.success_criteria, /Test Bank là phần bổ trợ tùy chọn/i, quest.id);
         } else if (!plan.requires_teacher_review) {
             assert.match(plan.success_criteria, /tự\/đồng đánh giá/i, quest.id);
             assert.match(plan.success_criteria, /không tạo band IELTS/i, quest.id);
         }
     });
+    assert.equal(syllabus.mastery.rlPct, 25);
+    assert.equal(syllabus.mastery.wsPct, 75);
+    const b2UnitTwo = cur.quests.find(quest => quest.id === 'intensive_m1_b8');
+    assert.match(b2UnitTwo.syllabus.source_label, /Complete IELTS Bands 5–6\.5 · Unit 2: It's good for you!/);
+    assert.match(b2UnitTwo.syllabus.textbook_session.assignment, /Unit 2 · It's good for you!/);
+    assert.match(b2UnitTwo.syllabus.textbook_session.assignment, /Listening Section 2 “A welcome talk”/);
+   const b1Listening = cur.quests.find(quest => quest.id === 'foundation_m1_b2');
+   assert.match(b1Listening.syllabus.textbook_session.assignment, /Unit 1 · Great places to be.*Listening Section 1/);
+    const b1Syntax = cur.quests.find(quest => quest.id === 'foundation_m1_b1');
+    assert.equal(b1Syntax.syllabus.textbook_session.alignment_status, 'supplementary');
+    assert.match(b1Syntax.syllabus.textbook_session.recommended_material, /Grammar for IELTS/);
+   const c1First = cur.quests.find(quest => quest.id === 'mastery_m1_b1');
+   assert.match(c1First.syllabus.textbook_session.assignment, /Mindset for IELTS Level 3 · Unit 1/);
+   assert.match(c1First.syllabus.textbook_session.assignment, /Writing module:.*Exam Skills.*tr\. 14–18/);
 });
 
 test('skill evidence report keeps four skills separate and only reports teacher-reviewed Writing/Speaking rubrics', () => {
@@ -448,12 +482,12 @@ test('B1 Session 1 uses real English Briefing content instead of system placehol
     const b1 = cur.quests.find(q => q.id === 'foundation_m1_b1');
     const briefing = b1.stages.BRIEFING;
 
-    assert.equal(b1.title, 'Cấu trúc câu & Syntax Chunking');
+    assert.equal(b1.title, 'Complete IELTS 4–5 · Unit 01 · Great places to be');
     assert.equal(b1.topic_tag, 'Daily Life');
-    assert.equal(b1.syllabus.learning_outcome, 'Viết lại 5 câu đơn thành câu ghép đúng ngữ pháp bằng Although, Because, However và Which.');
+    assert.match(b1.syllabus.learning_outcome, /Hoàn thành Reading 1.*Table completion/);
     assert.match(b1.syllabus.lesson_content, /Diagnostic Warm-up \(6 phút\): đọc nhanh 3 câu đơn ngắn/);
     assert.doesNotMatch(b1.syllabus.lesson_content, /đoạn quen thuộc của buổi trước/);
-    assert.match(briefing.instructions_vi, /chủ đề Daily Life/);
+    assert.match(briefing.instructions_vi, /Complete IELTS Bands 4–5.*Unit 1.*Great places to be.*Reading/);
     assert.doesNotMatch(briefing.instructions_vi, /chủ đề Cấu trúc câu/);
     assert.equal(Array.isArray(briefing.passage), true);
     assert.equal(briefing.passage.length, 5);
@@ -466,7 +500,8 @@ test('B1 Session 1 uses real English Briefing content instead of system placehol
         '(n phr.) lịch trình bận rộn', '(v phr.) di chuyển đi làm', '(v phr.) thư giãn sau khi học',
         '(v phr.) chi tiêu đúng ngân sách', '(v phr.) giữ cân bằng công việc–cuộc sống'
     ]);
-    assert.equal(b1.stages.CRAFTING.steps.length, 2);
+    assert.equal(b1.stages.CRAFTING.steps.length, 3);
+    assert.equal(b1.stages.CRAFTING.steps[0].body, b1.syllabus.textbook_session.assignment);
     assert.deepEqual(b1.stages.CRAFTING.paraphrase_pairs.map(pair => [pair.original, pair.paraphrase]), [
         ['hectic schedule', 'busy schedule'],
         ['commute to work', 'travel to work'],
@@ -666,7 +701,7 @@ test('B2/C1 Writing quests use granular task1/task2 tags and still match Writing
     assert.ok(peerStep, 'C1 Session 15 includes Band 7.0+ Peer Review Rubric step');
     assert.match(peerStep.body, /Over-generalization/);
 
-    const miniCheckStep = b22.stages.CRAFTING.steps.find(step => step.title === 'Pre-class Mini-Check (5 phút)');
+    const miniCheckStep = b22.stages.CRAFTING.steps.find(step => step.title.includes('Pre-class Mini-Check (5 phút)'));
     assert.ok(miniCheckStep, 'B2 Session 22 includes Pre-class Mini-Check step');
 });
 

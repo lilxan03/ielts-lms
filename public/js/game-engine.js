@@ -1400,7 +1400,7 @@
         36: ['(n phr.) bài thi thử cuối khóa', '(n phr.) mục tiêu band', '(n phr.) mức độ đáp ứng đề', '(n phr.) độ trôi chảy, từ vựng, ngữ pháp và phát âm', '(n phr.) bước đệm lên B2']
     };
 
-    function buildFoundationB1Stages(s, info, topicTag) {
+    function buildFoundationB1Stages(s, info, topicTag, textbookSession) {
         const briefs = {
             1: ['Despite having a hectic schedule at university, Minh always tries to set aside thirty minutes every morning to exercise.', 'Many office workers in big cities have to commute to work for over an hour, which often leaves them feeling exhausted.', 'Listening to acoustic music is my favorite way to unwind after studying and forget about deadlines.', 'Cooking at home takes more time than ordering food online, but it helps students stick to a budget.', 'People who maintain a work-life balance tend to be more productive and less stressed.'],
             2: ['The community club is located at 13 Maple Street, postcode M13 8AP.', 'Members can register at the registration desk with their full name and telephone number.', 'The evening photography class starts at half past six on Wednesday.', 'Please spell the trainer name carefully because it is written as Lee, not Leigh.', 'The monthly fee is thirty pounds and must be paid before the first session.'],
@@ -1504,6 +1504,14 @@
             { title: 'Bước 1: Làm đúng kỹ thuật trọng tâm', body: craftingDirective || `Dùng bài đọc/nghe ở Stage 1 để tìm dữ kiện liên quan đến ${topicTag}.` },
             { title: 'Bước 2: Chuẩn bị đầu ra', body: `Thực hành đúng nhiệm vụ: ${combatDirective}.` }
         ];
+        const bookStep = {
+            title: 'Nhiệm vụ chính · làm trực tiếp trong sách',
+            body: textbookSession.assignment
+        };
+        const supplementalSteps = craftingSteps.map(step => ({
+            ...step,
+            title: `LMS bổ trợ · ${step.title}`
+        }));
         const passageArray = briefs[s.b].map((text, i) => ({ label: String(i + 1), text }));
         const questions = s.b === 1
             ? [
@@ -1524,12 +1532,13 @@
         return {
             BRIEFING: {
                 skill: 'reading', question_type: 'tfng',
-                instructions_vi: `Đọc ${passageArray.length} câu tiếng Anh về chủ đề ${topicTag}. Xác định ý chính, lưu 5 cụm Loot và trả lời 3 câu True / False / Not Given.`,
+                instructions_vi: `Bài chính: mở sách và làm ${textbookSession.assignment} Phần bên dưới là bài đọc/kiểm tra bổ trợ do LMS biên soạn, không thay thế nội dung sách. Sau đó lưu 5 cụm Loot và trả lời câu hỏi bổ trợ.`,
+                material_note: 'Bài đọc và câu hỏi dưới đây do LMS biên soạn để luyện thêm; bài trong sách ở trên mới là nhiệm vụ học chính.',
                 passage: passageArray, questions,
                 loot_candidates: loot[s.b].map((text, i) => ({ text, hint: lootNotes[i] || '(phr.) cụm từ cần ôn' }))
             },
             CRAFTING: {
-                steps: craftingSteps,
+                steps: [bookStep, ...supplementalSteps],
                 paraphrase_pairs: Array.isArray(crafting.paraphrase_pairs) && crafting.paraphrase_pairs.length
                     ? crafting.paraphrase_pairs
                     : (FOUNDATION_B1_PARAPHRASE_PAIRS[s.b] || []).map(([original, paraphrase]) => ({ original, paraphrase, relation_vi: 'Đồng nghĩa' })),
@@ -1538,7 +1547,8 @@
             COMBAT: {
                 skill: combatSkill,
                 task: combatTask,
-                instructions_vi: combat.instructions_vi || FOUNDATION_B1_BOSS_INSTRUCTIONS[s.b] || `${combatDirective}. ${['reading', 'listening'].includes(combatSkill) ? 'Ghi đáp án và bằng chứng/nghe được.' : 'Dùng ít nhất 3 cụm Loot đã lưu trong phần trả lời.'} ${monthScaffold}`,
+                instructions_vi: `Nhiệm vụ sách chính đã giao: ${textbookSession.assignment} ${combat.instructions_vi || FOUNDATION_B1_BOSS_INSTRUCTIONS[s.b] || `${combatDirective}. ${['reading', 'listening'].includes(combatSkill) ? 'Ghi đáp án và bằng chứng/nghe được.' : 'Dùng ít nhất 3 cụm Loot đã lưu trong phần trả lời.'} ${monthScaffold}`} Đầu ra trong ô này là phần luyện LMS bổ trợ.`,
+                material_note: 'Đây là đầu ra bổ trợ của LMS; không thay thế bài tập được giao trong Student’s Book.',
                 prompt: combat.prompt || FOUNDATION_B1_COMBAT_PROMPTS[s.b] || FOUNDATION_B1_BOSS_PROMPTS[s.b] || `${combatDirective}. Context: ${topicTag}.`,
                 min_words: combat.min_words ?? (combatSkill !== 'writing' || combatTask === 'boss_assessment' ? 0 : (s.b <= 12 ? 60 : s.b <= 24 ? 80 : (/\b250\b/.test(combatDirective) ? 250 : /\b150\b/.test(combatDirective) ? 150 : 120))),
                 max_words: combat.max_words ?? (combatSkill !== 'writing' ? null : s.b <= 12 ? 80 : s.b <= 24 ? 120 : (/\b150\b/.test(combatDirective) ? 180 : null)),
@@ -1653,17 +1663,189 @@
         return `Complete the linked timed Reading task on ${topicTag}, locate evidence for each answer and explain one structural paraphrase or inference.`;
     }
 
-    function buildLessonPlan(session, courseKey, skill, tags, outcome, minAccuracy, isBoss) {
+    const COMPLETE_B1_UNITS = [
+        { unit: 1, title: 'Great places to be', pages: '8–16', topics: /city|cities|place|town|urban|travel|holiday|accommodation|housing|abroad|culture shock/i,
+            tasks: { reading: 'Reading 1 “The world’s friendliest city” — Table completion; Reading 2 “The happiest country in the world” — Note completion', listening: 'Listening Section 1 “Booking a holiday apartment” — Form completion', speaking: 'Speaking Part 1 — Answering questions about yourself; giving extra details', writing: 'Writing Task 1 — Pie/bar charts: select key features and write an introduction' } },
+        { unit: 2, title: "People's lives", pages: '17–25', topics: /people|life|lives|work|career|explor|biograph|health|family|relationship/i,
+            tasks: { reading: 'Reading 1 “Freya Stark, explorer and writer” — Flow-chart completion and short answers; Reading 2 “Mau Piailug, ocean navigator” — True / False / Not Given', listening: 'Listening Section 1 “Finding a travelling companion” — Predicting answers and flow-chart completion', speaking: 'Speaking Part 1 — Correcting mistakes and giving reasons/results', writing: 'Writing Task 2 — Advantages/disadvantages: analyse the task, plan and organise paragraphs' } },
+        { unit: 3, title: 'Getting from A to B', pages: '28–36', topics: /transport|traffic|commut|journey|travel|electric|vehicle|road|ship|city|urban/i,
+            tasks: { reading: 'Reading 1 “The electric revolution” — Diagram labelling; Reading 2 “Traffic jams — no end in sight” — Matching headings / multiple choice', listening: 'Listening Section 2 “A ship’s information announcement” — Map/diagram labelling', speaking: 'Speaking Part 2 — Structure a two-minute talk and use discourse markers', writing: 'Writing Task 1 — Tables/charts: compare data, select key points and write an overview' } },
+        { unit: 4, title: 'It was all new once', pages: '37–45', topics: /invention|invent|technology|design|device|media|history|new once|rubik|air conditioning/i,
+            tasks: { reading: 'Reading 1 “Air conditioning” — Multiple choice; Reading 2 “Rubik’s Cube” — Pick from a list / summary completion', listening: 'Listening Section 2 “At an exhibition” — Sentence completion / pick from a list', speaking: 'Speaking Part 2 — Give reasons, examples and consequences', writing: 'Writing Task 2 — Agree/disagree: analyse the prompt, brainstorm and organise ideas' } },
+        { unit: 5, title: 'Animal world', pages: '48–56', topics: /animal|wildlife|bird|bee.?eater|whale|nature|environment|species/i,
+            tasks: { reading: 'Reading 1 “The European bee-eater” — Table completion / map labelling; Reading 2 “Humpback whale breaks migration record” — Pick from a list', listening: 'Listening section on animal behaviour — Table/sentence completion', speaking: 'Speaking Parts 1–2 — Express feelings and paraphrase', writing: 'Writing Task 1 — Summarise charts and compare data; use topic vocabulary about animals' } },
+        { unit: 6, title: 'Being human', pages: '57–65', topics: /human|brain|memory|behaviour|psycholog|change|error|mind/i,
+            tasks: { reading: 'Reading 1 “Making a change” — Yes / No / Not Given; Reading 2 “Reducing errors in memory” — Summary completion', listening: 'Listening “Successful people” — Matching / pick from a list', speaking: 'Speaking Part 3 — Generalise and develop a full answer', writing: 'Writing Task 2 — Develop a relevant argument and support it with reasons/examples' } },
+        { unit: 7, title: 'Literacy skills', pages: '68–76', topics: /literacy|reading|writing|learning|education|online course|study|language/i,
+            tasks: { reading: 'Reading — Matching information / Table completion', listening: 'Listening “Applying for an online course” — Form completion / multiple choice', speaking: 'Speaking Parts 2–3 — Give reasons and maintain a developed answer', writing: 'Writing Task 1 — Describe trends and select key information from data' } },
+        { unit: 8, title: 'Tourist attractions', pages: '77–85', topics: /tour|museum|attraction|visitor|travel|holiday|fashion|design|architecture/i,
+            tasks: { reading: 'Reading “Here today, gone tomorrow” — Summary completion / Table completion', listening: 'Listening “Welcoming visitors to a science museum” — Matching features / sentence completion', speaking: 'Speaking Parts 1–2 — Use fact/opinion adjectives and maintain fluency', writing: 'Writing Task 1 — Summarise a diagram and organise the information' } },
+        { unit: 9, title: 'Every drop counts', pages: '88–96', topics: /water|environment|climate|conservation|eco|sustainab|marine|pollution/i,
+            tasks: { reading: 'Reading “The burden of thirst” — Matching headings / Flow-chart completion', listening: 'Listening “Preparation for a talk” — Sentence completion / matching', speaking: 'Speaking Parts 2–3 — Choose and structure a Part 2 topic; answer Part 3 fully', writing: 'Writing Task 1 — Summarise a diagram and sequence a process' } },
+        { unit: 10, title: 'Building design', pages: '97–105', topics: /building|architecture|design|construction|pompidou|traditional house/i,
+            tasks: { reading: 'Reading “The Pompidou Centre” — Multiple choice / Matching sentence endings', listening: 'Listening “A talk on a traditional house design” — Note completion / Yes-No-Not Given', speaking: 'Speaking Parts 2–3 — Compare designs and link a Part 2 talk to Part 3', writing: 'Writing Task 2 — Analyse the prompt, structure an argument and use contrast linkers' } }
+    ];
+
+    const COMPLETE_B2_UNITS = [
+        { unit: 1, title: 'Starting somewhere new', pages: '8–16', topics: /starting somewhere new|move|settle|culture|housing|accommodation|city|travel|town|abroad/i,
+            tasks: { reading: 'Reading Section 1 “Culture and culture shock” — True / False / Not Given and Table completion', listening: 'Listening Section 1 “Joining an international social club” — Form completion / Multiple choice', speaking: 'Speaking Part 1 — Answer questions about yourself; add reasons and details', writing: 'Writing Task 1 — Graphs/charts: introduction and selecting important information' } },
+        { unit: 2, title: "It's good for you!", pages: '17–25', topics: /health|food|sleep|exercise|wellbeing|fitness|organic|baby|nutrition/i,
+            tasks: { reading: 'Reading Section 2 “Organic food: why?” — Matching headings / Pick from a list', listening: 'Listening Section 2 “A welcome talk” — Multiple choice / Map labelling', speaking: 'Speaking Part 1 — Extend answers with reasons and extra details', writing: 'Writing Task 2 — A two-question task: analyse, brainstorm and organise paragraphs' } },
+        { unit: 3, title: 'Getting the message across', pages: '28–36', topics: /communication|language|message|conversation|discussion|bab(y|ies)|talk|journalism/i,
+            tasks: { reading: 'Reading Section 3 “Why don’t babies talk like adults?” — Yes / No / Not Given and Summary completion', listening: 'Listening Section 3 “A student tutorial” — Pick from a list / Matching', speaking: 'Speaking Part 2 — Introduce points and structure a two-minute talk', writing: 'Writing Task 1 — Summarise trends in graphs/tables and select key points' } },
+        { unit: 4, title: 'New media', pages: '37–45', topics: /media|technology|digital|internet|web|journalism|social media|artificial intelligence|\bai\b/i,
+            tasks: { reading: 'Reading “The World Wide Web from its origins” — True / False / Not Given, Note completion and Short answers', listening: 'Listening Section 4 “A lecture on journalism” — Sentence / Flow-chart completion', speaking: 'Speaking Part 2 — Use discourse markers and relevant vocabulary', writing: 'Writing Task 2 — Agree/disagree: analyse the question, build paragraphs and use linkers' } },
+        { unit: 5, title: 'The world in our hands', pages: '48–56', topics: /environment|climate|wildlife|nature|energy|sustainability|conservation|eco|solar/i,
+            tasks: { reading: 'Reading Section 2 “Out of Africa: solar energy from the Sahara” — Matching information/features / Table completion', listening: 'Listening Section 1 “Booking an eco-holiday” — Note / Table completion', speaking: 'Speaking Parts 2–3 — Develop relevant examples and support a view', writing: 'Writing Task 1 — Summarise a diagram and order the process information' } },
+        { unit: 6, title: 'Making money, spending money', pages: '57–65', topics: /money|finance|economic|business|work|spending|income|bank|credit|shopping/i,
+            tasks: { reading: 'Reading “The way the brain buys” — Matching / Diagram labelling', listening: 'Listening about spending money — Flow-chart / Diagram labelling', speaking: 'Speaking Parts 2–3 — Give reasons and examples; support an opinion', writing: 'Writing Task 2 — Advantages/disadvantages: build and link the middle paragraphs' } },
+        { unit: 7, title: 'Relationships', pages: '68–76', topics: /relationship|family|friend|community|social|lying|trust/i,
+            tasks: { reading: 'Reading Section 2 “The truth about lying” — Matching headings/features', listening: 'Listening Section 3 “A student discussion about a project” — Multiple choice / Sentence completion', speaking: 'Speaking Parts 2–3 — Self-correct and make comparisons', writing: 'Writing Task 2 — Discuss two opinions and include your own view' } },
+        { unit: 8, title: 'Fashion and design', pages: '77–85', topics: /fashion|design|\bart\b|architecture|\bstyle\b|creativity|dress|stitch/i,
+            tasks: { reading: 'Reading “A passage about restoring a dress” — Multiple choice / Yes-No-Not Given / Matching sentence endings', listening: 'Listening Section 4 “A lecture on Japanese stitching” — Sentence completion', speaking: 'Speaking Parts 2–3 — Structure a talk and support a view with reasons', writing: 'Writing Task 1 — Compare charts/graphs; Writing Task 2 — Discuss two opinions' } }
+    ];
+
+    const MINDSET3_UNITS = [
+        { unit: 1, title: 'Urban and Rural Life', pages: { reading: '8–13', writing: '14–18', listening: '19–24', speaking: '25–29' }, topics: /urban|rural|city|cities|town|countryside|place|community|housing/i },
+        { unit: 2, title: 'Health', pages: { reading: '30–37', writing: '38–41', listening: '42–46', speaking: '47–51' }, topics: /health|food|sport|exercise|wellbeing|fitness|sleep|relax/i },
+        { unit: 3, title: 'Art and Architecture', pages: { reading: '52–58', writing: '59–64', listening: '65–68', speaking: '69–72' }, topics: /\bart\b|architecture|museum|design|building|creative/i },
+        { unit: 4, title: 'Finance and Business', pages: { reading: '73–78', writing: '79–83', listening: '84–87', speaking: '88–92' }, topics: /finance|business|money|work|career|econom|bank|spending/i },
+        { unit: 5, title: 'History', pages: { reading: '93–99', writing: '100–104', listening: '105–109', speaking: '110–113' }, topics: /history|historical|past|heritage|tradition/i },
+        { unit: 6, title: 'Science and Technology', pages: { reading: '114–121', writing: '122–126', listening: '127–132', speaking: '133–138' }, topics: /science|technology|digital|internet|research|innovation|artificial intelligence|\bai\b/i },
+        { unit: 7, title: 'Television, News and Current Affairs', pages: { reading: '139–145', writing: '146–149', listening: '150–154', speaking: '155–159' }, topics: /media|television|news|current affairs|journalism|social media|communication/i },
+        { unit: 8, title: 'Culture', pages: { reading: '160–166', writing: '167–172', listening: '173–177', speaking: '178–183' }, topics: /culture|cultural|language|society|global|environment|relationship|touris/i }
+    ];
+
+    function selectBookUnit(units, sessionNumber, sessionCount) {
+        const progress = (Math.max(1, Math.min(sessionCount, sessionNumber)) - 1) / sessionCount;
+        return units[Math.min(units.length - 1, Math.floor(progress * units.length))];
+    }
+
+    function recommendSupplementaryBook(session, courseKey) {
+        const focus = `${session.focus || ''} ${session.topic || ''} ${session.detail || ''}`.toLowerCase();
+        if (/syntax|grammar|sentence|clause|chunking|inversion|hedging|nominalization|nominalisation|cohesion/.test(focus)) {
+            return courseKey === 'mastery'
+                ? 'Advanced Grammar in Use (Martin Hewings) — bổ trợ ngữ pháp C1; chọn chương phù hợp với mục tiêu buổi.'
+                : 'Grammar for IELTS (Cambridge) và English Grammar in Use (Intermediate, Raymond Murphy) — bổ trợ cấu trúc câu/ngữ pháp chưa có trong sách trục chính.';
+        }
+        if (/pronunciation|intonation|stress|connected speech|linking sound/.test(focus)) {
+            return 'English Pronunciation in Use (Intermediate/Advanced) — bổ trợ trọng âm, ngữ điệu và nối âm.';
+        }
+        if (/collocation|vocabulary|lexical|từ vựng/.test(focus)) {
+            return 'English Collocations in Use (Intermediate/Advanced) — bổ trợ collocations theo chủ điểm.';
+        }
+        if (/mock|full test|full reading|full listening|exam stamina|timed|bấm giờ|speed|sprint/.test(focus)) {
+            const range = courseKey === 'foundation' ? 'Cambridge IELTS 7–9'
+                : courseKey === 'intensive' ? 'Cambridge IELTS 10–15' : 'Cambridge IELTS 16–20';
+            return `${range} — bổ trợ đề thi bấm giờ và sức bền; không thay thế Unit của sách trục chính.`;
+        }
+        return 'English Vocabulary in Use (Upper-Intermediate/Advanced) — bổ trợ từ vựng theo chủ điểm ngoài phạm vi các Unit đã chọn; kỹ năng IELTS vẫn theo bài trong sách trục chính.';
+    }
+
+    function buildTextbookAssignment(courseKey, session, info) {
+        const skill = String(info.skill || 'reading').toLowerCase();
+        const skillLabel = skill[0].toUpperCase() + skill.slice(1);
+        const sessionTopic = `${session.topic || ''} ${session.topic_tag || ''}`;
+        const makeTask = (unit, bookName, lessonName, task, pages) => {
+            const aligned = unit.topics.test(sessionTopic);
+            return {
+                unit_label: `Unit ${String(unit.unit).padStart(2, '0')} · ${unit.title}`,
+                lesson_title: `${lessonName} · Unit ${String(unit.unit).padStart(2, '0')} · ${unit.title}`,
+                assignment: `${bookName} · Unit ${unit.unit} · ${unit.title} · ${task} · tr. ${pages}.`,
+                learning_outcome: `Hoàn thành ${task} trực tiếp trong Student’s Book, tr. ${pages}; ghi đáp án và đánh dấu bằng chứng/câu cần hỏi.`,
+                alignment_status: aligned ? 'aligned' : 'supplementary',
+                alignment_note: aligned
+                    ? `Chủ điểm “${session.topic || session.topic_tag}” phù hợp với Unit ${unit.unit} theo tiến trình sách.`
+                    : `“${session.topic || session.topic_tag}” không thuộc chủ điểm Unit ${unit.unit}; giữ nội dung này là phần mở rộng, không gán là nội dung sách.`,
+                recommended_material: aligned ? '' : recommendSupplementaryBook(session, courseKey)
+            };
+        };
+        if (courseKey === 'foundation') {
+            const unit = selectBookUnit(COMPLETE_B1_UNITS, session.b, 36);
+            return makeTask(unit, 'Complete IELTS Bands 4–5', 'Complete IELTS 4–5', unit.tasks[skill], unit.pages);
+        }
+        if (courseKey === 'intensive') {
+            const unit = selectBookUnit(COMPLETE_B2_UNITS, session.b, 36);
+            return makeTask(unit, 'Complete IELTS Bands 5–6.5', 'Complete IELTS 5–6.5', unit.tasks[skill], unit.pages);
+        }
+        const unit = selectBookUnit(MINDSET3_UNITS, session.b, 36);
+        const pages = unit.pages[skill] || unit.pages.reading;
+        return makeTask(
+            unit,
+            'Mindset for IELTS Level 3',
+            'Mindset 3',
+            `${skillLabel} module: hoàn thành Exam Skills/timed task trong sách, phân tích distractors và bằng chứng`,
+            pages
+        );
+    }
+
+    function buildTextbookSessionPlan(courseKey, session, info) {
+        const focus = `${session.focus || ''} ${session.topic || ''}`;
+        const isAssessment = Boolean(info.isBoss) || /mock|benchmark|boss|assessment|progress test|exam|kiểm tra/i.test(focus);
+        const bookTask = buildTextbookAssignment(courseKey, session, info);
+        const assignment = bookTask.assignment;
+        let sourceLabel;
+        let pre;
+        let inClass;
+        let post;
+        let microSkillRatio;
+
+        if (courseKey === 'foundation') {
+            sourceLabel = `Complete IELTS Bands 4–5 · ${bookTask.unit_label}.`;
+            microSkillRatio = '60–70% bài nhỏ có đáp án cố định';
+            pre = 'Ôn từ vựng/ngữ pháp trọng tâm và làm 1–2 micro-skill ngắn; dùng flashcards cho từ vựng.';
+            inClass = `Bài chính trong lớp: ${assignment} Dùng Lead-in/thảo luận cặp nhóm của sách để dẫn vào bài; LMS chỉ ghi nhận bài bổ trợ.`;
+            post = isAssessment
+                ? 'Làm bài thi/Exam Task tính giờ, đối chiếu đáp án và ghi Error Log; giáo viên phản hồi Writing/Speaking.'
+                : 'Làm Exam Task tính giờ; sau khi nộp Listening mới mở audio/transcript để tự đối chiếu. Nộp Writing/ghi âm Speaking khi được giao.';
+        } else if (courseKey === 'intensive') {
+            const unit = selectBookUnit(COMPLETE_B2_UNITS, session.b, 36);
+            sourceLabel = `Complete IELTS Bands 5–6.5 · Unit ${unit.unit}: ${unit.title} (tr. ${unit.pages}).`;
+            microSkillRatio = '20–30% micro-skill chọn lọc';
+            pre = 'Ôn từ vựng/ngữ pháp trọng tâm và tối đa 1 micro-skill ngắn về paraphrasing, collocations hoặc grammar.';
+            inClass = `Bài chính trong lớp: ${assignment} Giữ Lead-in/brainstorm của sách cho hoạt động cặp nhóm; dùng checklist rút gọn thay các bước LMS vụn vặt.`;
+            post = isAssessment
+                ? `Hoàn thành bài sách đã giao trong ${assignment}; Cambridge IELTS 10–15 chỉ là block bổ trợ nếu giáo viên giao thêm.`
+                : 'Làm Exam Task tính giờ; với bài Listening đối chiếu audio/transcript sau khi nộp. Xen kẽ Cambridge IELTS 10–15 để rèn sức bền.';
+        } else {
+            const unit = selectBookUnit(MINDSET3_UNITS, session.b, 36);
+            sourceLabel = `Mindset for IELTS Level 3 · Unit ${String(unit.unit).padStart(2, '0')}: ${unit.title} · Cambridge IELTS 16–20 bổ trợ timed practice.`;
+            microSkillRatio = 'Chỉ micro-skill giá trị cao: distractors, paraphrasing và grammar C1';
+            pre = 'Ôn collocations/ngữ pháp C1 hoặc một micro-skill ngắn; bỏ Lead-in khỏi LMS.';
+            inClass = `Bài chính trong lớp: ${assignment} Chữa distractors và bằng chứng ngay trên bài sách; gộp phân tích Writing thành annotated sample.`;
+            post = isAssessment
+                ? `Hoàn thành timed task Mindset 3 đã giao: ${assignment} Cambridge IELTS 16–20 là phần sức bền bổ trợ, theo tỷ lệ khoảng 50/50.`
+                : 'Phối hợp khoảng 50% kỹ thuật/ngôn ngữ Mindset 3 với 50% timed task Cambridge IELTS 16–20; nộp Writing/Speaking để được góp ý.';
+        }
+
+        return {
+            assignment,
+            unit_label: bookTask.unit_label,
+            lesson_title: bookTask.lesson_title,
+            learning_outcome: bookTask.learning_outcome,
+            alignment_status: bookTask.alignment_status,
+            alignment_note: bookTask.alignment_note,
+            recommended_material: bookTask.recommended_material,
+            source_label: `${sourceLabel} Sách là học liệu chính theo thứ tự Unit; nội dung ngoài chủ điểm sách được ghi riêng là phần mở rộng.`,
+            micro_skill_ratio: microSkillRatio,
+            pre,
+            in_class: inClass,
+            post
+        };
+    }
+
+    function buildLessonPlan(session, courseKey, skill, tags, outcome, minAccuracy, isBoss, textbookSession) {
         const writingSpeaking = ['writing', 'speaking'].includes(String(skill || '').toLowerCase());
         const sessionText = `${session.focus || ''} ${session.topic || ''}`;
         const isAssessment = Boolean(isBoss) || /mock|benchmark|boss|graduation|progress test|mini-boss|assessment|kiểm tra|đánh giá|chấm chữa|clinic|rewrite/i.test(sessionText);
         const requiresTeacherReview = Boolean(isBoss) || (isAssessment && writingSpeaking);
         const courseLevel = courseKey === 'foundation' ? 'B1' : courseKey === 'intensive' ? 'B2' : 'C1';
+        const bookCompletion = `Hoàn thành bài sách: ${textbookSession.assignment} `;
         const phases = [
             { minutes: 10, phase: 'Retrieval & mục tiêu', activity: 'Ôn một lỗi/bài cũ, đọc mục tiêu buổi học và xác định tiêu chí thành công.' },
-            { minutes: 15, phase: 'Input & thị phạm', activity: `Giáo viên hướng dẫn trọng tâm ${session.topic}; làm mẫu một câu/đoạn và nêu cách tự kiểm tra.` },
-            { minutes: 25, phase: 'Luyện có hướng dẫn', activity: `Luyện kỹ năng ${skill} theo dạng ${tags.join(', ')}; dừng để giải thích bằng chứng và xử lý lỗi.` },
-            { minutes: 25, phase: 'Thực hành độc lập', activity: `Thực hiện đầu ra của buổi: ${session.focus}. Phần Mock vượt quá 25 phút được giao thành lượt tự học riêng.` },
+            { minutes: 15, phase: 'Bài chính từ sách', activity: textbookSession.assignment },
+            { minutes: 25, phase: 'Chữa bài sách & thị phạm', activity: `Đối chiếu đáp án/bằng chứng của bài sách; giáo viên hướng dẫn chiến thuật ${skill} và xử lý lỗi trên chính bài vừa làm.` },
+            { minutes: 25, phase: 'Thực hành mở rộng', activity: `Tiếp tục Exam Task/micro-skill được giao trong sách. ${session.focus} trên LMS là phần bổ trợ, không thay bài sách.` },
             { minutes: 15, phase: 'Feedback, sửa bài & Exit Ticket', activity: writingSpeaking
                 ? (requiresTeacherReview ? 'Giáo viên phản hồi theo rubric IELTS, học viên sửa ít nhất một điểm và ghi mục tiêu kế tiếp.' : 'Tự/đồng đánh giá theo rubric IELTS, sửa ít nhất một điểm và ghi mục tiêu kế tiếp; chưa kết luận band.')
                 : (requiresTeacherReview ? 'Giáo viên xác nhận bài làm và Error Log; học viên giải thích một lỗi sai và ghi mục tiêu cải thiện.' : 'Đối chiếu đáp án, giải thích lỗi sai và ghi một mục tiêu cải thiện cụ thể.') }
@@ -1674,24 +1856,24 @@
             requires_teacher_review: requiresTeacherReview,
             success_criteria: writingSpeaking
                 ? requiresTeacherReview
-                    ? `Nộp một sản phẩm ${skill === 'writing' ? 'Writing' : 'Speaking'}; giáo viên chấm đủ 4 tiêu chí IELTS và học viên sửa ít nhất một điểm.`
-                    : `Nộp một sản phẩm ${skill === 'writing' ? 'Writing' : 'Speaking'}; tự/đồng đánh giá đủ 4 tiêu chí IELTS và sửa ít nhất một điểm. Bài luyện này không tạo band IELTS.`
-                : `Đạt tối thiểu ${Math.round(minAccuracy * 100)}% ở phần Test Bank được giao (${skill} · ${tags.join(', ')}) và giải thích bằng chứng cho ít nhất hai câu; đây là mục tiêu luyện tập, không phải band IELTS.`,
+                    ? `${bookCompletion} Nộp một sản phẩm ${skill === 'writing' ? 'Writing' : 'Speaking'}; giáo viên chấm đủ 4 tiêu chí IELTS và học viên sửa ít nhất một điểm.`
+                    : `${bookCompletion} Nộp một sản phẩm ${skill === 'writing' ? 'Writing' : 'Speaking'}; tự/đồng đánh giá đủ 4 tiêu chí IELTS và sửa ít nhất một điểm. Bài luyện này không tạo band IELTS.`
+                : `${bookCompletion} Đối chiếu đáp án và giải thích bằng chứng cho ít nhất hai câu. Test Bank là phần bổ trợ tùy chọn.`,
             evidence: writingSpeaking
                 ? requiresTeacherReview
                     ? 'Bản viết hoặc bản ghi âm + rubric IELTS đủ 4 tiêu chí do giáo viên chấm + một lượt sửa/reflect.'
                     : 'Bản viết hoặc bản ghi âm + rubric tự/đồng đánh giá đủ 4 tiêu chí + một lượt sửa/reflect; không dùng làm band.'
-                : 'Bài Cambridge đã làm + điểm raw/đáp án + Error Log có bằng chứng cho câu sai.',
+                : 'Đáp án bài sách + vị trí bằng chứng trong sách + Error Log; nếu làm Test Bank bổ trợ thì lưu thêm điểm raw.',
             feedback: writingSpeaking
                 ? requiresTeacherReview
                     ? 'Giáo viên chấm theo 4 tiêu chí IELTS; nêu một điểm mạnh, một ưu tiên sửa và yêu cầu học viên sửa lại.'
                     : 'Học viên tự/đồng đánh giá theo 4 tiêu chí IELTS, chọn một ưu tiên sửa; giáo viên có thể lấy mẫu để phản hồi. Không suy diễn band từ bài luyện.'
                 : requiresTeacherReview
                     ? 'Giáo viên xác nhận kết quả và Error Log; làm rõ một lỗi trọng yếu và giao câu tương tự để kiểm tra chuyển giao.'
-                    : 'Chữa đáp án theo bằng chứng, phân loại lỗi và giao câu tương tự để kiểm tra chuyển giao.',
+                    : 'Chữa bài được giao trong sách theo đáp án/bằng chứng; phân loại lỗi. Chỉ giao Test Bank thêm khi cần luyện tăng cường.',
             homework: isAssessment
-                ? 'Chỉ hoàn tất block được giao (tối đa 60 phút), tự chấm Reading/Listening và nộp Error Log; full mock dài hơn được chia thành các block và lên lịch riêng.'
-                : `Ôn ${courseLevel === 'B1' ? '20–30' : '30–45'} phút: hoàn thành phần Test Bank được giao hoặc chỉnh sửa sản phẩm theo feedback; ghi tối đa 3 lỗi vào Error Log.`,
+                ? `Hoàn tất block bài sách được giao (tối đa 60 phút): ${textbookSession.assignment} Đối chiếu đáp án và nộp Error Log; đề Cambridge/Test Bank chỉ làm thêm nếu giáo viên giao.`
+                : `Ôn ${courseLevel === 'B1' ? '20–30' : '30–45'} phút: hoàn tất bài sách ${textbookSession.assignment}; ghi tối đa 3 lỗi vào Error Log. Test Bank/Cambridge chỉ làm khi giáo viên giao thêm.`,
             estimated_independent_minutes: isAssessment ? 60 : (courseLevel === 'B1' ? 25 : 35),
             learning_outcome: outcome
         };
@@ -1725,7 +1907,7 @@
         return paragraphs.join('\n\n');
     }
 
-    function buildAdvancedStages(session, courseKey, info, topicTag) {
+    function buildAdvancedStages(session, courseKey, info, topicTag, textbookSession) {
         const c1 = courseKey === 'mastery';
         const outputMeta = advancedCombatMeta(session, info);
         const assessmentOverride = (ADVANCED_ASSESSMENTS[courseKey] || {})[session.b];
@@ -1780,7 +1962,7 @@
         ] : [
             { title: '1. Map the task and its trap', body: trapMechanic },
             { title: '2. Compare structural paraphrases', body: 'Match the claim by meaning, grammar and reference; note changes in word form, comparison target or speaker position.' },
-            { title: '3. Rehearse under time pressure', body: `Use the linked ${info.skill.toUpperCase()} Test Bank section and apply the method to a fresh item; record the evidence before selecting an answer.` },
+            { title: '3. Optional Test Bank extension', body: `After completing the assigned book task, optionally use a linked ${info.skill.toUpperCase()} Test Bank section for extra timed practice; it is not the primary lesson material.` },
             ...(/mini-check/i.test(String(session.detail || '')) ? [{
                 title: 'Pre-class Mini-Check (5 phút)',
                 body: 'Hoàn thành 3 câu kiểm tra nhanh kiến thức nền trên LMS trước giờ Live để vào thẳng phần thực hành.'
@@ -1815,18 +1997,30 @@
             : 'Register note: use a semi-academic but natural tone. Keep Task 1 description factual, Task 2 reasoning measured, and Speaking conversational rather than essay-like.';
         const minWords = readingOrListening || speaking || assessment ? 0 : task1 ? (c1 ? 150 : 150) : clinic || writing ? (c1 ? 150 : 120) : 0;
         const maxWords = minWords ? (task1 ? (c1 ? 200 : 180) : (c1 ? 180 : 150)) : null;
+        const primaryBookStep = {
+            title: 'Nhiệm vụ chính · làm trực tiếp trong sách',
+            body: textbookSession.assignment
+        };
+        const supplementalCraftingSteps = craftingSteps.map(step => ({
+            ...step,
+            title: /Speaking Part 3|Peer Review Rubric/.test(step.title) ? step.title : `LMS bổ trợ · ${step.title}`
+        }));
         return {
             BRIEFING: {
                 skill: 'reading', question_type: questionType,
                 instructions_vi: c1
-                    ? `Đọc bài phân tích học thuật ${passageParts.length} đoạn về ${topicTag}; lưu 6 cụm từ có sắc thái, rồi xác định hàm ý, lập trường và giới hạn bằng chứng.`
-                    : `Đọc bài bán học thuật về ${topicTag}; lưu 7 collocations/signposts và trả lời câu hỏi theo bằng chứng, chú ý paraphrase cấu trúc và bẫy distractor.`,
+                    ? `Bài chính: hoàn thành ${textbookSession.assignment} Phần bên dưới là văn bản/câu hỏi bổ trợ do LMS biên soạn, không phải nội dung sách. Sau đó lưu 6 cụm từ và phân tích câu hỏi bổ trợ.`
+                    : `Bài chính: hoàn thành ${textbookSession.assignment} Phần bên dưới là văn bản/câu hỏi bổ trợ do LMS biên soạn, không phải nội dung sách. Sau đó lưu 7 collocations/signposts và phân tích bẫy của bài bổ trợ.`,
+                material_note: 'Nhiệm vụ chính là bài trong sách được ghi ở trên. Văn bản/câu hỏi đang hiển thị dưới đây là bài luyện bổ trợ do LMS biên soạn.',
                 passage: passageParts, questions, loot_candidates: lootCandidates,
                 colloc_label: collocLabel
             },
-            CRAFTING: { steps: craftingSteps, paraphrase_pairs: pairs, tone_note: toneNote },
+            CRAFTING: { steps: [primaryBookStep, ...supplementalCraftingSteps], paraphrase_pairs: pairs, tone_note: toneNote },
             COMBAT: {
-                skill: outputMeta.skill, task: outputMeta.task, instructions_vi: instructions, prompt,
+                skill: outputMeta.skill, task: outputMeta.task,
+                instructions_vi: `Hoàn thành nhiệm vụ sách chính: ${textbookSession.assignment} ${instructions} Đầu ra trong ô này là phần luyện LMS bổ trợ, không thay thế bài trong sách.`,
+                material_note: 'Đây là đầu ra bổ trợ của LMS; không thay thế bài tập được giao trong Student’s Book.',
+                prompt,
                 min_words: minWords, max_words: maxWords, min_loot_used: readingOrListening || assessment ? 0 : 3
             }
         };
@@ -1942,11 +2136,12 @@
                             ? 'Diagnostic Warm-up (6 phút): đọc nhanh 3 câu đơn ngắn để làm quen tốc độ; đây là buổi đầu nên chưa cần ôn bài cũ.'
                             : 'Fluency Warm-up (6 phút): đọc lại một đoạn quen thuộc của buổi trước 3 lượt có bấm giờ; dùng từ đã biết, không thêm từ mới.')
                         : '';
+                    const textbookSession = buildTextbookSessionPlan(courseKey, s, info);
                     let stages = {
                         BRIEFING: {
                             skill: info.skill === 'writing' || info.skill === 'speaking' ? 'reading' : info.skill,
                             question_type: info.tags[0],
-                            instructions_vi: [fluencyWarmup, 'Buổi ' + s.b + ': ' + s.detail].filter(Boolean).join(' '),
+                            instructions_vi: [fluencyWarmup, `Bài chính: mở sách và làm ${textbookSession.assignment} Nội dung LMS bên dưới là phần bổ trợ, không thay thế sách.`].filter(Boolean).join(' '),
                             passage: 'Chủ đề buổi học: ' + s.topic + '. ' + s.detail,
                             questions: [
                                 { id: 1, text: 'Mục tiêu chính của buổi học là: ' + s.topic, answer: 'TRUE' },
@@ -1962,8 +2157,9 @@
                         },
                         CRAFTING: {
                             steps: [
-                                { title: s.topic, body: s.detail },
-                                { title: 'Thực hành trên Test Bank', body: 'Mở đề ' + info.skill.toUpperCase() + ' (' + info.tags.join(', ') + ') từ Ngân hàng đề để luyện trực tiếp.' },
+                                { title: 'Nhiệm vụ chính · làm trực tiếp trong sách', body: textbookSession.assignment },
+                                { title: 'LMS bổ trợ · ' + s.topic, body: s.detail },
+                                { title: 'Test Bank tùy chọn', body: 'Chỉ mở đề liên kết nếu giáo viên giao thêm hoặc cần luyện tăng cường.' },
                                 ...(Array.isArray(s.speaking_part3_questions) && s.speaking_part3_questions.length
                                     ? [{
                                         title: 'Speaking Part 3 — Thảo luận mở rộng',
@@ -1977,30 +2173,30 @@
                         COMBAT: {
                             skill: 'writing',
                             task: info.tags.some(t => t.startsWith('task1')) ? 'task1' : 'task2_opinion',
-                            instructions_vi: 'Tổng kết Buổi ' + s.b + ': viết đoạn ngắn (≥ 60 từ) hoặc hoàn thành bài tập Test Bank liên kết.',
-                            prompt: 'Tóm tắt kiến thức và viết ví dụ ứng dụng cho chủ đề: ' + s.topic,
+                            instructions_vi: `Bài sách chính: ${textbookSession.assignment} Đầu ra trong ô này là phần luyện LMS bổ trợ.`,
+                            prompt: `Hoàn thành bài sách đã giao: ${textbookSession.assignment}`,
                             min_words: 60,
                             min_loot_used: 3
                         }
                     };
 
                     if (courseKey === 'foundation') {
-                        stages = buildFoundationB1Stages(s, info, topicTag);
+                        stages = buildFoundationB1Stages(s, info, topicTag, textbookSession);
                         stages.BRIEFING.instructions_vi = [fluencyWarmup, stages.BRIEFING.instructions_vi].filter(Boolean).join(' ');
                     } else {
-                        stages = buildAdvancedStages(s, courseKey, info, topicTag);
+                        stages = buildAdvancedStages(s, courseKey, info, topicTag, textbookSession);
                     }
                     const learningOutcome = s.learning_outcome || (courseKey === 'foundation'
                         ? FOUNDATION_B1_OUTCOMES[s.b]
                         : advancedLearningOutcome(s, courseKey, info, topicTag))
                         || `Complete the ${stages.COMBAT.skill} output for ${s.topic}, explain one decision with evidence and record one revision target.`;
-                    const lessonPlan = buildLessonPlan(s, courseKey, stages.COMBAT.skill || info.skill, info.tags, learningOutcome, minAcc, info.isBoss);
+                    const lessonPlan = buildLessonPlan(s, courseKey, stages.COMBAT.skill || info.skill, info.tags, learningOutcome, minAcc, info.isBoss, textbookSession);
 
                     quests.push({
                         id: qid,
                         tier_id: tierId,
                         order: s.b,
-                        title: s.topic,
+                        title: textbookSession.lesson_title,
                         topic_tag: topicTag,
                         question_type_tags: info.tags,
                         is_side_quest: false,
@@ -2018,14 +2214,15 @@
                             level_label: `Buổi ${s.b} (${s.mode})`,
                             session_label: `Buổi ${s.b} · Tuần ${s.w} (${s.mode})`,
                             duration_minutes: 90,
-                            source_type: 'lms_generated_practice',
-                            source_label: 'Bài luyện tập do LMS tạo — không phải đề Cambridge hay đề thi chính thức.',
+                            source_type: 'textbook_primary_lms_supplement',
+                            source_label: textbookSession.source_label,
+                            textbook_session: textbookSession,
                             topic_combat: s.focus === 'Combat Output' || /\(Combat\)|Combat|Thực chiến/i.test(s.topic || ''),
                             session_focus: s.focus,
                             session_topic: s.topic,
                             session_detail: s.detail,
-                            lesson_content: [fluencyWarmup, s.detail, ...(s.speaking_part3_questions || [])].filter(Boolean).join(' '),
-                            learning_outcome: learningOutcome,
+                            lesson_content: [fluencyWarmup, `Bài sách chính: ${textbookSession.assignment}`, `LMS bổ trợ: ${s.detail}`, ...(s.speaking_part3_questions || [])].filter(Boolean).join(' '),
+                            learning_outcome: textbookSession.learning_outcome,
                             textbook_materials: course.materials || null,
                             lesson_plan: lessonPlan
                         },
