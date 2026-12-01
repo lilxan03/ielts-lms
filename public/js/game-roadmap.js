@@ -310,6 +310,12 @@
         const reward = window.LMSGame && typeof window.LMSGame.getQuestGemReward === 'function' ? window.LMSGame.getQuestGemReward(quest, prog) : { total: quest.is_boss_fight ? 50 : 15, isMilestone: false };
         const gemBadge = `<span class="px-2 py-0.5 rounded-full ${state === 'completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700 border border-sky-200'} text-[10px] font-black">${state === 'completed' ? '✔ ' : '+'}${reward.total} 💎</span>`;
         const chestBadge = reward.isMilestone ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-black">🎁 Rương mốc</span>' : '';
+        const ts = quest.syllabus && quest.syllabus.textbook_session;
+        const bookBadge = ts
+            ? (ts.alignment_status === 'supplementary'
+                ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-black" title="${esc(ts.recommended_material || ts.alignment_note)}">📚 Sách bổ trợ</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold" title="${esc(ts.assignment)}">📖 ${esc((ts.unit_label || '').split('·')[0].trim())}</span>`)
+            : '';
         const autoBadge = auto_cleared ? '<span class="px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-[10px] font-black">⚡ Auto-clear (8.0+)</span>' : '';
         const masteryBadge = mastery ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">⭐⭐⭐ Mastery</span>' : '';
         const bankBadge = bankPct !== null
@@ -320,10 +326,6 @@
         const tags = (quest.question_type_tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
         const disabled = state === 'locked' || Boolean(qaReason);
         const outcome = quest.syllabus && quest.syllabus.learning_outcome ? quest.syllabus.learning_outcome : '';
-        const matches = getRoadmapBankMatches(quest);
-        const bankLinks = !disabled && matches.length
-            ? `<div class="mt-1 flex flex-col gap-1 w-full">${matches.map(m => `<button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[10px] font-bold truncate" title="${esc(cleanBankLabel(m.label))}">📚 ${esc(cleanBankLabel(m.label))}</button>`).join('')}</div>`
-            : '';
         return `
         <div class="flex flex-col items-center gap-1.5 w-48">
         <button type="button" data-game-quest="${esc(quest.id)}" ${disabled ? 'aria-disabled="true"' : ''}
@@ -332,21 +334,20 @@
             <span class="flex items-center justify-center border-4 font-black ${size} ${shape} ${meta.node} ${meta.ring}">${meta.icon}</span>
             <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${esc(session)}${kind}</span>
             <span class="text-sm font-bold text-slate-800 leading-tight ${disabled ? 'blur-[0.8px]' : ''}">${esc(quest.title)}</span>
-            <span class="flex flex-wrap justify-center gap-1">${gemBadge} ${chestBadge} ${tags} ${bankBadge} ${masteryBadge} ${autoBadge} ${qaReason ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">QA blocked</span>' : ''}</span>
+            <span class="flex flex-wrap justify-center gap-1">${gemBadge} ${chestBadge} ${bookBadge} ${tags} ${bankBadge} ${masteryBadge} ${autoBadge} ${qaReason ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">QA blocked</span>' : ''}</span>
             ${qaReason ? `<span class="text-[11px] text-rose-700 leading-snug">${esc(qaReason)}</span>` : disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>
-        ${bankLinks}
         </div>`;
     }
 
     function bankTestButtonsHtml(quest) {
         const matches = getRoadmapBankMatches(quest);
-        if (!matches.length) return '<span class="text-xs text-slate-400">Tích hợp trong Quest</span>';
-        return matches.map(m => `
+        if (!matches.length) return '<span class="text-xs text-slate-400">Chưa có đề thi bổ trợ; làm bài chính trong sách như hướng dẫn.</span>';
+        return `<p class="mb-1 text-[10px] font-bold text-slate-500">Đề thi bổ trợ · tùy chọn, không thay bài trong sách</p>${matches.map(m => `
             <button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}"
                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold transition text-left">
                 <span>📚</span><span>${esc(cleanBankLabel(m.label))}</span>
-            </button>`).join(' ');
+            </button>`).join(' ')}`;
     }
 
     function syllabusRowsHtml(quests) {
@@ -363,6 +364,7 @@
             const books = syl.textbook_materials || {};
             const workflow = syl.textbook_session || {};
             const phases = (plan.phases || []).map(phase => `<li>${esc(phase.minutes)}′ · <strong>${esc(phase.phase)}:</strong> ${esc(phase.activity)}</li>`).join('');
+            const reqPct = Math.round(((quest.bank_requirement && quest.bank_requirement.min_accuracy) || (quest.unlock_condition && quest.unlock_condition.min_accuracy) || 0.6) * 100);
             const bankStatus = prog && prog.bank_attempts
                 ? `<p class="mt-1 text-[11px] font-black ${prog.bank_passed ? 'text-emerald-700' : 'text-slate-500'}">${prog.bank_passed ? '✅' : '📊'} Bài thi bổ trợ: ${Math.round((prog.bank_accuracy || 0) * 100)}% (không phải điều kiện Quest)</p>`
                 : '<p class="mt-1 text-[11px] font-bold text-slate-400">Test Bank/Cambridge: tùy chọn, chỉ luyện thêm</p>';
@@ -375,8 +377,8 @@
                 <td class="p-3">
                     <p class="font-bold text-slate-900 text-sm">${esc(quest.title)} ${entry.mastery ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">⭐⭐⭐ Mastery</span>' : ''}</p>
                     <p class="text-xs text-slate-600 mt-1">${esc(syl.lesson_content || `Chủ đề: ${quest.topic_tag}`)}</p>
+                    ${syl.textbook_session && syl.textbook_session.alignment_status === 'supplementary' && syl.textbook_session.recommended_material ? `<p class="mt-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900">📚 Đề xuất sách ngoài: ${esc(syl.textbook_session.recommended_material)}</p>` : ''}
                     <div class="mt-1.5 flex flex-wrap gap-1">${tags}</div>
-                    ${syl.source_label ? `<p class="mt-2 text-[11px] font-bold text-amber-800">${esc(syl.source_label)}</p>` : ''}
                     ${workflow.assignment ? `<div class="mt-2 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-2 text-[11px] text-amber-950"><p class="font-black">📘 BÀI CHÍNH — LÀM TRONG SÁCH</p><p class="mt-0.5">${esc(workflow.assignment)}</p></div>` : ''}
                     ${workflow.alignment_status === 'supplementary' ? `<div class="mt-1 rounded-lg bg-orange-50 border border-orange-200 px-2.5 py-2 text-[11px] text-orange-950"><p><strong>Nội dung mở rộng, ngoài chủ điểm sách:</strong> ${esc(workflow.alignment_note || '')}</p>${workflow.recommended_material ? `<p class="mt-1"><strong>Sách đề xuất:</strong> ${esc(workflow.recommended_material)}</p>` : ''}</div>` : ''}
                     ${syl.session_detail ? `<p class="mt-1 text-[11px] text-slate-500"><strong>LMS bổ trợ:</strong> ${esc(syl.session_detail)}</p>` : ''}
@@ -400,7 +402,7 @@
                 </td>
             </tr>`;
         }).join('');
-        return `        <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500"><tr><th class="p-3">Buổi</th><th class="p-3">Nội dung buổi học</th><th class="p-3">Mục tiêu đầu ra</th><th class="p-3">Test Bank / đề thi</th><th class="p-3 text-right">Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        return `        <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500"><tr><th class="p-3">Buổi</th><th class="p-3">Nội dung buổi học</th><th class="p-3">Mục tiêu đầu ra</th><th class="p-3">Đề thi bổ trợ (tùy chọn)</th><th class="p-3 text-right">Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }
 
     function getUserListField(field) {

@@ -542,10 +542,10 @@
         if (!value || typeof value !== 'object') return null;
         const criteria = RUBRIC_CRITERIA[skill];
         if (!criteria) return null;
+        const mapped = {};
         const legacyKeys = skill === 'writing'
             ? { task_response: 'tr', coherence_cohesion: 'cc', lexical_resource: 'lr', grammatical_range_accuracy: 'gra' }
             : { fluency_coherence: 'fluency_coherence', lexical_resource: 'lexical_resource', grammatical_range_accuracy: 'grammar', pronunciation: 'pronunciation' };
-        const mapped = {};
         criteria.forEach(key => {
             const raw = value[key] ?? value[legacyKeys[key]];
             mapped[key] = raw == null || String(raw).trim() === '' ? NaN : Number(raw);
@@ -1723,23 +1723,31 @@
 
     function recommendSupplementaryBook(session, courseKey) {
         const focus = `${session.focus || ''} ${session.topic || ''} ${session.detail || ''}`.toLowerCase();
-        if (/syntax|grammar|sentence|clause|chunking|inversion|hedging|nominalization|nominalisation|cohesion/.test(focus)) {
+        if (/syntax|inversion|participle|grammar|sentence|clause|chunking|hedging|nominalization|nominalisation/.test(focus)) {
             return courseKey === 'mastery'
-                ? 'Advanced Grammar in Use (Martin Hewings) — bổ trợ ngữ pháp C1; chọn chương phù hợp với mục tiêu buổi.'
-                : 'Grammar for IELTS (Cambridge) và English Grammar in Use (Intermediate, Raymond Murphy) — bổ trợ cấu trúc câu/ngữ pháp chưa có trong sách trục chính.';
+                ? 'Advanced Grammar in Use (Martin Hewings) / Destination C1 & C2 — bổ trợ Inversion, Participle Clauses & Grammar C1 chưa hệ thống hóa trong Mindset 3.'
+                : 'Grammar for IELTS (Cambridge) & English Grammar in Use (Raymond Murphy) — bổ trợ Syntax Chunking & cấu trúc câu chưa có trong Complete IELTS.';
         }
-        if (/pronunciation|intonation|stress|connected speech|linking sound/.test(focus)) {
+        if (/3d map|before & after|mixed charts|map/i.test(focus) && /ngoài sách|task 1|map|mixed/i.test(focus)) {
+            return courseKey === 'mastery'
+                ? 'Academic Writing Practice for IELTS (Sam McCarter) — bổ trợ 3D Map nhiều chi tiết & Process đa nhánh.'
+                : 'IELTS Advantage: Writing Skills & Collins Writing for IELTS — bổ trợ Task 1 Map & Mixed Charts (không có trong Complete IELTS 5–6.5).';
+        }
+        if (/causes|solutions|two-part/i.test(focus) && /ngoài sách|bổ trợ/i.test(focus)) {
+            return 'Improve Your Skills: Writing for IELTS 4.5–6.0 / Collins Writing for IELTS — bổ trợ dạng Causes–Problems–Solutions chưa có Unit riêng trong sách.';
+        }
+        if (/pronunciation|intonation|stress|connected speech|linking sound|nối âm/.test(focus)) {
             return 'English Pronunciation in Use (Intermediate/Advanced) — bổ trợ trọng âm, ngữ điệu và nối âm.';
+        }
+        if (/mock|boss|full test|clinic|remediation|exam stamina|timed|bấm giờ|speed|sprint/.test(focus)) {
+            const range = courseKey === 'foundation' ? 'Cambridge IELTS 14–16 (trong Test Bank)'
+                : courseKey === 'intensive' ? 'Cambridge IELTS 15–17 (trong Test Bank)' : 'Cambridge IELTS 16–18 (trong Test Bank)';
+            return `${range} — bổ trợ đề thi thật bấm giờ & sửa lỗi; không thay thế Unit của sách trục chính.`;
         }
         if (/collocation|vocabulary|lexical|từ vựng/.test(focus)) {
             return 'English Collocations in Use (Intermediate/Advanced) — bổ trợ collocations theo chủ điểm.';
         }
-        if (/mock|full test|full reading|full listening|exam stamina|timed|bấm giờ|speed|sprint/.test(focus)) {
-            const range = courseKey === 'foundation' ? 'Cambridge IELTS 7–9'
-                : courseKey === 'intensive' ? 'Cambridge IELTS 10–15' : 'Cambridge IELTS 16–20';
-            return `${range} — bổ trợ đề thi bấm giờ và sức bền; không thay thế Unit của sách trục chính.`;
-        }
-        return 'English Vocabulary in Use (Upper-Intermediate/Advanced) — bổ trợ từ vựng theo chủ điểm ngoài phạm vi các Unit đã chọn; kỹ năng IELTS vẫn theo bài trong sách trục chính.';
+        return 'Cambridge IELTS 14–18 & English Vocabulary in Use — bổ trợ luyện đề & từ vựng mở rộng ngoài phạm vi sách trục chính.';
     }
 
     function buildTextbookAssignment(courseKey, session, info) {
@@ -1747,10 +1755,15 @@
         const skillLabel = skill[0].toUpperCase() + skill.slice(1);
         const sessionTopic = `${session.topic || ''} ${session.topic_tag || ''}`;
         const makeTask = (unit, bookName, lessonName, task, pages) => {
-            const aligned = unit.topics.test(sessionTopic);
+            const rawText = `${session.topic || ''} ${session.focus || ''} ${session.topic_tag || ''}`;
+            const isGapOrMock = /\(ngoài sách\)|boss fight|mini-boss|error clinic|mock|computer test/i.test(rawText);
+            const unitMatched = new RegExp(`unit\\s*0?${unit.unit}\\b`, 'i').test(rawText) || unit.topics.test(sessionTopic);
+            const aligned = !isGapOrMock && unitMatched;
             return {
                 unit_label: `Unit ${String(unit.unit).padStart(2, '0')} · ${unit.title}`,
-                lesson_title: `${lessonName} · Unit ${String(unit.unit).padStart(2, '0')} · ${unit.title}`,
+                lesson_title: `${lessonName} · Unit ${String(unit.unit).padStart(2, '0')} · ${unit.title} · ${skillLabel}`,
+                skill,
+                pages,
                 assignment: `${bookName} · Unit ${unit.unit} · ${unit.title} · ${task} · tr. ${pages}.`,
                 learning_outcome: `Hoàn thành ${task} trực tiếp trong Student’s Book, tr. ${pages}; ghi đáp án và đánh dấu bằng chứng/câu cần hỏi.`,
                 alignment_status: aligned ? 'aligned' : 'supplementary',
@@ -1822,6 +1835,8 @@
             assignment,
             unit_label: bookTask.unit_label,
             lesson_title: bookTask.lesson_title,
+            skill: bookTask.skill || String(info.skill || 'reading').toLowerCase(),
+            pages: bookTask.pages,
             learning_outcome: bookTask.learning_outcome,
             alignment_status: bookTask.alignment_status,
             alignment_note: bookTask.alignment_note,
@@ -2141,7 +2156,7 @@
                         BRIEFING: {
                             skill: info.skill === 'writing' || info.skill === 'speaking' ? 'reading' : info.skill,
                             question_type: info.tags[0],
-                            instructions_vi: [fluencyWarmup, `Bài chính: mở sách và làm ${textbookSession.assignment} Nội dung LMS bên dưới là phần bổ trợ, không thay thế sách.`].filter(Boolean).join(' '),
+                            instructions_vi: [fluencyWarmup, 'Buổi ' + s.b + ': ' + s.detail].filter(Boolean).join(' '),
                             passage: 'Chủ đề buổi học: ' + s.topic + '. ' + s.detail,
                             questions: [
                                 { id: 1, text: 'Mục tiêu chính của buổi học là: ' + s.topic, answer: 'TRUE' },
@@ -2157,9 +2172,8 @@
                         },
                         CRAFTING: {
                             steps: [
-                                { title: 'Nhiệm vụ chính · làm trực tiếp trong sách', body: textbookSession.assignment },
-                                { title: 'LMS bổ trợ · ' + s.topic, body: s.detail },
-                                { title: 'Test Bank tùy chọn', body: 'Chỉ mở đề liên kết nếu giáo viên giao thêm hoặc cần luyện tăng cường.' },
+                                { title: s.topic, body: s.detail },
+                                { title: 'Thực hành trên Test Bank', body: 'Mở đề ' + info.skill.toUpperCase() + ' (' + info.tags.join(', ') + ') từ Ngân hàng đề để luyện trực tiếp.' },
                                 ...(Array.isArray(s.speaking_part3_questions) && s.speaking_part3_questions.length
                                     ? [{
                                         title: 'Speaking Part 3 — Thảo luận mở rộng',
@@ -2173,8 +2187,8 @@
                         COMBAT: {
                             skill: 'writing',
                             task: info.tags.some(t => t.startsWith('task1')) ? 'task1' : 'task2_opinion',
-                            instructions_vi: `Bài sách chính: ${textbookSession.assignment} Đầu ra trong ô này là phần luyện LMS bổ trợ.`,
-                            prompt: `Hoàn thành bài sách đã giao: ${textbookSession.assignment}`,
+                            instructions_vi: 'Tổng kết Buổi ' + s.b + ': viết đoạn ngắn (≥ 60 từ) hoặc hoàn thành bài tập Test Bank liên kết.',
+                            prompt: 'Tóm tắt kiến thức và viết ví dụ ứng dụng cho chủ đề: ' + s.topic,
                             min_words: 60,
                             min_loot_used: 3
                         }
@@ -2186,10 +2200,9 @@
                     } else {
                         stages = buildAdvancedStages(s, courseKey, info, topicTag, textbookSession);
                     }
-                    const learningOutcome = s.learning_outcome || (courseKey === 'foundation'
-                        ? FOUNDATION_B1_OUTCOMES[s.b]
-                        : advancedLearningOutcome(s, courseKey, info, topicTag))
-                        || `Complete the ${stages.COMBAT.skill} output for ${s.topic}, explain one decision with evidence and record one revision target.`;
+                    const learningOutcome = info.isBoss
+                        ? s.learning_outcome || textbookSession.learning_outcome
+                        : textbookSession.learning_outcome;
                     const lessonPlan = buildLessonPlan(s, courseKey, stages.COMBAT.skill || info.skill, info.tags, learningOutcome, minAcc, info.isBoss, textbookSession);
 
                     quests.push({
@@ -2221,8 +2234,9 @@
                             session_focus: s.focus,
                             session_topic: s.topic,
                             session_detail: s.detail,
-                            lesson_content: [fluencyWarmup, `Bài sách chính: ${textbookSession.assignment}`, `LMS bổ trợ: ${s.detail}`, ...(s.speaking_part3_questions || [])].filter(Boolean).join(' '),
-                            learning_outcome: textbookSession.learning_outcome,
+                            lesson_content: `Bài học chính từ sách: ${textbookSession.assignment} ${textbookSession.learning_outcome}${textbookSession.alignment_status === 'supplementary' && s.detail ? ` Mở rộng ngoài sách (không thay thế bài sách): ${s.detail}` : ''}`,
+                            book_lesson_title: textbookSession.lesson_title,
+                            learning_outcome: learningOutcome,
                             textbook_materials: course.materials || null,
                             lesson_plan: lessonPlan
                         },

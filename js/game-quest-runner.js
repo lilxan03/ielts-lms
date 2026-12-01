@@ -145,6 +145,8 @@
             ${syl.source_label ? `<p class="text-[11px] text-slate-500">${esc(syl.source_label)}</p>` : ''}
             ${workflowHtml}
             ${syl.learning_outcome ? `<p><strong class="text-emerald-800">🎯 Mục tiêu đầu ra:</strong> ${esc(syl.learning_outcome)}</p>` : ''}
+            ${syl.textbook_session && syl.textbook_session.assignment ? `<p><strong class="text-sky-800">📖 Giáo trình sách:</strong> ${esc(syl.textbook_session.assignment)}</p>` : ''}
+            ${syl.textbook_session && syl.textbook_session.alignment_status === 'supplementary' && syl.textbook_session.recommended_material ? `<p class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900"><strong>📚 Đề xuất sách bổ sung:</strong> ${esc(syl.textbook_session.recommended_material)}</p>` : ''}
             ${plan.success_criteria ? `<details class="pt-1"><summary class="cursor-pointer font-black text-indigo-800">Giáo án ${esc(plan.duration_minutes || syl.duration_minutes || 90)} phút · tiêu chí, minh chứng & bài tập</summary>
                 <ol class="mt-2 space-y-1">${phases}</ol>
                 ${books.primary ? `<p><strong>Sách trục chính:</strong> ${esc(books.primary)} · <strong>Bổ trợ:</strong> ${esc(books.supplementary || '—')}</p>                <p>${esc(books.guidance || '')} Ưu tiên tham chiếu đã xác nhận; với bản scan chưa đối chiếu trang, dùng mục lục theo kỹ năng/chủ điểm.</p>` : ''}
@@ -222,10 +224,12 @@
         const pairs = (c.paraphrase_pairs || []).map(p => `<tr><td class="p-2 border border-slate-200">${esc(p.original)}</td><td class="p-2 border border-slate-200">${esc(p.paraphrase)}</td>${hasPairRelations ? `<td class="p-2 border border-slate-200 text-xs font-bold">${esc(p.relation_vi || p.relation || 'Đồng nghĩa')}</td>` : ''}</tr>`).join('');
         const syl = S.quest.syllabus || {};
         const focus = String(syl.session_focus || '');
-        const topic = String(syl.session_topic || S.quest.title || 'chủ điểm hôm nay');
-        const isClinic = /clinic|feedback|debrief|review|revive|chấm chữa|sửa bài/i.test(`${focus} ${topic}`);
-        const isAssessment = !isClinic && /boss|mock|benchmark|assessment|progress test|mini-boss|exam|kiểm tra/i.test(`${focus} ${topic}`);
-        const isPairPractice = Boolean(syl.topic_combat) || /combat|thực chiến|peer review|chấm 1-1/i.test(`${focus} ${topic}`);
+        const sourceTopic = String(syl.session_topic || S.quest.title || 'chủ điểm hôm nay');
+        const topic = String(syl.book_lesson_title || syl.textbook_session?.lesson_title || sourceTopic);
+        const activityContext = `${focus} ${sourceTopic}`;
+        const isClinic = /clinic|feedback|debrief|review|revive|chấm chữa|sửa bài/i.test(activityContext);
+        const isAssessment = !isClinic && /boss|mock|benchmark|assessment|progress test|mini-boss|exam|kiểm tra/i.test(activityContext);
+        const isPairPractice = Boolean(syl.topic_combat) || /combat|thực chiến|peer review|chấm 1-1/i.test(activityContext);
         const hasOneToOneReview = /chấm 1-1/i.test(focus);
         const firstSession = /Buổi 1\b/.test(String(syl.session_label || ''));
         const isC1Lesson = syl.course_key === 'mastery';

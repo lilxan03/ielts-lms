@@ -482,10 +482,11 @@ test('B1 Session 1 uses real English Briefing content instead of system placehol
     const b1 = cur.quests.find(q => q.id === 'foundation_m1_b1');
     const briefing = b1.stages.BRIEFING;
 
-    assert.equal(b1.title, 'Complete IELTS 4–5 · Unit 01 · Great places to be');
+    assert.equal(b1.title, 'Complete IELTS 4–5 · Unit 01 · Great places to be · Reading');
     assert.equal(b1.topic_tag, 'Daily Life');
     assert.match(b1.syllabus.learning_outcome, /Hoàn thành Reading 1.*Table completion/);
-    assert.match(b1.syllabus.lesson_content, /Diagnostic Warm-up \(6 phút\): đọc nhanh 3 câu đơn ngắn/);
+    assert.match(b1.syllabus.lesson_content, /^Bài học chính từ sách: Complete IELTS Bands 4–5/);
+    assert.match(b1.syllabus.lesson_content, /Mở rộng ngoài sách \(không thay thế bài sách\)/);
     assert.doesNotMatch(b1.syllabus.lesson_content, /đoạn quen thuộc của buổi trước/);
     assert.match(briefing.instructions_vi, /Complete IELTS Bands 4–5.*Unit 1.*Great places to be.*Reading/);
     assert.doesNotMatch(briefing.instructions_vi, /chủ đề Cấu trúc câu/);
@@ -538,7 +539,7 @@ test('B1 keeps 70% thresholds for month bosses while opening later quests after 
     const b7 = b1.find(q => q.order === 7);
     assert.equal(b7.unlock_condition.min_accuracy, 0);
     assert.equal(b7.unlock_condition.allow_attempted, undefined);
-    assert.match(b7.stages.BRIEFING.instructions_vi, /Fluency Warm-up \(6 phút\)/);
+    assert.match(b7.stages.BRIEFING.instructions_vi, /Complete IELTS Bands 4–5.*Unit/);
 
     const completedBelowThreshold = G.computeRoadmap(
         cur.tiers,
@@ -571,10 +572,10 @@ test('B1 keeps 70% thresholds for month bosses while opening later quests after 
     cur.tiers.filter(tier => tier.id.startsWith('foundation_m')).slice(1).forEach(tier => {
         assert.equal(tier.unlock_rules.min_accuracy, 0.7);
     });
-    b1.forEach(quest => assert.match(
-        quest.syllabus.lesson_content,
-        quest.order === 1 ? /Diagnostic Warm-up \(6 phút\)/ : /Fluency Warm-up \(6 phút\)/
-    ));
+    b1.forEach(quest => {
+        assert.match(quest.syllabus.lesson_content, /^Bài học chính từ sách: Complete IELTS Bands 4–5/);
+        assert.doesNotMatch(quest.syllabus.lesson_content, /(?:Diagnostic|Fluency) Warm-up/);
+    });
 });
 
 test('B1 final month sequence gives students a remediation session between Mini-Boss and Final Boss', () => {
@@ -791,4 +792,29 @@ test('estimateBandFromProgress updates estimated band as bosses and quests compl
     }, quests);
     assert.equal(mid.bossCleared, 1);
     assert.equal(mid.currentBand, 6.0);
+});
+
+
+test('book-aligned syllabus marks core unit quests aligned and gap quests supplementary with book recommendations', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+
+    const b1Unit1 = cur.quests.find(q => q.id === 'foundation_m1_b2');
+    assert.equal(b1Unit1.syllabus.textbook_session.alignment_status, 'aligned');
+
+    const b1Syntax = cur.quests.find(q => q.id === 'foundation_m1_b1');
+    assert.equal(b1Syntax.syllabus.textbook_session.alignment_status, 'supplementary');
+    assert.match(b1Syntax.syllabus.textbook_session.recommended_material, /Grammar for IELTS/i);
+
+    const b2Map = cur.quests.find(q => q.id === 'intensive_m2_b13');
+    assert.equal(b2Map.syllabus.textbook_session.alignment_status, 'supplementary');
+    assert.match(b2Map.syllabus.textbook_session.recommended_material, /IELTS Advantage/i);
+
+    const b2Causes = cur.quests.find(q => q.id === 'intensive_m2_b22');
+    assert.equal(b2Causes.syllabus.textbook_session.alignment_status, 'supplementary');
+    assert.match(b2Causes.syllabus.textbook_session.recommended_material, /Improve Your Skills|Collins Writing/i);
+
+    const c1Inversion = cur.quests.find(q => q.id === 'mastery_m2_b13');
+    assert.equal(c1Inversion.syllabus.textbook_session.alignment_status, 'supplementary');
+    assert.match(c1Inversion.syllabus.textbook_session.recommended_material, /Advanced Grammar in Use/i);
 });

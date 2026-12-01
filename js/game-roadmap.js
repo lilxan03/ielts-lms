@@ -310,6 +310,12 @@
         const reward = window.LMSGame && typeof window.LMSGame.getQuestGemReward === 'function' ? window.LMSGame.getQuestGemReward(quest, prog) : { total: quest.is_boss_fight ? 50 : 15, isMilestone: false };
         const gemBadge = `<span class="px-2 py-0.5 rounded-full ${state === 'completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700 border border-sky-200'} text-[10px] font-black">${state === 'completed' ? '✔ ' : '+'}${reward.total} 💎</span>`;
         const chestBadge = reward.isMilestone ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-black">🎁 Rương mốc</span>' : '';
+        const ts = quest.syllabus && quest.syllabus.textbook_session;
+        const bookBadge = ts
+            ? (ts.alignment_status === 'supplementary'
+                ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-black" title="${esc(ts.recommended_material || ts.alignment_note)}">📚 Sách bổ trợ</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold" title="${esc(ts.assignment)}">📖 ${esc((ts.unit_label || '').split('·')[0].trim())}</span>`)
+            : '';
         const autoBadge = auto_cleared ? '<span class="px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-[10px] font-black">⚡ Auto-clear (8.0+)</span>' : '';
         const masteryBadge = mastery ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">⭐⭐⭐ Mastery</span>' : '';
         const bankBadge = bankPct !== null
@@ -328,7 +334,7 @@
             <span class="flex items-center justify-center border-4 font-black ${size} ${shape} ${meta.node} ${meta.ring}">${meta.icon}</span>
             <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${esc(session)}${kind}</span>
             <span class="text-sm font-bold text-slate-800 leading-tight ${disabled ? 'blur-[0.8px]' : ''}">${esc(quest.title)}</span>
-            <span class="flex flex-wrap justify-center gap-1">${gemBadge} ${chestBadge} ${tags} ${bankBadge} ${masteryBadge} ${autoBadge} ${qaReason ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">QA blocked</span>' : ''}</span>
+            <span class="flex flex-wrap justify-center gap-1">${gemBadge} ${chestBadge} ${bookBadge} ${tags} ${bankBadge} ${masteryBadge} ${autoBadge} ${qaReason ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">QA blocked</span>' : ''}</span>
             ${qaReason ? `<span class="text-[11px] text-rose-700 leading-snug">${esc(qaReason)}</span>` : disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>
         </div>`;
@@ -371,6 +377,7 @@
                 <td class="p-3">
                     <p class="font-bold text-slate-900 text-sm">${esc(quest.title)} ${entry.mastery ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">⭐⭐⭐ Mastery</span>' : ''}</p>
                     <p class="text-xs text-slate-600 mt-1">${esc(syl.lesson_content || `Chủ đề: ${quest.topic_tag}`)}</p>
+                    ${syl.textbook_session && syl.textbook_session.alignment_status === 'supplementary' && syl.textbook_session.recommended_material ? `<p class="mt-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900">📚 Đề xuất sách ngoài: ${esc(syl.textbook_session.recommended_material)}</p>` : ''}
                     <div class="mt-1.5 flex flex-wrap gap-1">${tags}</div>
                     ${workflow.assignment ? `<div class="mt-2 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-2 text-[11px] text-amber-950"><p class="font-black">📘 BÀI CHÍNH — LÀM TRONG SÁCH</p><p class="mt-0.5">${esc(workflow.assignment)}</p></div>` : ''}
                     ${workflow.alignment_status === 'supplementary' ? `<div class="mt-1 rounded-lg bg-orange-50 border border-orange-200 px-2.5 py-2 text-[11px] text-orange-950"><p><strong>Nội dung mở rộng, ngoài chủ điểm sách:</strong> ${esc(workflow.alignment_note || '')}</p>${workflow.recommended_material ? `<p class="mt-1"><strong>Sách đề xuất:</strong> ${esc(workflow.recommended_material)}</p>` : ''}</div>` : ''}

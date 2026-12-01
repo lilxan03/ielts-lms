@@ -117,7 +117,7 @@
                 📚 ${esc(cleanBankLabel(m.label))}
             </button>`).join('');
         return `<div class="mb-4 p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-black text-indigo-900">Ngân hàng đề liên kết (${matches[0].is_suggested ? 'Gợi ý theo kỹ năng' : 'Giáo viên gắn'}):</span>
+            <span class="text-xs font-black text-indigo-900">Đề thi bổ trợ · tùy chọn (${matches[0].is_suggested ? 'gợi ý theo kỹ năng' : 'giáo viên gắn'}):</span>
             <div class="flex flex-wrap gap-1.5">${btns}</div>
         </div>`;
     }
@@ -140,11 +140,13 @@
         const assessmentLabel = plan.requires_teacher_review ? 'Bắt buộc giáo viên duyệt trước khi hoàn thành Quest.' : 'Tự/đồng đánh giá cho bài luyện; không quy đổi thành band IELTS.';
         return `<div class="mb-4 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 space-y-1">
             <p><strong class="text-indigo-800">${esc(syl.session_label || 'Nội dung buổi học')}</strong></p>
-            ${syl.source_label ? `<p class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900"><strong>Nguồn học liệu:</strong> ${esc(syl.source_label)}</p>` : ''}
             ${workflow.assignment ? `<div class="p-3 rounded-lg bg-amber-50 border-2 border-amber-300 text-amber-950"><p class="font-black">📘 NHIỆM VỤ CHÍNH — MỞ SÁCH VÀ LÀM BÀI NÀY</p><p class="mt-1">${esc(workflow.assignment)}</p><p class="mt-1 text-[11px]">Hãy làm trực tiếp trên sách/phiếu bài tập. Phần câu hỏi LMS phía dưới chỉ là luyện tập bổ trợ.</p></div>` : ''}
             ${workflow.alignment_status === 'supplementary' ? `<div class="mt-2 p-3 rounded-lg bg-orange-50 border border-orange-200 text-orange-950"><p><strong>Nội dung mở rộng, ngoài chủ điểm sách:</strong> ${esc(workflow.alignment_note || '')}</p>${workflow.recommended_material ? `<p class="mt-1"><strong>Sách đề xuất:</strong> ${esc(workflow.recommended_material)}</p>` : ''}</div>` : ''}
+            ${syl.source_label ? `<p class="text-[11px] text-slate-500">${esc(syl.source_label)}</p>` : ''}
             ${workflowHtml}
             ${syl.learning_outcome ? `<p><strong class="text-emerald-800">🎯 Mục tiêu đầu ra:</strong> ${esc(syl.learning_outcome)}</p>` : ''}
+            ${syl.textbook_session && syl.textbook_session.assignment ? `<p><strong class="text-sky-800">📖 Giáo trình sách:</strong> ${esc(syl.textbook_session.assignment)}</p>` : ''}
+            ${syl.textbook_session && syl.textbook_session.alignment_status === 'supplementary' && syl.textbook_session.recommended_material ? `<p class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900"><strong>📚 Đề xuất sách bổ sung:</strong> ${esc(syl.textbook_session.recommended_material)}</p>` : ''}
             ${plan.success_criteria ? `<details class="pt-1"><summary class="cursor-pointer font-black text-indigo-800">Giáo án ${esc(plan.duration_minutes || syl.duration_minutes || 90)} phút · tiêu chí, minh chứng & bài tập</summary>
                 <ol class="mt-2 space-y-1">${phases}</ol>
                 ${books.primary ? `<p><strong>Sách trục chính:</strong> ${esc(books.primary)} · <strong>Bổ trợ:</strong> ${esc(books.supplementary || '—')}</p>                <p>${esc(books.guidance || '')} Ưu tiên tham chiếu đã xác nhận; với bản scan chưa đối chiếu trang, dùng mục lục theo kỹ năng/chủ điểm.</p>` : ''}
@@ -222,10 +224,12 @@
         const pairs = (c.paraphrase_pairs || []).map(p => `<tr><td class="p-2 border border-slate-200">${esc(p.original)}</td><td class="p-2 border border-slate-200">${esc(p.paraphrase)}</td>${hasPairRelations ? `<td class="p-2 border border-slate-200 text-xs font-bold">${esc(p.relation_vi || p.relation || 'Đồng nghĩa')}</td>` : ''}</tr>`).join('');
         const syl = S.quest.syllabus || {};
         const focus = String(syl.session_focus || '');
-        const topic = String(syl.session_topic || S.quest.title || 'chủ điểm hôm nay');
-        const isClinic = /clinic|feedback|debrief|review|revive|chấm chữa|sửa bài/i.test(`${focus} ${topic}`);
-        const isAssessment = !isClinic && /boss|mock|benchmark|assessment|progress test|mini-boss|exam|kiểm tra/i.test(`${focus} ${topic}`);
-        const isPairPractice = Boolean(syl.topic_combat) || /combat|thực chiến|peer review|chấm 1-1/i.test(`${focus} ${topic}`);
+        const sourceTopic = String(syl.session_topic || S.quest.title || 'chủ điểm hôm nay');
+        const topic = String(syl.book_lesson_title || syl.textbook_session?.lesson_title || sourceTopic);
+        const activityContext = `${focus} ${sourceTopic}`;
+        const isClinic = /clinic|feedback|debrief|review|revive|chấm chữa|sửa bài/i.test(activityContext);
+        const isAssessment = !isClinic && /boss|mock|benchmark|assessment|progress test|mini-boss|exam|kiểm tra/i.test(activityContext);
+        const isPairPractice = Boolean(syl.topic_combat) || /combat|thực chiến|peer review|chấm 1-1/i.test(activityContext);
         const hasOneToOneReview = /chấm 1-1/i.test(focus);
         const firstSession = /Buổi 1\b/.test(String(syl.session_label || ''));
         const isC1Lesson = syl.course_key === 'mastery';
@@ -248,11 +252,11 @@
                 ]
                 : [
                     ['00–10', firstSession ? 'Diagnostic Warm-up' : 'Warm-up & Fluency', firstSession ? 'Đọc nhanh 3 câu đơn ngắn để làm quen tốc độ; chưa yêu cầu ôn nội dung buổi trước.' : 'Chữa nhanh 1–2 lỗi buổi trước; đọc nhanh hoặc kể lại nội dung quen thuộc.'],
-                    ['10–25', 'Briefing · Stage 1', 'Đọc/nghe học liệu, lưu Loot và hoàn thành câu hỏi dẫn nhập.'],
-                    ['25–40', 'Crafting · Stage 2', `Giáo viên thị phạm kỹ thuật trọng tâm của buổi: ${topic}.`],
+                    ['10–25', 'Làm nhiệm vụ chính trong sách', syl.textbook_session && syl.textbook_session.assignment ? syl.textbook_session.assignment : 'Mở bài đã giao trong Student’s Book và làm trực tiếp trên sách.'],
+                    ['25–40', 'Chữa bài sách & thị phạm', `Đối chiếu đáp án/bằng chứng của bài sách; giáo viên hướng dẫn kỹ thuật trọng tâm: ${topic}.`],
                     ['40–65', hasOneToOneReview ? 'Teacher 1-1 Review / Pair Practice trên bài sách' : isPairPractice ? 'Pair Work / Brainstorming trên bài sách' : 'Làm tiếp bài sách & chữa lỗi', hasOneToOneReview ? `Giáo viên chấm Writing/Speaking; học viên còn lại hoàn thành/đối chiếu bài sách và trao đổi theo cặp.` : isPairPractice ? `Dùng câu hỏi/hoạt động trong sách để luyện cặp, brainstorm và đổi vai; LMS/Test Bank chỉ là bài thêm.` : 'Hoàn thành phần Exam Task/micro-skill được giao từ sách; ghi lỗi và bằng chứng. Đề Test Bank bên dưới chỉ dùng nếu còn thời gian hoặc được giáo viên giao thêm.'],
                     ['65–80', 'Combat · Stage 3', 'Hoàn thành đầu ra của buổi, dùng Loot đã lưu; giáo viên theo dõi và hỗ trợ nhóm cần giúp.'],
-                    ['80–90', 'Live Feedback & Revive', 'Chữa mẫu 1–2 bài, đánh dấu bài cần Revive và giao bài sách tiếp theo; Test Bank chỉ là phần tùy chọn.']
+                    ['80–90', 'Live Feedback & Revive', 'Chữa mẫu 1–2 bài, đánh dấu bài cần Revive và giao đề liên kết tiếp theo làm ở nhà.']
                 ];
         const c1GuideItems = isAssessment
             ? [
@@ -273,15 +277,15 @@
                 ]
                 : [
                     ['00–05', 'Fluency retrieval', 'Retrieve one collocation or argument from the previous lesson and use it in a precise sentence.'],
-                    ['05–15', 'Briefing · Stage 1', 'Read the academic text, identify the implied position and save six nuanced Loot chunks.'],
-                    ['15–25', 'Crafting · Stage 2', `Instructor models one precision choice from ${topic}; identify register and when the more complex form would sound forced.`],
+                    ['05–15', 'Làm module chính trong Mindset 3', syl.textbook_session && syl.textbook_session.assignment ? syl.textbook_session.assignment : 'Làm Exam Skills/timed task trong module kỹ năng được giao.'],
+                    ['15–25', 'Chữa distractors & bằng chứng từ sách', `Giải thích vì sao lựa chọn sai là bẫy ngay trên bài Mindset; giáo viên thị phạm một lựa chọn ngôn ngữ C1 (${topic}).`],
                     ['25–65', isPairPractice ? 'Peer Analysis · bài Mindset' : 'Timed Exam Skills · Mindset 3', isPairPractice ? `Dùng prompt/hoạt động trong module Mindset làm việc theo cặp, đổi lập trường và đánh giá bằng chứng.` : 'Hoàn thành timed task trong sách, chữa distractors và đối chiếu đáp án/giải thích. Test Bank Cambridge chỉ là bài thêm tùy chọn theo mục tiêu 50/50 của khóa.'],
                     ['65–80', 'Live Feedback & Micro-edit', 'Teacher gives focused 1-1 feedback on one draft or recording; revise the most consequential phrase or inference.'],
                     ['80–90', 'Self-check & Revive', 'Use the four-criterion checklist, record one revision goal and submit a targeted correction.']
                 ];
         const guideItems = isC1Lesson ? c1GuideItems : generalGuideItems;
         const guideClass = isAssessment ? 'bg-amber-50 border-amber-200' : isClinic ? 'bg-orange-50 border-orange-200' : isPairPractice ? 'bg-violet-50 border-violet-200' : 'bg-indigo-50 border-indigo-200';
-        const pacing = `<section class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black text-slate-900 mb-1">Kế hoạch buổi học · ${esc(syl.duration_minutes || 90)} phút</p><p class="text-xs text-slate-500 mb-3">${esc(syl.textbook_session && syl.textbook_session.lesson_title || topic)}</p><div class="grid sm:grid-cols-2 gap-2 text-sm">${guideItems.map(([time, title, body]) => `<div class="p-3 rounded-lg border ${guideClass}"><b>${time}' · ${esc(title)}</b><p class="text-slate-600 mt-1">${esc(body)}</p></div>`).join('')}</div><div class="mt-3">${bankPracticeBarHtml()}</div></section>`;
+        const pacing = `<section class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black text-slate-900 mb-1">Kế hoạch buổi học · ${esc(syl.duration_minutes || 90)} phút</p><p class="text-xs text-slate-500 mb-3">${esc(topic)}</p><div class="grid sm:grid-cols-2 gap-2 text-sm">${guideItems.map(([time, title, body]) => `<div class="p-3 rounded-lg border ${guideClass}"><b>${time}' · ${esc(title)}</b><p class="text-slate-600 mt-1">${esc(body)}</p></div>`).join('')}</div><div class="mt-3">${bankPracticeBarHtml()}</div></section>`;
         el('game-quest-body').innerHTML = `
             ${pacing}
             <ol class="space-y-3 mb-5">${steps}</ol>
@@ -322,6 +326,7 @@
                 <div>
                     ${isRevive ? `<div class="mb-3 p-3 rounded-xl bg-orange-50 border-2 border-orange-300 text-sm text-orange-950"><p class="font-black">🩹 Revive / Second Chance (Lần #${esc(sub.attempt_number || 1)})</p><p class="mt-1">${esc(sub.teacher_feedback || 'Giáo viên yêu cầu chỉnh sửa và nộp lại bài.')}</p></div>` : ''}
                     <p class="text-sm font-bold text-indigo-700 mb-2">${esc(c.instructions_vi)}</p>
+                    ${c.material_note ? `<p class="mb-2 rounded-lg bg-slate-50 border border-slate-200 p-2 text-xs font-bold text-slate-600">${esc(c.material_note)}</p>` : ''}
                     <p class="p-4 rounded-xl bg-amber-50 border border-amber-200 font-semibold text-slate-800 mb-3">${esc(c.prompt)}</p>
                     <textarea id="game-combat-text" rows="14" ${locked ? 'disabled' : ''} class="w-full border-2 border-slate-300 rounded-xl p-3 text-sm leading-relaxed outline-none focus:border-indigo-500 disabled:bg-slate-100" placeholder="Viết bài của bạn ở đây...">${esc(text)}</textarea>
                     <p class="mt-2 text-xs font-bold text-slate-600"><span id="game-combat-words">${check.words}</span> từ · Mục tiêu: ${esc(wordTarget)} · Loot đã dùng: <span id="game-combat-loot">${check.lootUsed.length}</span>/${esc(Math.min(c.min_loot_used == null ? 3 : Number(c.min_loot_used), lootItems().length))}</p>
