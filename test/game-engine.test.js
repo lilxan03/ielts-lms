@@ -237,6 +237,38 @@ test('matchBankTestsForQuest matches real TEST_BANK parts by question type and e
     assert.equal(road[0].quests[1].state, 'unlocked');
 });
 
+test('matchBankTestsForQuest distributes equally relevant tests across roadmap quests', () => {
+    const bank = Array.from({ length: 6 }, (_, index) => ({
+        id: `reading-${index}`,
+        title: `Reading Test ${index}`,
+        module: 'reading',
+        parts: [{ title: 'Passage 1', questions: [{ id: 1, type: 'tfng', answer: 'TRUE' }] }]
+    }));
+    const usageCounts = new Map();
+    const first = G.matchBankTestsForQuest(q1, bank, 2, usageCounts);
+    first.forEach(match => usageCounts.set(match.id, (usageCounts.get(match.id) || 0) + 1));
+    const second = G.matchBankTestsForQuest({ ...q1, id: 'next_quest' }, bank, 2, usageCounts);
+
+    assert.equal(new Set([...first, ...second].map(match => match.id)).size, 4);
+    assert.ok(second.every(match => !first.some(firstMatch => firstMatch.id === match.id)));
+});
+
+test('evaluateBankProgressForQuest includes matching tests beyond the first 20', () => {
+    const bank = Array.from({ length: 25 }, (_, index) => ({
+        id: `reading-${index}`,
+        title: `Reading Test ${index}`,
+        module: 'reading',
+        parts: [{ title: 'Passage 1', questions: [{ id: 1, type: 'tfng', answer: 'TRUE' }] }]
+    }));
+    const evaluation = G.evaluateBankProgressForQuest(q1, bank, [
+        { testId: 'reading-24', answers: { 1: 'TRUE' } }
+    ]);
+
+    assert.equal(evaluation.matched_sub_count, 1);
+    assert.equal(evaluation.best_accuracy, 1);
+    assert.equal(evaluation.passed, true);
+});
+
 test('buildCurriculumFromSyllabus converts landing-page SYLLABUS_DATA (foundation/intensive/mastery) into Tiers and 108 Quests', () => {
     const syllabus = require('../js/syllabus-data.js');
     const cur = G.buildCurriculumFromSyllabus(syllabus);

@@ -106,7 +106,7 @@
 
     function bankPracticeBarHtml() {
         const bank = (typeof TEST_BANK !== 'undefined' && Array.isArray(TEST_BANK)) ? TEST_BANK : (window.TEST_BANK || []);
-        const matches = G().matchBankTestsForQuest(S.quest, bank, 2);
+        const matches = G().matchBankTestsForQuest(S.quest, bank, 4);
         if (!matches.length) return `<div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-900"><strong>QA chưa đạt:</strong> chưa có đề Test Bank khớp ${esc(S.quest.bank_requirement && S.quest.bank_requirement.skill || 'kỹ năng')} / ${(S.quest.question_type_tags || []).map(esc).join(', ')}. Giáo viên cần gắn ít nhất 1 đề phù hợp trước khi mở buổi này.</div>`;
         const btns = matches.map(m => `
             <button type="button" data-runner-bank-test="${esc(m.id)}" data-runner-bank-part="${m.part_index ?? ''}"

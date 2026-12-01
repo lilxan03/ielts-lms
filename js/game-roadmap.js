@@ -20,10 +20,29 @@
     let cache = { tiers: [], quests: [], progress: {}, skills: {}, vocab: [], submissions: [], bankSubs: [], allSubmissions: [], uid: '' };
     let viewMode = 'map'; // 'map' | 'syllabus'
     let activeCourse = 'foundation'; // 'foundation' | 'intensive' | 'mastery' | 'all'
+    const ROADMAP_BANK_SUGGESTIONS = 4;
+    let roadmapBankMatches = new Map();
 
     const getTestBank = () => (typeof TEST_BANK !== 'undefined' && Array.isArray(TEST_BANK) ? TEST_BANK : (window.TEST_BANK || []));
     const getSubmissions = () => (typeof SUBMISSIONS !== 'undefined' && Array.isArray(SUBMISSIONS) ? SUBMISSIONS : (window.SUBMISSIONS || []));
     const getCurrentUser = () => (typeof currentUser !== 'undefined' ? currentUser : (window.currentUser || null));
+
+    function prepareRoadmapBankMatches(quests) {
+        const usageCounts = new Map();
+        const matchesByQuest = new Map();
+        const bank = getTestBank();
+        quests.forEach(quest => {
+            const matches = window.LMSGame.matchBankTestsForQuest(quest, bank, ROADMAP_BANK_SUGGESTIONS, usageCounts);
+            matchesByQuest.set(quest.id, matches);
+            matches.forEach(match => usageCounts.set(match.id, (usageCounts.get(match.id) || 0) + 1));
+        });
+        roadmapBankMatches = matchesByQuest;
+    }
+
+    function getRoadmapBankMatches(quest) {
+        return roadmapBankMatches.get(quest.id)
+            || window.LMSGame.matchBankTestsForQuest(quest, getTestBank(), ROADMAP_BANK_SUGGESTIONS);
+    }
 
     function esc(value) {
         return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -103,7 +122,7 @@
 
     function qaBlockReason(quest) {
         if (!quest || !quest.syllabus || !['foundation', 'intensive', 'mastery'].includes(quest.syllabus.course_key)) return '';
-        const matches = window.LMSGame.matchBankTestsForQuest(quest, getTestBank(), 2);
+        const matches = getRoadmapBankMatches(quest);
         return matches.length ? '' : 'QA chưa đạt: cần gắn ít nhất 1 đề Test Bank khớp kỹ năng và dạng bài trước khi mở Quest.';
     }
 
@@ -274,7 +293,7 @@
         const tags = (quest.question_type_tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
         const disabled = state === 'locked' || Boolean(qaReason);
         const outcome = quest.syllabus && quest.syllabus.learning_outcome ? quest.syllabus.learning_outcome : '';
-        const matches = window.LMSGame.matchBankTestsForQuest(quest, getTestBank(), 2);
+        const matches = getRoadmapBankMatches(quest);
         const bankLinks = !disabled && matches.length
             ? `<div class="mt-1 flex flex-col gap-1 w-full">${matches.map(m => `<button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[10px] font-bold truncate" title="${esc(m.label)}">📚 ${esc(m.label)}</button>`).join('')}</div>`
             : '';
@@ -294,7 +313,7 @@
     }
 
     function bankTestButtonsHtml(quest) {
-        const matches = window.LMSGame.matchBankTestsForQuest(quest, getTestBank(), 2);
+        const matches = getRoadmapBankMatches(quest);
         if (!matches.length) return '<span class="text-xs text-slate-400">Tích hợp trong Quest</span>';
         return matches.map(m => `
             <button type="button" data-bank-test="${esc(m.id)}" data-bank-part="${m.part_index ?? ''}"
@@ -404,6 +423,7 @@
     function render() {
         if (!window.LMSGame) return;
         const allRoad = window.LMSGame.computeRoadmap(cache.tiers, cache.quests, cache.progress, getPlacementUnlockedTiers(), getMasteredSkills());
+        prepareRoadmapBankMatches(allRoad.flatMap(tier => tier.quests.map(entry => entry.quest)));
         const road = activeCourse === 'all' || !allRoad.some(r => r.tier.course_key)
             ? allRoad
             : allRoad.filter(r => r.tier.course_key === activeCourse);

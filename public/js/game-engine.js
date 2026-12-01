@@ -622,7 +622,7 @@
      * Resolves explicit linked_tests on a Quest, or matches tests/parts in TEST_BANK
      * that actually contain the Quest's question_type_tags (e.g. tfng, matching_headings).
      */
-    function matchBankTestsForQuest(quest, testBank, maxSuggested = 4) {
+    function matchBankTestsForQuest(quest, testBank, maxSuggested = 4, usageCounts) {
         const bank = Array.isArray(testBank) ? testBank : [];
         if (!quest || !bank.length) return [];
         const explicit = Array.isArray(quest.linked_tests) ? quest.linked_tests : [];
@@ -691,7 +691,14 @@
             }
         });
 
-        return candidates.sort((a, b) => b.score - a.score).slice(0, maxSuggested).map(c => c.entry);
+        const usageCount = entry => usageCounts instanceof Map
+            ? Number(usageCounts.get(entry.id)) || 0
+            : Number(usageCounts && usageCounts[entry.id]) || 0;
+        return candidates.sort((a, b) => b.score - a.score
+            || usageCount(a.entry) - usageCount(b.entry)
+            || String(a.entry.id).localeCompare(String(b.entry.id)))
+            .slice(0, maxSuggested)
+            .map(c => c.entry);
     }
 
     /** Parses a TEST_BANK submission score (e.g. "15/20", "75%", "6.5") into 0..1 accuracy. */
@@ -730,7 +737,7 @@
 
     /** Evaluates how well the student completed a Quest's linked/matching TEST_BANK drills. */
     function evaluateBankProgressForQuest(quest, testBank, submissions) {
-        const matches = matchBankTestsForQuest(quest, testBank, 20);
+        const matches = matchBankTestsForQuest(quest, testBank, Array.isArray(testBank) ? testBank.length : 0);
         const matchedIds = new Set(matches.map(m => m.id));
         const reqAcc = (quest && quest.bank_requirement && Number(quest.bank_requirement.min_accuracy))
             || (quest && quest.unlock_condition && Number(quest.unlock_condition.min_accuracy))
