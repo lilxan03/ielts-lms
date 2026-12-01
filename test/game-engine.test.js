@@ -253,6 +253,40 @@ test('matchBankTestsForQuest distributes equally relevant tests across roadmap q
     assert.ok(second.every(match => !first.some(firstMatch => firstMatch.id === match.id)));
 });
 
+test('roadmap matches only the Cambridge volumes assigned to each course', () => {
+    const bank = [7, 9, 10, 15, 16, 21, 22].map(volume => ({
+        id: `cam${volume}_reading_test1`,
+        title: `Cambridge IELTS ${volume} Reading Test 1`,
+        module: 'reading',
+        parts: [{ title: 'Passage 1', questions: [{ id: 1, type: 'tfng', answer: 'TRUE' }] }]
+    }));
+    bank.push(
+        { id: 'orig_vol7_reading_test1', title: 'VOL 7 Reading Test 1', module: 'reading', parts: [{ title: 'Passage 1', questions: [{ id: 1, type: 'tfng', answer: 'TRUE' }] }] },
+        { id: 'recent_actual_reading', title: 'Recent Actual Test Reading', module: 'reading', parts: [{ title: 'Passage 1', questions: [{ id: 1, type: 'tfng', answer: 'TRUE' }] }] }
+    );
+    const courseQuest = courseKey => ({ ...q1, syllabus: { course_key: courseKey } });
+    const idsFor = courseKey => G.matchBankTestsForQuest(courseQuest(courseKey), bank, 20).map(match => match.id);
+
+    assert.deepEqual(idsFor('foundation'), ['cam7_reading_test1', 'cam9_reading_test1']);
+    assert.deepEqual(idsFor('intensive'), ['cam10_reading_test1', 'cam15_reading_test1']);
+    assert.deepEqual(idsFor('mastery'), ['cam16_reading_test1', 'cam21_reading_test1']);
+});
+
+test('course roadmap filters explicit links to its Cambridge range', () => {
+    const bank = [
+        { id: 'cam7_reading_test1', title: 'Cam 7 Reading Test 1', module: 'reading', parts: [] },
+        { id: 'cam10_reading_test1', title: 'Cam 10 Reading Test 1', module: 'reading', parts: [] },
+        { id: 'vol7_reading_test1', title: 'VOL 7 Reading Test 1', module: 'reading', parts: [] }
+    ];
+    const quest = {
+        ...q1,
+        syllabus: { course_key: 'foundation' },
+        linked_tests: ['cam7_reading_test1', 'cam10_reading_test1', 'vol7_reading_test1']
+    };
+
+    assert.deepEqual(G.matchBankTestsForQuest(quest, bank).map(match => match.id), ['cam7_reading_test1']);
+});
+
 test('evaluateBankProgressForQuest includes matching tests beyond the first 20', () => {
     const bank = Array.from({ length: 25 }, (_, index) => ({
         id: `reading-${index}`,
@@ -513,9 +547,13 @@ test('B2/C1 Writing quests use granular task1/task2 tags and still match Writing
     assert.ok(c16.question_type_tags.includes('task1_map'));
     assert.ok(c16.question_type_tags.includes('task1_process'));
 
-    const mockBank = [{ id: 'w1', title: 'Writing Sample', module: 'writing', parts: [{ title: 'Task 2', questions: [{ type: 'essay' }] }] }];
+    const mockBank = [
+        { id: 'w1', title: 'Cambridge IELTS 10 Writing Sample', module: 'writing', parts: [{ title: 'Task 2', questions: [{ type: 'essay' }] }] },
+        { id: 'w2', title: 'Cambridge IELTS 16 Writing Sample', module: 'writing', parts: [{ title: 'Task 2', questions: [{ type: 'essay' }] }] }
+    ];
     assert.equal(G.matchBankTestsForQuest(b22, mockBank).length, 1);
     assert.equal(G.matchBankTestsForQuest(b13, mockBank).length, 1);
+    assert.equal(G.matchBankTestsForQuest(c16, mockBank).length, 1);
     assert.match(b13.stages.COMBAT.prompt, /chart, map or process/i);
 
     const c15 = cur.quests.find(q => q.id === 'mastery_m2_b15');

@@ -413,7 +413,7 @@
         const hasCourses = cache.tiers.some(t => t.course_key);
         return `<div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs font-bold text-slate-500">Giáo trình chính thức (Landing Syllabus) tích hợp Ngân hàng đề</p>
+                <p class="text-xs font-bold text-slate-500">Roadmap chỉ gán Cambridge IELTS 7–21: B1 (7–9), B2 (10–15), C1 (16–21). VOL và Recent Actual để học sinh tự chọn trong Ngân hàng đề.</p>
                 <div class="flex gap-1.5">${btn('map', '🗺️ Bản đồ (Map)')}${btn('syllabus', '📖 Giáo trình (Syllabus)')}</div>
             </div>
             ${hasCourses ? `<div class="flex flex-wrap gap-1.5">${courseBtn('foundation', 'Khóa 1 · Foundation (B1: 4.5–5.5)')}${courseBtn('intensive', 'Khóa 2 · Intensive (B2: 5.5–6.5)')}${courseBtn('mastery', 'Khóa 3 · Mastery (C1: 7.0–7.5+)')}${courseBtn('all', 'Tất cả (9 Tháng)')}</div>` : ''}

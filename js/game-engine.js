@@ -618,6 +618,26 @@
         return [...types];
     }
 
+    const ROADMAP_CAMBRIDGE_RANGES = {
+        foundation: [7, 9],
+        intensive: [10, 15],
+        mastery: [16, 21]
+    };
+
+    function roadmapCambridgeVolume(test) {
+        const label = `${test && test.id || ''} ${test && test.title || ''}`;
+        const match = label.match(/(?:^|[^a-z])cam(?:bridge)?(?:[\s_-]*ielts)?[\s_-]*0?(7|8|9|1[0-9]|2[01])(?=$|[^0-9])/i);
+        return match ? Number(match[1]) : null;
+    }
+
+    function isRoadmapTestForCourse(quest, test) {
+        const courseKey = quest && quest.syllabus && quest.syllabus.course_key;
+        const range = ROADMAP_CAMBRIDGE_RANGES[courseKey];
+        if (!range) return true;
+        const volume = roadmapCambridgeVolume(test);
+        return volume !== null && volume >= range[0] && volume <= range[1];
+    }
+
     /**
      * Resolves explicit linked_tests on a Quest, or matches tests/parts in TEST_BANK
      * that actually contain the Quest's question_type_tags (e.g. tfng, matching_headings).
@@ -630,7 +650,7 @@
             return explicit.map(link => {
                 const tid = typeof link === 'string' ? link : link.test_id;
                 const found = bank.find(t => t.id === tid);
-                if (!found) return null;
+                if (!found || !isRoadmapTestForCourse(quest, found)) return null;
                 const partIdx = link && Number.isInteger(link.part_index) ? link.part_index : null;
                 const partTitle = partIdx !== null && found.parts && found.parts[partIdx] ? found.parts[partIdx].title : '';
                 return {
@@ -652,6 +672,7 @@
         const candidates = [];
 
         bank.forEach(test => {
+            if (!isRoadmapTestForCourse(quest, test)) return;
             const mod = String(test.module || '').toLowerCase();
             if (wantedSkill && mod !== wantedSkill) return;
             const parts = Array.isArray(test.parts) ? test.parts : [];
