@@ -526,17 +526,22 @@
       window.updateTeacherTopNavActive?.('bank');
       const testsView = document.getElementById('dash-view-tests');
       const classesView = document.getElementById('dash-view-classes');
+      const exercisesView = document.getElementById('dash-view-exercises');
       const btnTests = document.getElementById('dash-btn-tests');
       const btnClasses = document.getElementById('dash-btn-classes');
 
+      [testsView, classesView, exercisesView].forEach(el => {
+          if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+      });
       if (view === 'tests') {
           if(testsView) { testsView.classList.remove('hidden'); testsView.classList.add('flex'); }
-          if(classesView) { classesView.classList.add('hidden'); classesView.classList.remove('flex'); }
           if(btnTests) btnTests.className = "px-8 py-2.5 bg-blue-50 text-blue-700 font-bold rounded-xl shadow-sm transition duration-200 flex items-center gap-2";
           if(btnClasses) btnClasses.className = "px-8 py-2.5 text-slate-500 font-bold rounded-xl hover:bg-slate-50 hover:text-slate-700 transition duration-200 flex items-center gap-2";
+      } else if (view === 'exercises') {
+          if(exercisesView) { exercisesView.classList.remove('hidden'); exercisesView.classList.add('flex'); }
+          if (typeof window.LMSExerciseBank?.renderAll === 'function') window.LMSExerciseBank.renderAll();
       } else {
           if(classesView) { classesView.classList.remove('hidden'); classesView.classList.add('flex'); }
-          if(testsView) { testsView.classList.add('hidden'); testsView.classList.remove('flex'); }
           if(btnClasses) btnClasses.className = "px-8 py-2.5 bg-blue-50 text-blue-700 font-bold rounded-xl shadow-sm transition duration-200 flex items-center gap-2";
           if(btnTests) btnTests.className = "px-8 py-2.5 text-slate-500 font-bold rounded-xl hover:bg-slate-50 hover:text-slate-700 transition duration-200 flex items-center gap-2";
       }

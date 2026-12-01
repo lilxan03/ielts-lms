@@ -1918,6 +1918,15 @@
           <button type="button" data-student-top-tab="test-bank" onclick="window.navigateFromSidebar('student','student/test-bank')" class="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-bold transition">
             <span>📚</span><span data-student-en="Test Bank" data-student-vi="Ngân hàng đề">Test Bank</span>
           </button>
+          <button type="button" data-student-top-tab="question-bank" onclick="window.navigateFromSidebar('student','student/question-bank')" class="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-bold transition">
+            <span>❓</span><span data-student-en="Question Bank" data-student-vi="Ngân hàng câu hỏi">Question Bank</span>
+          </button>
+          <button type="button" data-student-top-tab="exercise-bank" onclick="window.navigateFromSidebar('student','student/exercise-bank')" class="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-bold transition">
+            <span>📖</span><span data-student-en="Book Exercise Bank" data-student-vi="Bài tập sách">Book Exercise Bank</span>
+          </button>
+          <button type="button" data-student-top-tab="session-exercises" onclick="window.navigateFromSidebar('student','student/session-exercises')" class="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-bold transition">
+            <span>📝</span><span data-student-en="Exercise Bank" data-student-vi="Ngân hàng bài tập">Exercise Bank</span>
+          </button>
           <button type="button" data-student-top-tab="class" onclick="window.navigateFromSidebar('student','student/class')" class="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-bold transition">
             <span>🏫</span><span data-student-en="Class &amp; Timetable" data-student-vi="Lớp &amp; Lịch học">Class &amp; Timetable</span>
           </button>
@@ -1947,6 +1956,9 @@
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-game" onclick="window.navigateFromSidebar('student','student/game')"><span>🗺️</span><span class="sidebar-label">Game Roadmap</span></button>
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-dashboard" onclick="window.navigateFromSidebar('student','student/dashboard')"><span>🏠</span><span class="sidebar-label" data-student-en="Overview" data-student-vi="Tổng quan">Overview</span></button>
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-test-bank" onclick="window.navigateFromSidebar('student','student/test-bank')"><span>📚</span><span class="sidebar-label" data-student-en="Test Bank" data-student-vi="Ngân hàng đề">Test Bank</span></button>
+        <button type="button" class="app-sidebar-link" data-sidebar-item="student-question-bank" onclick="window.navigateFromSidebar('student','student/question-bank')"><span>❓</span><span class="sidebar-label" data-student-en="Question Bank" data-student-vi="Ngân hàng câu hỏi">Question Bank</span></button>
+        <button type="button" class="app-sidebar-link" data-sidebar-item="student-exercise-bank" onclick="window.navigateFromSidebar('student','student/exercise-bank')"><span>📖</span><span class="sidebar-label" data-student-en="Book Exercise Bank" data-student-vi="Bài tập sách">Book Exercise Bank</span></button>
+        <button type="button" class="app-sidebar-link" data-sidebar-item="student-session-exercises" onclick="window.navigateFromSidebar('student','student/session-exercises')"><span>📝</span><span class="sidebar-label" data-student-en="Exercise Bank" data-student-vi="Ngân hàng bài tập">Exercise Bank</span></button>
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-class" onclick="window.navigateFromSidebar('student','student/class')"><span>🏫</span><span class="sidebar-label" data-student-en="Class" data-student-vi="Lớp học">Class</span></button>
         <button type="button" class="app-sidebar-link" data-sidebar-item="student-study-tools" onclick="window.navigateFromSidebar('student','student/study-tools')"><span>🧠</span><span class="sidebar-label" data-student-en="Study Tools" data-student-vi="Công cụ học tập">Study Tools</span></button>
         <button type="button" class="app-sidebar-link" onclick="window.closeAppSidebar('student'); window.openStudentProfile()"><span>⚙️</span><span class="sidebar-label">Profile & Goals</span></button>
@@ -2044,6 +2056,19 @@
             <div id="student-game-home-body" class="p-4 sm:p-6 bg-slate-50 space-y-5"></div>
           </section>
 
+          <section id="game-quest-panel" class="hidden col-span-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <header class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-indigo-800 to-slate-900 p-5 text-white">
+              <div>
+                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-200">Game Roadmap · Lesson workspace</p>
+                <h2 id="game-quest-title" class="mt-1 text-xl font-black tracking-tight"></h2>
+              </div>
+              <button type="button" onclick="window.closeGameQuest()" class="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-black transition hover:bg-white/20">← Quay lại giáo trình</button>
+            </header>
+            <div id="game-quest-stepper" class="flex gap-2 border-b border-slate-200 bg-slate-50 p-3" role="group" aria-label="Các phần của Quest"></div>
+            <p id="game-quest-msg" class="px-5 pt-3 text-sm font-bold" aria-live="polite"></p>
+            <div id="game-quest-body" class="p-4 md:p-6"></div>
+          </section>
+
           <section id="student-overview-section" class="col-span-full bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
             <div class="relative overflow-hidden border-b border-blue-100 bg-gradient-to-r from-blue-50 via-white to-indigo-50 px-5 py-5 sm:px-7">
               <div class="absolute -right-8 -top-12 h-36 w-36 rounded-full bg-blue-200/30 blur-2xl pointer-events-none"></div>
@@ -2139,6 +2164,95 @@
             <!-- Test List grid styling -->
             <div id="student-tests-list" class="p-3 xl:p-4 bg-white flex flex-col gap-3 max-h-[620px] overflow-y-auto stagger-fade-in"></div>
           </div>
+
+          <section id="student-question-bank-section" class="hidden col-span-full overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
+            <div class="border-b border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-sky-50 px-5 py-5 sm:px-7">
+              <p class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-700">Independent practice · không phải đề thi</p>
+              <h2 class="mt-1 flex items-center gap-2 text-xl font-black text-slate-900"><span>❓</span><span data-student-en="Question Bank" data-student-vi="Ngân hàng câu hỏi">Question Bank</span></h2>
+              <p class="mt-2 max-w-3xl text-sm text-slate-600">Câu hỏi ngắn, tự chấm theo kỹ năng và giáo trình chính của từng khóa. Mục này độc lập với Test Bank: không phải đề thi, không tính điểm/band và không thay thế Exam Tasks.</p>
+            </div>
+            <div class="space-y-4 p-4 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Lọc Question Bank theo khóa">
+                  <button type="button" data-question-bank-course="all" aria-pressed="true" class="rounded-full bg-indigo-600 px-3 py-2 text-xs font-black text-white">Tất cả khóa</button>
+                  <button type="button" data-question-bank-course="foundation" aria-pressed="false" class="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:border-indigo-300">B1 · Complete 4–5</button>
+                  <button type="button" data-question-bank-course="intensive" aria-pressed="false" class="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:border-indigo-300">B2 · Complete 5–6.5</button>
+                  <button type="button" data-question-bank-course="mastery" aria-pressed="false" class="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:border-indigo-300">C1 · Mindset 3</button>
+                </div>
+                <span id="question-bank-count" class="text-xs font-black text-slate-500" aria-live="polite"></span>
+              </div>
+              <div class="flex flex-wrap gap-2" role="group" aria-label="Lọc Question Bank theo kỹ năng">
+                <button type="button" data-question-bank-skill="all" aria-pressed="true" class="rounded-full bg-slate-800 px-3 py-1.5 text-[11px] font-black text-white">Mọi kỹ năng</button>
+                <button type="button" data-question-bank-skill="reading" aria-pressed="false" class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-600">Reading</button>
+                <button type="button" data-question-bank-skill="listening" aria-pressed="false" class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-600">Listening</button>
+                <button type="button" data-question-bank-skill="writing" aria-pressed="false" class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-600">Writing</button>
+                <button type="button" data-question-bank-skill="grammar" aria-pressed="false" class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-600">Grammar</button>
+                <button type="button" data-question-bank-skill="vocabulary" aria-pressed="false" class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-600">Vocabulary</button>
+              </div>
+              <div id="question-bank-grid" class="grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
+            </div>
+          </section>
+
+          <section id="student-book-exercise-bank-section" class="hidden col-span-full overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm">
+            <div class="border-b border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-teal-50 px-5 py-5 sm:px-7">
+              <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">Textbook tasks · bài tập theo sách</p>
+              <h2 class="mt-1 flex items-center gap-2 text-xl font-black text-slate-900"><span>📖</span><span data-student-en="Book Exercise Bank" data-student-vi="Ngân hàng bài tập sách">Book Exercise Bank</span></h2>
+              <p class="mt-2 max-w-3xl text-sm text-slate-600">Danh mục bài/đề mục theo ba Student’s Book chính, có Unit/kỹ năng/trang và Pre–In–Post; các buổi cùng giao một bài được gom lại. Nội dung sách không bị chép lên LMS; mở sách/PDF của bạn để làm bài. Test Bank là đề thi Cambridge riêng, Question Bank là câu hỏi luyện tập LMS tự soạn.</p>
+            </div>
+            <div class="space-y-4 p-4 sm:p-6">
+              <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                <select id="book-exercise-bank-course" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700">
+                  <option value="all">Tất cả khóa</option>
+                  <option value="foundation">B1 · Complete IELTS 4–5</option>
+                  <option value="intensive">B2 · Complete IELTS 5–6.5</option>
+                  <option value="mastery">C1 · Mindset for IELTS 3</option>
+                </select>
+                <select id="book-exercise-bank-skill" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700">
+                  <option value="all">Mọi kỹ năng</option>
+                  <option value="reading">Reading</option>
+                  <option value="listening">Listening</option>
+                  <option value="writing">Writing</option>
+                  <option value="speaking">Speaking</option>
+                </select>
+                <input id="book-exercise-bank-search" type="search" placeholder="Tìm Unit, chủ điểm hoặc bài tập sách..." class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm">
+              </div>
+              <p id="book-exercise-bank-count" class="text-xs font-black text-slate-500" aria-live="polite"></p>
+              <div id="book-exercise-bank-grid" class="grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
+            </div>
+          </section>
+
+          <section id="student-session-exercise-bank-section" class="hidden col-span-full overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
+            <div class="border-b border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-sky-50 px-5 py-5 sm:px-7">
+              <p class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-700">Session Exercises · Khác với Test Bank</p>
+              <h2 class="mt-1 flex items-center gap-2 text-xl font-black text-slate-900"><span>📝</span><span data-student-en="Exercise Bank" data-student-vi="Ngân hàng bài tập buổi học">Exercise Bank</span></h2>
+              <p class="mt-2 max-w-3xl text-sm text-slate-600">Chứa các bài tập thực hành được dùng trong từng buổi học (Briefing đọc hiểu + Loot, kỹ thuật Crafting, đề bài Combat và bài tập giáo viên biên soạn). Tách biệt hoàn toàn với Ngân hàng đề thi (Test Bank).</p>
+            </div>
+            <div class="space-y-4 p-4 sm:p-6">
+              <div class="grid grid-cols-1 gap-3 md:grid-cols-4">
+                <select id="exercise-bank-course" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700">
+                  <option value="all">Tất cả khóa</option>
+                  <option value="foundation">B1 · Foundation (4–5)</option>
+                  <option value="intensive">B2 · Intensive (5–6.5)</option>
+                  <option value="mastery">C1 · Mastery (Mindset 3)</option>
+                </select>
+                <select id="exercise-bank-skill" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700">
+                  <option value="all">Mọi kỹ năng</option>
+                  <option value="reading">Reading</option>
+                  <option value="listening">Listening</option>
+                  <option value="writing">Writing</option>
+                  <option value="speaking">Speaking</option>
+                </select>
+                <select id="exercise-bank-alignment" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700">
+                  <option value="all">Tất cả nguồn</option>
+                  <option value="aligned">📖 Theo sách chính</option>
+                  <option value="supplementary">📚 Sách bổ trợ / GV soạn</option>
+                </select>
+                <input id="exercise-bank-search" type="search" placeholder="Tìm Buổi, Unit, chủ điểm..." class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm">
+              </div>
+              <p id="exercise-bank-count" class="text-xs font-black text-slate-500" aria-live="polite"></p>
+              <div id="exercise-bank-grid" class="grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
+            </div>
+          </section>
 
           <section id="student-study-tools-section" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70">
@@ -2338,6 +2452,7 @@
         <button type="button" id="tab-btn-gamemaster" class="app-sidebar-link" data-sidebar-item="teacher-gamemaster" onclick="window.navigateFromSidebar('teacher','teacher/gamemaster')"><span>🎮</span><span class="sidebar-label">Game Master</span></button>
         <button type="button" id="tab-btn-overview" class="app-sidebar-link" data-sidebar-item="teacher-overview" onclick="window.navigateFromSidebar('teacher','teacher/overview')"><span>📊</span><span class="sidebar-label">Overview</span></button>
         <button type="button" id="tab-btn-bank" class="app-sidebar-link is-active" data-sidebar-item="teacher-bank" onclick="window.navigateFromSidebar('teacher','teacher/bank/tests')"><span>📚</span><span class="sidebar-label">Test Bank</span></button>
+        <button type="button" id="tab-btn-exercises" class="app-sidebar-link" data-sidebar-item="teacher-exercises" onclick="window.navigateFromSidebar('teacher','teacher/bank/exercises')"><span>📝</span><span class="sidebar-label">Exercise Bank</span></button>
         <button type="button" id="sidebar-btn-classes" class="app-sidebar-link" data-sidebar-item="teacher-classes" onclick="window.navigateFromSidebar('teacher','teacher/bank/classes')"><span>👥</span><span class="sidebar-label">Classes & Subs</span></button>
         <button type="button" id="tab-btn-students" class="app-sidebar-link" data-sidebar-item="teacher-students" onclick="window.navigateFromSidebar('teacher','teacher/students')"><span>🎓</span><span class="sidebar-label">Students</span></button>
         <button type="button" id="tab-btn-payments" class="app-sidebar-link" data-sidebar-item="teacher-payments" onclick="window.navigateFromSidebar('teacher','teacher/payments')"><span>💳</span><span class="sidebar-label">Payments</span></button>
@@ -2549,6 +2664,63 @@
             <div id="test-bank-pagination" class="flex flex-wrap justify-center items-center gap-2 mb-6"></div>
             <div id="test-bank-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 stagger-fade-in"></div>
           </div>
+
+        <div id="dash-view-exercises" class="hidden flex-col gap-6 animate-fade-in-up">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-indigo-100 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="text-2xl font-black text-indigo-950 tracking-tight flex items-center gap-2"><span class="text-3xl">📝</span> Exercise Bank (Bài tập từng buổi học)</h2>
+                <p class="text-xs text-slate-500 mt-1">Quản lý 108 bộ bài tập theo từng buổi (Briefing, Crafting, Combat) và thêm bài tập riêng cho lớp — tách biệt với Test Bank.</p>
+              </div>
+            </div>
+            <details class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4">
+              <summary class="cursor-pointer font-black text-sm text-indigo-900">+ Thêm bài tập buổi học mới (Lưu Firestore)</summary>
+              <div class="mt-3 grid grid-cols-1 md:grid-cols-4 gap-3">
+                <select id="new-ex-course" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">
+                  <option value="foundation">B1 · Foundation</option>
+                  <option value="intensive">B2 · Intensive</option>
+                  <option value="mastery">C1 · Mastery</option>
+                </select>
+                <select id="new-ex-skill" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">
+                  <option value="reading">Reading</option>
+                  <option value="listening">Listening</option>
+                  <option value="writing">Writing</option>
+                  <option value="speaking">Speaking</option>
+                </select>
+                <input id="new-ex-session" type="text" placeholder="VD: Buổi 1" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                <input id="new-ex-title" type="text" placeholder="Tên bài tập..." class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                <textarea id="new-ex-passage" rows="2" placeholder="Ngữ liệu mẫu / Đoạn đọc Briefing (tùy chọn)..." class="md:col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"></textarea>
+                <textarea id="new-ex-prompt" rows="2" placeholder="Đề bài thực hành / Combat prompt..." class="md:col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"></textarea>
+              </div>
+              <div class="mt-3 flex justify-end">
+                <button type="button" onclick="window.LMSExerciseBank && window.LMSExerciseBank.saveCustomExercise()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black">Lưu vào Exercise Bank</button>
+              </div>
+            </details>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <select id="teacher-exercise-bank-course" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700">
+                <option value="all">Tất cả khóa</option>
+                <option value="foundation">B1 · Foundation</option>
+                <option value="intensive">B2 · Intensive</option>
+                <option value="mastery">C1 · Mastery</option>
+              </select>
+              <select id="teacher-exercise-bank-skill" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700">
+                <option value="all">Mọi kỹ năng</option>
+                <option value="reading">Reading</option>
+                <option value="listening">Listening</option>
+                <option value="writing">Writing</option>
+                <option value="speaking">Speaking</option>
+              </select>
+              <select id="teacher-exercise-bank-alignment" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700">
+                <option value="all">Tất cả nguồn</option>
+                <option value="aligned">📖 Theo sách chính</option>
+                <option value="supplementary">📚 Sách bổ trợ / GV soạn</option>
+              </select>
+              <input id="teacher-exercise-bank-search" type="search" placeholder="Tìm Buổi, Unit, chủ điểm..." class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm">
+            </div>
+            <p id="teacher-exercise-bank-count" class="text-xs font-black text-slate-500" aria-live="polite"></p>
+            <div id="teacher-exercise-bank-grid" class="grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
+          </div>
+        </div>
 
         <div id="dash-view-classes" class="hidden flex-col gap-6 animate-fade-in-up">
           <div class="bg-white p-6 rounded-2xl shadow-sm border border-blue-50">
@@ -3380,33 +3552,6 @@
     </div>
   </div>
 
-  <!-- ✨ GLOBAL: Flashcard Immersive Modal (Student) -->
-  <div id="game-roadmap-panel" class="hidden fixed inset-0 bg-slate-900/80 z-[800] flex items-center justify-center backdrop-blur-md md:p-6 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="game-roadmap-title">
-    <div class="bg-slate-50 md:rounded-[2rem] shadow-2xl flex flex-col w-full max-w-5xl h-full md:h-[90vh] overflow-hidden border border-slate-200">
-      <div class="p-5 md:p-6 bg-gradient-to-r from-slate-900 to-indigo-900 flex justify-between items-center shrink-0 shadow-md">
-        <div>
-          <h2 id="game-roadmap-title" class="font-black text-xl md:text-2xl text-white tracking-tight">🗺️ Game Roadmap</h2>
-          <p class="text-xs text-white/70 mt-1">Hoàn thành Quest, vượt Boss Fight để mở khoá Tier tiếp theo.</p>
-        </div>
-        <button type="button" onclick="window.closeAppRouteView()" class="text-white/70 hover:text-white font-black text-4xl leading-none" aria-label="Đóng">&times;</button>
-      </div>
-      <p id="game-roadmap-hint" class="px-5 pt-3 text-sm font-bold text-indigo-700" aria-live="polite"></p>
-      <div id="game-roadmap-body" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-5"></div>
-    </div>
-  </div>
-
-  <div id="game-quest-panel" class="hidden fixed inset-0 bg-slate-900/80 z-[810] flex items-center justify-center backdrop-blur-md md:p-6 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="game-quest-title">
-    <div class="bg-slate-50 md:rounded-[2rem] shadow-2xl flex flex-col w-full max-w-5xl h-full md:h-[90vh] overflow-hidden border border-slate-200">
-      <div class="p-5 bg-gradient-to-r from-indigo-800 to-slate-900 flex justify-between items-center shrink-0 shadow-md">
-        <h2 id="game-quest-title" class="font-black text-xl text-white tracking-tight"></h2>
-        <button type="button" onclick="window.closeGameQuest()" class="text-white/70 hover:text-white font-black text-4xl leading-none" aria-label="Đóng Quest">&times;</button>
-      </div>
-      <div id="game-quest-stepper" class="flex gap-2 p-3 bg-white border-b border-slate-200 shrink-0" role="group" aria-label="Quest stages"></div>
-      <p id="game-quest-msg" class="px-5 pt-3 text-sm font-bold" aria-live="polite"></p>
-      <div id="game-quest-body" class="flex-1 overflow-y-auto p-4 md:p-6"></div>
-    </div>
-  </div>
-
   <div id="student-fc-panel" class="hidden fixed inset-0 bg-slate-900/80 z-[800] flex items-center justify-center backdrop-blur-md md:p-6 animate-fade-in">
     <div class="bg-white md:rounded-[2rem] shadow-2xl flex flex-col w-full max-w-5xl h-full md:h-[90vh] overflow-hidden border border-slate-200 animate-scale-up">
       <div class="p-5 md:p-6 bg-gradient-to-r from-indigo-700 to-blue-800 flex justify-between items-center shrink-0 z-20 shadow-md">
@@ -3491,6 +3636,7 @@
   <script src="js/test-player.js"></script>
   <script src="js/grading-review.js"></script>
   <script src="js/student-study.js"></script>
+  <script src="js/question-bank.js"></script>
   <script src="js/teacher-admin.js"></script>
   <script src="js/calendar.js"></script>
   <script src="js/student-tools.js"></script>
@@ -3501,6 +3647,17 @@
   <script src="js/latex-import.js"></script>
   <script src="js/syllabus-data.js"></script>
   <script src="js/game-engine.js"></script>
+  <div id="exercise-bank-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-indigo-50/70">
+        <h3 id="exercise-bank-modal-title" class="font-black text-slate-900 text-base sm:text-lg">Bài tập buổi học</h3>
+        <button type="button" id="ex-modal-close" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-600 font-black hover:bg-slate-100">✕</button>
+      </div>
+      <div id="exercise-bank-modal-body" class="p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+  <script src="js/book-exercise-bank.js"></script>
+  <script src="js/exercise-bank.js"></script>
   <script src="js/game-roadmap.js"></script>
   <script src="js/game-quest-runner.js"></script>
   <script src="js/game-master.js"></script>

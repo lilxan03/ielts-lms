@@ -337,6 +337,7 @@
             <span class="flex flex-wrap justify-center gap-1">${gemBadge} ${chestBadge} ${bookBadge} ${tags} ${bankBadge} ${masteryBadge} ${autoBadge} ${qaReason ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">QA blocked</span>' : ''}</span>
             ${qaReason ? `<span class="text-[11px] text-rose-700 leading-snug">${esc(qaReason)}</span>` : disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>
+        ${!disabled ? `<button type="button" data-open-exercise="ex_${esc(quest.id)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-[10px] font-bold transition">📝 Bài tập buổi học</button>` : ''}
         </div>`;
     }
 

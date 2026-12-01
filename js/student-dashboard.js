@@ -507,14 +507,23 @@
       const classOverviewContent = document.getElementById('student-class-overview-content');
       const classInfoSection = document.getElementById('student-class-info-section');
       const testBankSection = document.getElementById('student-test-bank-section');
+      const questionBankSection = document.getElementById('student-question-bank-section');
+      const bookExerciseBankSection = document.getElementById('student-book-exercise-bank-section');
+      const sessionExerciseBankSection = document.getElementById('student-session-exercise-bank-section');
+      const gameQuestSection = document.getElementById('game-quest-panel');
       const testBankPracticeActions = document.getElementById('student-test-bank-practice-actions');
       const dashboardSidebarContent = document.getElementById('student-dashboard-sidebar-content');
-      const routeSection = normalizeAppRoute().section;
+      const route = normalizeAppRoute();
+      const routeSection = route.section;
       const isGameRoute = routeSection === 'game';
+      const isGameQuestRoute = isGameRoute && Boolean(route.detail);
       const isClassRoute = routeSection === 'class' || routeSection === 'timetable';
       const isTestBankRoute = routeSection === 'test-bank';
+      const isQuestionBankRoute = routeSection === 'question-bank';
+      const isExerciseBankRoute = routeSection === 'exercise-bank';
+      const isSessionExerciseBankRoute = routeSection === 'session-exercises';
       const isStudyToolsRoute = routeSection === 'study-tools' || routeSection === 'flashcards';
-      const activeTopTab = isGameRoute ? 'game' : isTestBankRoute ? 'test-bank' : isClassRoute ? 'class' : isStudyToolsRoute ? 'study-tools' : 'dashboard';
+      const activeTopTab = isGameRoute ? 'game' : isTestBankRoute ? 'test-bank' : isQuestionBankRoute ? 'question-bank' : isExerciseBankRoute ? 'exercise-bank' : isSessionExerciseBankRoute ? 'session-exercises' : isClassRoute ? 'class' : isStudyToolsRoute ? 'study-tools' : 'dashboard';
       if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
           document.querySelectorAll('[data-student-top-tab]').forEach(tabBtn => {
               const isActive = tabBtn.getAttribute('data-student-top-tab') === activeTopTab;
@@ -530,24 +539,31 @@
       };
       const studyToolsSection = document.getElementById('student-study-tools-section');
       const gameHomeSection = document.getElementById('student-game-home-section');
-      const showGameHome = !isClassRoute && !isTestBankRoute && !isStudyToolsRoute;
+      const showGameHome = !isClassRoute && !isTestBankRoute && !isQuestionBankRoute && !isExerciseBankRoute && !isSessionExerciseBankRoute && !isStudyToolsRoute && !isGameQuestRoute;
       gameHomeSection?.classList.toggle('hidden', !showGameHome);
+      gameQuestSection?.classList.toggle('hidden', !isGameQuestRoute);
       if (showGameHome && typeof window.renderInlineGameRoadmap === 'function') window.renderInlineGameRoadmap();
-      overviewSection?.classList.toggle('hidden', isClassRoute || isTestBankRoute || isStudyToolsRoute || isGameRoute);
+      overviewSection?.classList.toggle('hidden', isClassRoute || isTestBankRoute || isQuestionBankRoute || isExerciseBankRoute || isSessionExerciseBankRoute || isStudyToolsRoute || isGameRoute);
       classOverviewSection?.classList.toggle('hidden', !isClassRoute);
       testBankSection?.classList.toggle('hidden', !isTestBankRoute);
+      questionBankSection?.classList.toggle('hidden', !isQuestionBankRoute);
+      bookExerciseBankSection?.classList.toggle('hidden', !isExerciseBankRoute);
+      if (isExerciseBankRoute && typeof window.LMSBookExerciseBank?.render === 'function') window.LMSBookExerciseBank.render();
+      sessionExerciseBankSection?.classList.toggle('hidden', !isSessionExerciseBankRoute);
+      if (isSessionExerciseBankRoute && typeof window.LMSExerciseBank?.renderAll === 'function') window.LMSExerciseBank.renderAll();
       studyToolsSection?.classList.toggle('hidden', !isStudyToolsRoute);
       classInfoSection?.classList.toggle('hidden', !isClassRoute);
-      dashboardSidebarContent?.classList.toggle('hidden', isTestBankRoute || isStudyToolsRoute);
-      bottomSec?.classList.toggle('lg:col-span-8', !isTestBankRoute && !isClassRoute && !isStudyToolsRoute);
-      bottomSec?.classList.toggle('xl:col-span-8', !isTestBankRoute && !isClassRoute && !isStudyToolsRoute);
-      bottomSec?.classList.toggle('col-span-full', isTestBankRoute || isClassRoute || isStudyToolsRoute);
+      dashboardSidebarContent?.classList.toggle('hidden', isTestBankRoute || isQuestionBankRoute || isExerciseBankRoute || isSessionExerciseBankRoute || isStudyToolsRoute || isGameRoute);
+      bottomSec?.classList.toggle('lg:col-span-8', !isTestBankRoute && !isQuestionBankRoute && !isExerciseBankRoute && !isSessionExerciseBankRoute && !isClassRoute && !isStudyToolsRoute);
+      bottomSec?.classList.toggle('xl:col-span-8', !isTestBankRoute && !isQuestionBankRoute && !isExerciseBankRoute && !isSessionExerciseBankRoute && !isClassRoute && !isStudyToolsRoute);
+      bottomSec?.classList.toggle('col-span-full', isTestBankRoute || isQuestionBankRoute || isExerciseBankRoute || isSessionExerciseBankRoute || isClassRoute || isStudyToolsRoute);
       dashboardSidebarContent?.classList.toggle('lg:col-span-12', isClassRoute);
       dashboardSidebarContent?.classList.toggle('xl:col-span-12', isClassRoute);
       dashboardSidebarContent?.classList.toggle('lg:col-span-4', !isClassRoute);
       dashboardSidebarContent?.classList.toggle('xl:col-span-4', !isClassRoute);
       const scheduleEmptyState = document.getElementById('student-schedule-empty-state');
       renderStudentStudyTools();
+      if (isQuestionBankRoute && typeof window.renderStudentQuestionBank === 'function') window.renderStudentQuestionBank();
       
       if(mainContent) mainContent.classList.remove('hidden');
       
@@ -558,7 +574,7 @@
           if (classInfoSection) classInfoSection.innerHTML = '';
           if(list) list.innerHTML = `<div class="p-6 text-slate-500 col-span-full">${st('Please select a class to view tests.', 'Vui lòng chọn lớp để xem bài thi.')}</div>`;
           testBankPracticeActions?.classList.add('hidden');
-          if(bottomSec) { bottomSec.classList.toggle('hidden', !isClassRoute && !isTestBankRoute && !isStudyToolsRoute); bottomSec.classList.toggle('flex', isClassRoute || isTestBankRoute || isStudyToolsRoute); }
+          if(bottomSec) { bottomSec.classList.toggle('hidden', !isClassRoute && !isTestBankRoute && !isExerciseBankRoute && !isSessionExerciseBankRoute && !isStudyToolsRoute); bottomSec.classList.toggle('flex', isClassRoute || isTestBankRoute || isExerciseBankRoute || isSessionExerciseBankRoute || isStudyToolsRoute); }
           if(schedSec) { schedSec.classList.toggle('hidden', !isClassRoute); schedSec.classList.toggle('flex', isClassRoute); }
           if(scheduleEmptyState) {
               scheduleEmptyState.textContent = st('No class is enrolled yet. Please contact your teacher to be added to a class timetable.', 'Bạn chưa tham gia lớp nào. Vui lòng liên hệ giáo viên để được thêm vào thời khóa biểu lớp.');
@@ -1215,7 +1231,7 @@
       let item;
       if (role === 'teacher') {
         item = routeParts[1] === 'bank'
-          ? (routeParts[2] === 'classes' ? 'teacher-classes' : 'teacher-bank')
+          ? (routeParts[2] === 'classes' ? 'teacher-classes' : routeParts[2] === 'exercises' ? 'teacher-exercises' : 'teacher-bank')
           : `teacher-${routeParts[1]}`;
       } else {
         const section = ['history', 'peer-review', 'review'].includes(routeParts[1])
@@ -1279,7 +1295,6 @@
         if (route.section !== 'flashcards') document.getElementById('student-fc-panel')?.classList.add('hidden');
         if (route.section !== 'leaderboard') document.getElementById('test-leaderboard-modal')?.classList.add('hidden');
         if (route.section !== 'game') {
-          document.getElementById('game-roadmap-panel')?.classList.add('hidden');
           document.getElementById('game-quest-panel')?.classList.add('hidden');
         }
         document.getElementById('chat-panel')?.classList.add('hidden');
@@ -1364,7 +1379,7 @@
                 sessionStorage.setItem('lms_dash_view', route.detail);
               }
               toggleEditorTab(tab);
-              if (tab === 'bank') window.toggleDashboardView(['tests', 'classes'].includes(route.detail) ? route.detail : 'tests');
+              if (tab === 'bank') window.toggleDashboardView(['tests', 'classes', 'exercises'].includes(route.detail) ? route.detail : 'tests');
             }
             lastAppliedAppRoute = route;
             routerReady = true;
@@ -1396,12 +1411,14 @@
         if (route.section === 'timetable' || route.section === 'class') {
           if (typeof window.renderStudentDashboard === 'function') window.renderStudentDashboard();
           requestAnimationFrame(() => document.getElementById('student-schedule-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-        } else if (route.section === 'dashboard' || !['class', 'test-bank', 'study-tools', 'history', 'flashcards', 'peer-review', 'leaderboard', 'review', 'timetable', 'game'].includes(route.section)) {
+        } else if (route.section === 'dashboard' || !['class', 'test-bank', 'question-bank', 'study-tools', 'history', 'flashcards', 'peer-review', 'leaderboard', 'review', 'timetable', 'game'].includes(route.section)) {
           route = { role: 'student', section: 'dashboard' };
           if (typeof window.renderStudentDashboard === 'function') window.renderStudentDashboard();
         } else if (route.section === 'study-tools') {
           if (typeof window.renderStudentDashboard === 'function') window.renderStudentDashboard();
         } else if (route.section === 'test-bank') {
+          if (typeof window.renderStudentDashboard === 'function') window.renderStudentDashboard();
+        } else if (route.section === 'question-bank') {
           if (typeof window.renderStudentDashboard === 'function') window.renderStudentDashboard();
         } else if (route.section === 'history') {
           window.openStudentHistory();
@@ -1420,7 +1437,8 @@
           }
         } else if (route.section === 'game') {
           if (typeof window.renderStudentDashboard === 'function') window.renderStudentDashboard();
-          if (typeof window.openGameRoadmap === 'function') window.openGameRoadmap();
+          if (route.detail && typeof window.openGameQuestById === 'function') window.openGameQuestById(route.detail);
+          else if (typeof window.openGameRoadmap === 'function') window.openGameRoadmap();
         } else if (route.section === 'leaderboard') {
           window.showLeaderboardModal();
         } else if (route.section === 'review') {
@@ -1462,8 +1480,6 @@
         document.getElementById('student-fc-panel')?.classList.add('hidden');
       } else if (route.section === 'history') {
         document.getElementById('student-history-modal')?.classList.add('hidden');
-      } else if (route.section === 'game') {
-        document.getElementById('game-roadmap-panel')?.classList.add('hidden');
       } else if (route.section === 'leaderboard') {
         document.getElementById('custom-modal')?.classList.add('hidden');
         document.getElementById('test-leaderboard-modal')?.classList.add('hidden');
