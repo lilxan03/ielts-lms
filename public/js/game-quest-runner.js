@@ -126,6 +126,7 @@
         const syl = S.quest && S.quest.syllabus;
         if (!syl) return '';
         const plan = syl.lesson_plan || {};
+        const books = syl.textbook_materials || {};
         const phases = (plan.phases || []).map(phase => `
             <li class="flex gap-2"><span class="font-black text-indigo-700">${esc(phase.minutes)}′</span><span><strong>${esc(phase.phase)}:</strong> ${esc(phase.activity)}</span></li>`).join('');
         const assessmentLabel = plan.requires_teacher_review ? 'Bắt buộc giáo viên duyệt trước khi hoàn thành Quest.' : 'Tự/đồng đánh giá cho bài luyện; không quy đổi thành band IELTS.';
@@ -135,6 +136,7 @@
             ${syl.learning_outcome ? `<p><strong class="text-emerald-800">🎯 Mục tiêu đầu ra:</strong> ${esc(syl.learning_outcome)}</p>` : ''}
             ${plan.success_criteria ? `<details class="pt-1"><summary class="cursor-pointer font-black text-indigo-800">Giáo án ${esc(plan.duration_minutes || syl.duration_minutes || 90)} phút · tiêu chí, minh chứng & bài tập</summary>
                 <ol class="mt-2 space-y-1">${phases}</ol>
+                ${books.primary ? `<p><strong>Sách trục chính:</strong> ${esc(books.primary)} · <strong>Bổ trợ:</strong> ${esc(books.supplementary || '—')}</p><p>${esc(books.guidance || '')} Chọn Unit theo kỹ năng/chủ điểm; đối chiếu đúng ấn bản, không gán số trang khi chưa xác nhận.</p>` : ''}
                 <p><strong>Hình thức đánh giá:</strong> ${esc(assessmentLabel)}</p>
                 <p class="mt-2"><strong>Tiêu chí đạt:</strong> ${esc(plan.success_criteria)}</p>
                 <p><strong>Minh chứng:</strong> ${esc(plan.evidence)}</p>

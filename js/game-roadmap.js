@@ -362,6 +362,7 @@
             const tags = (quest.question_type_tags || []).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
             const prog = cache.progress[quest.id];
             const plan = syl.lesson_plan || {};
+            const books = syl.textbook_materials || {};
             const phases = (plan.phases || []).map(phase => `<li>${esc(phase.minutes)}′ · <strong>${esc(phase.phase)}:</strong> ${esc(phase.activity)}</li>`).join('');
             const reqPct = Math.round(((quest.bank_requirement && quest.bank_requirement.min_accuracy) || (quest.unlock_condition && quest.unlock_condition.min_accuracy) || 0.6) * 100);
             const bankStatus = prog && prog.bank_attempts
@@ -380,6 +381,7 @@
                     ${syl.source_label ? `<p class="mt-2 text-[11px] font-bold text-amber-800">${esc(syl.source_label)}</p>` : ''}
                     ${plan.success_criteria ? `<details class="mt-2 text-xs"><summary class="cursor-pointer font-black text-indigo-700">Giáo án ${esc(plan.duration_minutes || 90)} phút · minh chứng · bài tập</summary>
                         <ol class="mt-1 space-y-1">${phases}</ol>
+                        ${books.primary ? `<p><strong>Sách trục chính:</strong> ${esc(books.primary)} · <strong>Bổ trợ:</strong> ${esc(books.supplementary || '—')}</p><p>${esc(books.guidance || '')} Chọn Unit theo kỹ năng/chủ điểm; đối chiếu đúng ấn bản, không gán số trang khi chưa xác nhận.</p>` : ''}
                         <p><strong>Hình thức đánh giá:</strong> ${esc(plan.requires_teacher_review ? 'Bắt buộc giáo viên duyệt trước khi hoàn thành Quest.' : 'Tự/đồng đánh giá cho bài luyện; không quy đổi thành band IELTS.')}</p>
                         <p class="mt-1"><strong>Tiêu chí đạt:</strong> ${esc(plan.success_criteria)}</p>
                         <p><strong>Minh chứng:</strong> ${esc(plan.evidence)}</p>

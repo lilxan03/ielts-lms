@@ -10,6 +10,11 @@
         ratioText: 'Tỷ trọng: 70% Reading & Listening • 30% Writing & Speaking • Combat chủ đề với từ vựng vừa loot',
         rlPct: 70,
         wsPct: 30,
+        materials: {
+          primary: 'Complete IELTS Bands 4–5',
+          supplementary: 'Mindset for IELTS Level 1',
+          guidance: 'Dùng Complete IELTS làm trục bài học; chọn bài Mindset để củng cố đúng kỹ năng hoặc chủ điểm đang học. Không cần chạy tuần tự cả hai sách.'
+        },
         months: [
           {
             month: 1,
@@ -98,6 +103,11 @@
         ratioText: 'Tỷ trọng: 65% Writing (3D Map/Process/Charts + 4 dạng Task 2) & Speaking Part 2–3 • 35% Reading & Listening dạng bẫy khó',
         rlPct: 35,
         wsPct: 65,
+        materials: {
+          primary: 'Mindset for IELTS Level 2',
+          supplementary: 'Complete IELTS Bands 5–6.5',
+          guidance: 'Dùng Mindset làm trục bài học; lấy bài Complete IELTS để bổ sung dạng bài hoặc cách luyện đúng điểm yếu. Không cần chạy tuần tự cả hai sách.'
+        },
         months: [
           {
             month: 1,
@@ -176,6 +186,11 @@
         ratioText: 'Tỷ trọng: 75% Writing & Speaking Band 7.0–7.5+ (Tư duy phản biện, Nominalization, Rewrite 1-1) • 25% R/L Band 8.0+ & Full Mock',
         rlPct: 25,
         wsPct: 75,
+        materials: {
+          primary: 'Mindset for IELTS Level 3',
+          supplementary: 'Complete IELTS Bands 6.5–7.5',
+          guidance: 'Dùng Mindset làm trục bài học; chọn bài Complete IELTS để phân tích đề và luyện có mục tiêu. Bổ sung nhiệm vụ nâng cao khi bài sách chưa đủ chiều sâu.'
+        },
         months: [
           {
             month: 1,

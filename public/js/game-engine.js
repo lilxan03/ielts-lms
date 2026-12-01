@@ -2026,6 +2026,7 @@
                             session_detail: s.detail,
                             lesson_content: [fluencyWarmup, s.detail, ...(s.speaking_part3_questions || [])].filter(Boolean).join(' '),
                             learning_outcome: learningOutcome,
+                            textbook_materials: course.materials || null,
                             lesson_plan: lessonPlan
                         },
                         bank_requirement: { skill: info.skill, question_types: info.tags, min_accuracy: minAcc },

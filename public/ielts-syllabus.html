@@ -201,6 +201,8 @@
     .summary-eyebrow { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: #2563eb; }
     .summary-title { margin-top: 4px; font-size: 22px; font-weight: 900; color: #0f172a; }
     .summary-ratio { margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .materials-guide { margin-top: 14px; padding: 12px 14px; border: 1px solid #c7d2fe; border-radius: 12px; background: #eef2ff; color: #312e81; font-size: 12px; }
+    .materials-guide p + p { margin-top: 4px; }
     .ratio-wrap { margin-top: 12px; max-width: 480px; }
     .ratio-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; margin-bottom: 6px; }
     .ratio-labels .rl { color: #1d4ed8; }
@@ -435,6 +437,11 @@
         "ratioText": "Tỷ trọng: 70% Reading & Listening • 30% Writing & Speaking • Combat chủ đề với từ vựng vừa loot",
         "rlPct": 70,
         "wsPct": 30,
+        "materials": {
+          "primary": "Complete IELTS Bands 4–5",
+          "supplementary": "Mindset for IELTS Level 1",
+          "guidance": "Dùng Complete IELTS làm trục bài học; chọn bài Mindset để củng cố đúng kỹ năng hoặc chủ điểm đang học. Không cần chạy tuần tự cả hai sách."
+        },
         "months": [
                 {
                         "month": 1,
@@ -753,6 +760,11 @@
         ratioText: 'Tỷ trọng: 65% Writing (3D Map/Process/Charts + 4 dạng Task 2) & Speaking Part 2–3 • 35% Reading & Listening dạng bẫy khó',
         rlPct: 35,
         wsPct: 65,
+        materials: {
+          primary: 'Mindset for IELTS Level 2',
+          supplementary: 'Complete IELTS Bands 5–6.5',
+          guidance: 'Dùng Mindset làm trục bài học; lấy bài Complete IELTS để bổ sung dạng bài hoặc cách luyện đúng điểm yếu. Không cần chạy tuần tự cả hai sách.'
+        },
         months: [
           {
             month: 1,
@@ -819,6 +831,11 @@
         ratioText: 'Tỷ trọng: 75% Writing & Speaking Band 7.0–7.5+ (Tư duy phản biện, Nominalization, Rewrite 1-1) • 25% R/L Band 8.0+ & Full Mock',
         rlPct: 25,
         wsPct: 75,
+        materials: {
+          primary: 'Mindset for IELTS Level 3',
+          supplementary: 'Complete IELTS Bands 6.5–7.5',
+          guidance: 'Dùng Mindset làm trục bài học; chọn bài Complete IELTS để phân tích đề và luyện có mục tiêu. Bổ sung nhiệm vụ nâng cao khi bài sách chưa đủ chiều sâu.'
+        },
         months: [
           {
             month: 1,
@@ -925,6 +942,11 @@
           <div class="summary-eyebrow">${course.badge}</div>
           <h2 class="summary-title">${course.title}</h2>
           <p class="summary-ratio">${course.ratioText}</p>
+          ${course.materials ? `<div class="materials-guide">
+            <p><strong>Sách trục chính:</strong> ${course.materials.primary}</p>
+            <p><strong>Sách bổ trợ:</strong> ${course.materials.supplementary}</p>
+            <p>${course.materials.guidance} Chọn Unit theo kỹ năng/chủ điểm của buổi và đối chiếu đúng ấn bản đang dùng; không gán số trang khi chưa xác nhận edition.</p>
+          </div>` : ''}
           <div class="ratio-wrap">
             <div class="ratio-labels">
               <span class="rl">📘🎧 Reading &amp; Listening: ${course.rlPct}%</span>

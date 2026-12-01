@@ -366,6 +366,11 @@ test('buildCurriculumFromSyllabus converts landing-page SYLLABUS_DATA (foundatio
 test('all 108 curriculum sessions expose measurable lesson plans, evidence, feedback and independent work', () => {
     const syllabus = require('../js/syllabus-data.js');
     const cur = G.buildCurriculumFromSyllabus(syllabus);
+    const expectedBooks = {
+        foundation: { primary: 'Complete IELTS Bands 4–5', supplementary: 'Mindset for IELTS Level 1' },
+        intensive: { primary: 'Mindset for IELTS Level 2', supplementary: 'Complete IELTS Bands 5–6.5' },
+        mastery: { primary: 'Mindset for IELTS Level 3', supplementary: 'Complete IELTS Bands 6.5–7.5' }
+    };
     cur.quests.forEach(quest => {
         const plan = quest.syllabus.lesson_plan;
         assert.ok(plan, quest.id);
@@ -379,6 +384,10 @@ test('all 108 curriculum sessions expose measurable lesson plans, evidence, feed
         assert.ok(quest.syllabus.learning_outcome, quest.id);
         assert.equal(quest.syllabus.source_type, 'lms_generated_practice', quest.id);
         assert.match(quest.syllabus.source_label, /không phải đề Cambridge/i, quest.id);
+        const books = expectedBooks[quest.syllabus.course_key];
+        assert.equal(quest.syllabus.textbook_materials.primary, books.primary, quest.id);
+        assert.equal(quest.syllabus.textbook_materials.supplementary, books.supplementary, quest.id);
+        assert.ok(quest.syllabus.textbook_materials.guidance, quest.id);
         assert.equal(G.questRequiresHumanAssessment(quest), quest.is_boss_fight || (['writing', 'speaking'].includes(quest.stages.COMBAT.skill) && plan.requires_teacher_review), quest.id);
         if (!['writing', 'speaking'].includes(quest.stages.COMBAT.skill)) {
             assert.match(plan.success_criteria, new RegExp(`${Math.round(quest.bank_requirement.min_accuracy * 100)}%`), quest.id);
