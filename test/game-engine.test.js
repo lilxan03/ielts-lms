@@ -812,7 +812,7 @@ test('book-aligned syllabus marks core unit quests aligned and gap quests supple
 
     const b2Causes = cur.quests.find(q => q.id === 'intensive_m2_b22');
     assert.equal(b2Causes.syllabus.textbook_session.alignment_status, 'supplementary');
-    assert.match(b2Causes.syllabus.textbook_session.recommended_material, /Improve Your Skills|Collins Writing/i);
+    assert.match(b2Causes.syllabus.textbook_session.recommended_material, /Improve Your IELTS Writing Skills/i);
 
     const c1Inversion = cur.quests.find(q => q.id === 'mastery_m2_b13');
     assert.equal(c1Inversion.syllabus.textbook_session.alignment_status, 'supplementary');

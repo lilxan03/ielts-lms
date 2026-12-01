@@ -1725,19 +1725,22 @@
         const focus = `${session.focus || ''} ${session.topic || ''} ${session.detail || ''}`.toLowerCase();
         if (/syntax|inversion|participle|grammar|sentence|clause|chunking|hedging|nominalization|nominalisation/.test(focus)) {
             return courseKey === 'mastery'
-                ? 'Advanced Grammar in Use (Martin Hewings) / Destination C1 & C2 — bổ trợ Inversion, Participle Clauses & Grammar C1 chưa hệ thống hóa trong Mindset 3.'
-                : 'Grammar for IELTS (Cambridge) & English Grammar in Use (Raymond Murphy) — bổ trợ Syntax Chunking & cấu trúc câu chưa có trong Complete IELTS.';
+                ? 'Advanced Grammar in Use (Units 69, 98–100: Participle, it/what-clauses, Inversion) & Cambridge Grammar for IELTS (Unit 21 tr. 184–190, Unit 25 tr. 216–222) + Destination C1 & C2.'
+                : 'Cambridge Grammar for IELTS (Unit 12 tr. 98–106: Noun/Participle phrases; Unit 20 tr. 173–180: Relative clauses; Unit 23 tr. 198–206: Linking ideas) & English Grammar in Use.';
         }
-        if (/3d map|before & after|mixed charts|map/i.test(focus) && /ngoài sách|task 1|map|mixed/i.test(focus)) {
+        if (/mixed charts/i.test(focus)) {
+            return 'IELTS Advantage: Writing Skills (Unit 8 · tr. 91–102: Dealing with more than one graph) & Collins Writing for IELTS (Unit 7 · tr. 56–63: Working with two visual prompts).';
+        }
+        if (/3d map|before & after|map/i.test(focus) && /ngoài sách|task 1|map/i.test(focus)) {
             return courseKey === 'mastery'
-                ? 'Academic Writing Practice for IELTS (Sam McCarter) — bổ trợ 3D Map nhiều chi tiết & Process đa nhánh.'
-                : 'IELTS Advantage: Writing Skills & Collins Writing for IELTS — bổ trợ Task 1 Map & Mixed Charts (không có trong Complete IELTS 5–6.5).';
+                ? 'Academic Writing Practice for IELTS (Sam McCarter — Complex Maps & Processes) & IELTS Advantage: Writing Skills (Unit 9 · tr. 103–114).'
+                : 'IELTS Advantage: Writing Skills (Unit 9 · tr. 103–114: Processes & Maps) & Improve Your IELTS Writing Skills (Unit 5 · tr. 38–45: Describing changes & locations).';
         }
         if (/causes|solutions|two-part/i.test(focus) && /ngoài sách|bổ trợ/i.test(focus)) {
-            return 'Improve Your Skills: Writing for IELTS 4.5–6.0 / Collins Writing for IELTS — bổ trợ dạng Causes–Problems–Solutions chưa có Unit riêng trong sách.';
+            return 'IELTS Advantage: Writing Skills (Unit 2: Problem & solution essays) & Improve Your IELTS Writing Skills (Unit 1 · tr. 6–13: Expressing solutions & Linking phrases).';
         }
         if (/pronunciation|intonation|stress|connected speech|linking sound|nối âm/.test(focus)) {
-            return 'English Pronunciation in Use (Intermediate/Advanced) — bổ trợ trọng âm, ngữ điệu và nối âm.';
+            return 'English Pronunciation in Use (Intermediate · Units 38–40 tr. 84–89: Joining words; Unit 43 tr. 94: Grouping words; Units 54–58 tr. 116–124: Intonation).';
         }
         if (/mock|boss|full test|clinic|remediation|exam stamina|timed|bấm giờ|speed|sprint/.test(focus)) {
             const range = courseKey === 'foundation' ? 'Cambridge IELTS 14–16 (trong Test Bank)'
@@ -1745,9 +1748,9 @@
             return `${range} — bổ trợ đề thi thật bấm giờ & sửa lỗi; không thay thế Unit của sách trục chính.`;
         }
         if (/collocation|vocabulary|lexical|từ vựng/.test(focus)) {
-            return 'English Collocations in Use (Intermediate/Advanced) — bổ trợ collocations theo chủ điểm.';
+            return 'Destination C1 & C2 / English Vocabulary in Use — bổ trợ collocations & từ vựng học thuật theo chủ điểm.';
         }
-        return 'Cambridge IELTS 14–18 & English Vocabulary in Use — bổ trợ luyện đề & từ vựng mở rộng ngoài phạm vi sách trục chính.';
+        return 'Cambridge IELTS 14–18 & IELTS Advantage: Writing Skills — bổ trợ luyện đề & kỹ năng ngoài phạm vi sách trục chính.';
     }
 
     function buildTextbookAssignment(courseKey, session, info) {
