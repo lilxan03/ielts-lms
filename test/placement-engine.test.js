@@ -15,7 +15,7 @@ test('PLACEMENT_ITEMS covers B1/B2/C1 across all 4 diagnostic domains with valid
   });
 });
 
-test('Adaptive CAT routes consistent high-accuracy learner to C1 Mastery and unlocks mastery_m1', () => {
+test('Adaptive screener recommends C1 for a high-accuracy learner without claiming a band or unlocking a tier', () => {
   let session = PE.createPlacementSession();
   while (!session.completed) {
     const item = PE.selectNextItem(session);
@@ -25,15 +25,18 @@ test('Adaptive CAT routes consistent high-accuracy learner to C1 Mastery and unl
   const result = PE.computePlacementResult(session);
   assert.equal(result.cefr, 'C1');
   assert.equal(result.courseKey, 'mastery');
-  assert.deepEqual(result.unlockedTiers, ['mastery_m1']);
+  assert.equal(result.band, undefined);
+  assert.equal(result.unlockedTiers, undefined);
+  assert.equal(result.masteredSkills, undefined);
   assert.ok(result.total >= 8 && result.total <= 12);
   assert.ok(result.theta >= 6.65);
+  assert.match(result.scopeNote, /không phải IELTS Band/i);
   PE.DOMAINS.forEach(d => {
     assert.ok(result.domainStats[d].total >= 1, `domain ${d} must be sampled`);
   });
 });
 
-test('Adaptive CAT routes consistent low-accuracy learner to B1 Foundation', () => {
+test('Adaptive screener recommends B1 Foundation for a consistent low-score learner', () => {
   let session = PE.createPlacementSession();
   while (!session.completed) {
     const item = PE.selectNextItem(session);
@@ -44,11 +47,11 @@ test('Adaptive CAT routes consistent low-accuracy learner to B1 Foundation', () 
   const result = PE.computePlacementResult(session);
   assert.equal(result.cefr, 'B1');
   assert.equal(result.courseKey, 'foundation');
-  assert.deepEqual(result.unlockedTiers, []);
+  assert.equal(result.band, undefined);
   assert.ok(result.theta < 5.35);
 });
 
-test('Adaptive CAT routes alternating mid-level learner to B2 Intensive with intensive_m1 bypass', () => {
+test('Adaptive screener recommends B2 Intensive for a mid-range learner without a placement bypass', () => {
   let session = PE.createPlacementSession();
   let step = 0;
   while (!session.completed) {
@@ -62,6 +65,6 @@ test('Adaptive CAT routes alternating mid-level learner to B2 Intensive with int
   const result = PE.computePlacementResult(session);
   assert.equal(result.cefr, 'B2');
   assert.equal(result.courseKey, 'intensive');
-  assert.deepEqual(result.unlockedTiers, ['intensive_m1']);
+  assert.equal(result.band, undefined);
   assert.ok(result.theta >= 5.35 && result.theta < 6.65);
 });

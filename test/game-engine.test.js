@@ -150,11 +150,26 @@ test('nextQuestProgress: stages advance, best accuracy kept, boss waits for appr
     assert.equal(boss1.is_boss_fight, true);
 });
 
-test('completing Quest 1 via runner events unlocks Quest 2 on the roadmap', () => {
+test('a submitted Writing output stays in progress until a teacher approves it', () => {
     let p = G.nextQuestProgress(null, { type: 'briefing', accuracy: 0.8, loot: [] });
-    p = G.nextQuestProgress(G.nextQuestProgress(p, { type: 'crafting' }), { type: 'combat', isBoss: false });
+    p = G.nextQuestProgress(G.nextQuestProgress(p, { type: 'crafting' }), { type: 'combat', isBoss: false, requiresApproval: true });
     const road = G.computeRoadmap(tiers, quests, { [q1.id]: p });
-    assert.equal(road[0].quests[1].state, 'unlocked');
+    assert.equal(p.status, 'in_progress');
+    assert.equal(road[0].quests[1].state, 'locked');
+});
+
+test('Writing and Speaking outputs require product evidence; only designated reviews require teacher approval', () => {
+    assert.equal(G.questRequiresHumanAssessment(q1), true);
+    assert.equal(G.questRequiresHumanAssessment({ is_boss_fight: false, stages: { COMBAT: { skill: 'speaking' } } }), true);
+    assert.equal(G.questRequiresHumanAssessment({ is_boss_fight: false, stages: { COMBAT: { skill: 'reading' } } }), false);
+    const formativeWriting = { is_boss_fight: false, stages: { COMBAT: { skill: 'writing' } }, syllabus: { lesson_plan: { requires_teacher_review: false } } };
+    assert.equal(G.questRequiresOutputEvidence(formativeWriting), true);
+    assert.equal(G.questRequiresHumanAssessment(formativeWriting), false);
+    const submitted = G.nextQuestProgress(null, { type: 'combat', isBoss: false, requiresApproval: false });
+    assert.equal(submitted.status, 'completed');
+    assert.equal(submitted.combat_submitted, true);
+    const waiting = G.nextQuestProgress(null, { type: 'combat', isBoss: false, requiresApproval: true });
+    assert.equal(waiting.status, 'in_progress');
 });
 
 // ---------- Phase 4: Game Master & Revive helpers ----------
@@ -169,6 +184,21 @@ test('applyTeacherDecision handles approve and revive transitions', () => {
     assert.equal(approved.status, 'completed');
     assert.equal(approved.band, 6.5);
     assert.equal(approved.teacher_feedback, 'Tốt!');
+});
+
+test('Writing/Speaking approvals require all four valid rubric scores and store the computed band', () => {
+    const writing = { uid: 'u1', quest_id: 'writing-1', status: 'submitted' };
+    assert.throws(() => G.applyTeacherDecision(writing, { action: 'approve', skill: 'writing', rubric: {} }), /đủ 4 tiêu chí/i);
+    const approved = G.applyTeacherDecision(writing, {
+        action: 'approve',
+        skill: 'writing',
+        rubric: { task_response: '6.5', coherence_cohesion: '6', lexical_resource: '7', grammatical_range_accuracy: '6' }
+    }, 1234);
+    assert.equal(approved.status, 'completed');
+    assert.equal(approved.teacher_approved, true);
+    assert.equal(approved.band, 6.5);
+    assert.equal(G.rubricAverage('speaking', { fluency_coherence: 7, lexical_resource: 7, grammatical_range_accuracy: 6.5, pronunciation: 6.5 }), 7);
+    assert.equal(G.rubricAverage('speaking', { fluency_coherence: 7, lexical_resource: 7, grammatical_range_accuracy: 10, pronunciation: 6.5 }), null);
 });
 
 test('buildReviveResubmission increments attempt_number and preserves immutable fields', () => {
@@ -224,17 +254,32 @@ test('matchBankTestsForQuest matches real TEST_BANK parts by question type and e
     assert.equal(suggested[0].part_index, 0);
     assert.deepEqual(suggested[0].matched_types, ['tfng']);
 
-    // Student completes Cam 16 Test 2 Reading with 2/2 on T/F/NG -> auto-completes Level 1!
+    // Strong Reading practice records bank evidence, but does not certify the Quest's Writing output.
     const subs = [{ testId: 'cam16_t2', answers: { 1: 'TRUE', 2: 'FALSE', 3: 'i' }, score: '2/3' }];
     const ev = G.evaluateBankProgressForQuest(q1, bank, subs);
     assert.equal(ev.best_accuracy, 1);
     assert.equal(ev.passed, true);
 
     const merged = G.mergeBankSubmissionsIntoProgress(quests, bank, subs, {});
-    assert.equal(merged[q1.id].status, 'completed');
+    assert.equal(merged[q1.id].status, 'in_progress');
     assert.equal(merged[q1.id].bank_passed, true);
     const road = G.computeRoadmap(tiers, quests, merged);
-    assert.equal(road[0].quests[1].state, 'unlocked');
+    assert.equal(road[0].quests[1].state, 'locked');
+
+    const formativeWriting = {
+        ...q1,
+        syllabus: { lesson_plan: { requires_teacher_review: false } }
+    };
+    const bankOnlyWriting = G.mergeBankSubmissionsIntoProgress([formativeWriting], bank, subs, {});
+    assert.equal(bankOnlyWriting[formativeWriting.id].status, 'in_progress');
+    const submittedWriting = G.mergeBankSubmissionsIntoProgress([formativeWriting], bank, subs, {
+        [formativeWriting.id]: { status: 'completed', combat_submitted: true }
+    });
+    assert.equal(submittedWriting[formativeWriting.id].status, 'completed');
+
+    const readingQuest = { ...q1, is_boss_fight: false, stages: { ...q1.stages, COMBAT: { ...q1.stages.COMBAT, skill: 'reading' } } };
+    const readingProgress = G.mergeBankSubmissionsIntoProgress([readingQuest], bank, subs, {});
+    assert.equal(readingProgress[readingQuest.id].status, 'completed');
 });
 
 test('matchBankTestsForQuest distributes equally relevant tests across roadmap quests', () => {
@@ -316,6 +361,57 @@ test('buildCurriculumFromSyllabus converts landing-page SYLLABUS_DATA (foundatio
     assert.ok(b7.question_type_tags.includes('tfng'));
     const b12 = cur.quests.find(q => q.id === 'foundation_m1_b12');
     assert.equal(b12.is_boss_fight, true);
+});
+
+test('all 108 curriculum sessions expose measurable lesson plans, evidence, feedback and independent work', () => {
+    const syllabus = require('../js/syllabus-data.js');
+    const cur = G.buildCurriculumFromSyllabus(syllabus);
+    cur.quests.forEach(quest => {
+        const plan = quest.syllabus.lesson_plan;
+        assert.ok(plan, quest.id);
+        assert.equal(plan.duration_minutes, 90, quest.id);
+        assert.equal(plan.phases.reduce((sum, phase) => sum + phase.minutes, 0), 90, quest.id);
+        assert.ok(plan.success_criteria, quest.id);
+        assert.ok(plan.evidence, quest.id);
+        assert.ok(plan.feedback, quest.id);
+        assert.ok(plan.homework, quest.id);
+        assert.equal(typeof plan.requires_teacher_review, 'boolean', quest.id);
+        assert.ok(quest.syllabus.learning_outcome, quest.id);
+        assert.equal(quest.syllabus.source_type, 'lms_generated_practice', quest.id);
+        assert.match(quest.syllabus.source_label, /không phải đề Cambridge/i, quest.id);
+        assert.equal(G.questRequiresHumanAssessment(quest), quest.is_boss_fight || (['writing', 'speaking'].includes(quest.stages.COMBAT.skill) && plan.requires_teacher_review), quest.id);
+        if (!['writing', 'speaking'].includes(quest.stages.COMBAT.skill)) {
+            assert.match(plan.success_criteria, new RegExp(`${Math.round(quest.bank_requirement.min_accuracy * 100)}%`), quest.id);
+        } else if (!plan.requires_teacher_review) {
+            assert.match(plan.success_criteria, /tự\/đồng đánh giá/i, quest.id);
+            assert.match(plan.success_criteria, /không tạo band IELTS/i, quest.id);
+        }
+    });
+});
+
+test('skill evidence report keeps four skills separate and only reports teacher-reviewed Writing/Speaking rubrics', () => {
+    const tests = [
+        { id: 'r1', title: 'Cambridge Reading', module: 'reading' },
+        { id: 'l1', title: 'Cambridge Listening', module: 'listening' },
+        { id: 'w1', title: 'Writing Task 2', module: 'writing' },
+        { id: 's1', title: 'Speaking Mock', module: 'speaking' }
+    ];
+    const bankSubs = [
+        { id: 1, testId: 'r1', score: '15/20 (Band 6.5)', date: '2025-01-01' },
+        { id: 2, testId: 'l1', score: '6.0', date: '2025-01-02' },
+        { id: 3, testId: 'w1', score: 'Pending Grade', teacherFeedback: { q1: JSON.stringify({ tr: '6', cc: '6.5', lr: '6', gra: '5.5' }) } },
+        { id: 4, testId: 's1', score: 'Graded ✓', teacherFeedback: { q1: JSON.stringify({ fluency_coherence: '6', lexical_resource: '6.5', grammar: '6', pronunciation: '5.5' }) } }
+    ];
+    const report = G.buildSkillEvidenceReport(tests, bankSubs, [], []);
+    assert.deepEqual(report.map(item => item.skill), ['reading', 'listening', 'writing', 'speaking']);
+    assert.equal(report[0].band, 6.5);
+    assert.equal(report[0].kind, 'estimated_band');
+    assert.equal(report[1].band, 6);
+    assert.equal(report[2].kind, 'teacher_rubric');
+    assert.equal(report[2].band, 6);
+    assert.equal(report[3].kind, 'teacher_rubric');
+    assert.equal(report[3].band, 6);
+    assert.equal(G.buildSkillEvidenceReport([], [], [], [])[2].missing, true);
 });
 
 test('all 36 B1 sessions have real Briefing/Crafting/Combat stage content', () => {

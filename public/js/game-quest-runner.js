@@ -125,10 +125,39 @@
     function syllabusBannerHtml() {
         const syl = S.quest && S.quest.syllabus;
         if (!syl) return '';
+        const plan = syl.lesson_plan || {};
+        const phases = (plan.phases || []).map(phase => `
+            <li class="flex gap-2"><span class="font-black text-indigo-700">${esc(phase.minutes)}′</span><span><strong>${esc(phase.phase)}:</strong> ${esc(phase.activity)}</span></li>`).join('');
+        const assessmentLabel = plan.requires_teacher_review ? 'Bắt buộc giáo viên duyệt trước khi hoàn thành Quest.' : 'Tự/đồng đánh giá cho bài luyện; không quy đổi thành band IELTS.';
         return `<div class="mb-4 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 space-y-1">
             <p><strong class="text-indigo-800">${esc(syl.session_label || 'Nội dung buổi học')}</strong></p>
+            ${syl.source_label ? `<p class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900"><strong>Nguồn học liệu:</strong> ${esc(syl.source_label)}</p>` : ''}
             ${syl.learning_outcome ? `<p><strong class="text-emerald-800">🎯 Mục tiêu đầu ra:</strong> ${esc(syl.learning_outcome)}</p>` : ''}
+            ${plan.success_criteria ? `<details class="pt-1"><summary class="cursor-pointer font-black text-indigo-800">Giáo án ${esc(plan.duration_minutes || syl.duration_minutes || 90)} phút · tiêu chí, minh chứng & bài tập</summary>
+                <ol class="mt-2 space-y-1">${phases}</ol>
+                <p><strong>Hình thức đánh giá:</strong> ${esc(assessmentLabel)}</p>
+                <p class="mt-2"><strong>Tiêu chí đạt:</strong> ${esc(plan.success_criteria)}</p>
+                <p><strong>Minh chứng:</strong> ${esc(plan.evidence)}</p>
+                <p><strong>Feedback:</strong> ${esc(plan.feedback)}</p>
+                <p><strong>Bài tập sau buổi:</strong> ${esc(plan.homework)}</p>
+            </details>` : ''}
         </div>`;
+    }
+
+    function briefingAnswerReviewHtml(questions, answers) {
+        return (questions || []).map(question => {
+            const options = Array.isArray(question.options) ? question.options : null;
+            const format = answer => {
+                if (answer == null || answer === '') return '—';
+                const option = options && options.find(item => String(typeof item === 'string' ? item : item.id) === String(answer));
+                return option && typeof option === 'object' ? `${option.id}. ${option.text}` : String(answer);
+            };
+            const normalize = value => String(value == null ? '' : value).trim().toLowerCase().replace(/\s+/g, ' ');
+            const correct = normalize(answers[question.id]) === normalize(question.answer);
+            return `<li class="py-2 border-b border-emerald-200 last:border-0"><strong>Câu ${esc(question.id)} · ${correct ? 'Đúng' : 'Cần xem lại'}</strong>
+                <p>Bạn chọn: ${esc(format(answers[question.id]))} · Đáp án: <strong>${esc(format(question.answer))}</strong></p>
+                ${question.explanation ? `<p class="text-emerald-800">${esc(question.explanation)}</p>` : ''}</li>`;
+        }).join('');
     }
 
     // ---------- Stage renderers ----------
@@ -338,6 +367,7 @@
         el('game-briefing-result').innerHTML = `
             <div class="p-4 rounded-xl ${score.accuracy >= 0.6 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-orange-50 border-orange-200 text-orange-900'} border">
                 <p class="font-black">Kết quả: ${score.correct}/${score.total} (${Math.round(score.accuracy * 100)}%) · +${items.length} Loot đã vào Vocab Bank</p>
+                <details class="mt-2"><summary class="cursor-pointer font-black">Đáp án & tự chữa</summary><ol class="mt-2">${briefingAnswerReviewHtml(b.questions, S.answers)}</ol></details>
                 <button id="game-goto-crafting" type="button" class="mt-3 px-4 py-2 rounded-xl bg-indigo-600 text-white font-black text-sm">Tiếp tục → Crafting</button>
             </div>`;
         el('game-briefing-submit').disabled = true;
@@ -364,6 +394,8 @@
         const check = G().checkCombat(text, lootItems(), c);
         if (!check.ok) return setMessage(check.problems_vi.join(' · '), 'error');
         const isRevive = S.submission && S.submission.status === 'revive_requested';
+        const requiresApproval = G().questRequiresHumanAssessment(S.quest);
+        const requiresOutputEvidence = G().questRequiresOutputEvidence(S.quest);
         const now = Date.now();
         try {
             if (isRevive) {
@@ -375,9 +407,9 @@
                 await window.fsSetDoc(submissionRef(), submission);
                 S.submission = submission;
             }
-            const nextProg = G().nextQuestProgress(S.progress, { type: 'combat', isBoss: !!S.quest.is_boss_fight });
+            const nextProg = G().nextQuestProgress(S.progress, { type: 'combat', isBoss: !!S.quest.is_boss_fight, requiresApproval: requiresApproval || isRevive });
             let gemGained = 0;
-            if (!isRevive && !S.progress.gems_awarded && typeof G().getQuestGemReward === 'function') {
+            if (!isRevive && !requiresApproval && !S.progress.gems_awarded && typeof G().getQuestGemReward === 'function') {
                 const reward = G().getQuestGemReward(S.quest, nextProg);
                 gemGained = reward.total;
                 nextProg.gems_awarded = gemGained;
@@ -404,8 +436,10 @@
         render();
         setMessage(isRevive
             ? 'Đã nộp lại bài (Revive)! Chờ Game Master chấm điểm.'
-            : S.quest.is_boss_fight
-                ? `Đã nộp Boss Fight${gemNote}! Chờ Game Master chấm để mở Tier tiếp theo.`
+            : requiresApproval
+                ? `Đã nộp đầu ra ${S.quest.stages.COMBAT.skill}${gemNote}! Chờ giáo viên chấm theo rubric trước khi hoàn thành Quest.`
+                : requiresOutputEvidence
+                    ? `Đã nộp sản phẩm ${S.quest.stages.COMBAT.skill}${gemNote}! Quest hoàn tất; bài luyện này không có band nếu chưa được giáo viên chấm rubric.`
                 : `Quest hoàn thành${gemNote}! Quest tiếp theo đã được mở khoá.`, 'ok');
     }
 
@@ -419,7 +453,16 @@
         (S.progress.loot || []).forEach(text => { const i = candidates.findIndex(c => c.text === text); if (i >= 0) S.loot.add(i); });
         try {
             const snap = await window.fsGetDoc(submissionRef());
-            if (snap.exists()) S.submission = snap.data();
+            if (snap.exists()) {
+                S.submission = snap.data();
+                if (G().questRequiresHumanAssessment(quest) && S.submission.status === 'completed' && S.submission.teacher_approved !== true) {
+                    S.submission = {
+                        ...S.submission,
+                        status: 'revive_requested',
+                        teacher_feedback: 'Bài nộp cũ chưa có minh chứng duyệt theo rubric. Vui lòng kiểm tra và nộp lại để giáo viên đánh giá.'
+                    };
+                }
+            }
         } catch (error) { console.warn('Could not load submission', error); }
         const reached = S.progress.stage_reached || 'BRIEFING';
         S.stage = reached;

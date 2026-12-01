@@ -50,6 +50,7 @@
         rawUsers.forEach(u => byUid.set(u.uid, {
             uid: u.uid,
             user: u.user || u.username || u.uid,
+            gems: Number(u.gems) || 0,
             placement_unlocked_tiers: Array.isArray(u.placement_unlocked_tiers) ? u.placement_unlocked_tiers : [],
             mastered_skills_8plus: Array.isArray(u.mastered_skills_8plus) ? u.mastered_skills_8plus : [],
             name: typeof window.formatUserDisplayName === 'function' ? window.formatUserDisplayName(u) : (u.realName || u.displayName || u.username || u.uid)
@@ -116,6 +117,18 @@
         const cards = list.length ? list.map(sub => {
             const loot = (sub.loot_used || []).map(l => `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">💎 ${esc(l)}</span>`).join(' ');
             const q = gmState.quests.find(x => x.id === sub.quest_id);
+            const skill = String(q && q.stages && q.stages.COMBAT && q.stages.COMBAT.skill || '').toLowerCase();
+            const rubricCriteria = skill === 'writing'
+                ? [['task_response', 'Task Response'], ['coherence_cohesion', 'Coherence & Cohesion'], ['lexical_resource', 'Lexical Resource'], ['grammatical_range_accuracy', 'Grammatical Range & Accuracy']]
+                : skill === 'speaking'
+                    ? [['fluency_coherence', 'Fluency & Coherence'], ['lexical_resource', 'Lexical Resource'], ['grammatical_range_accuracy', 'Grammatical Range & Accuracy'], ['pronunciation', 'Pronunciation']]
+                    : [];
+            const rubricSelect = (key, label) => `<label class="block text-xs font-bold text-slate-600">${label}
+                <select data-gm-rubric="${key}" data-gm-id="${esc(sub.id)}" class="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold">
+                    <option value="">Chưa chấm</option>
+                    ${Array.from({ length: 19 }, (_, index) => 9 - index * 0.5).map(value => `<option value="${value}" ${sub.rubric && Number(sub.rubric[key]) === value ? 'selected' : ''}>Band ${value.toFixed(1)}</option>`).join('')}
+                </select>
+            </label>`;
             return `
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3" data-gm-sub="${esc(sub.id)}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -127,10 +140,11 @@
                 </div>
                 <div class="flex flex-wrap gap-1.5">${loot || '<span class="text-xs text-slate-400">Không có Loot</span>'}</div>
                 <pre class="whitespace-pre-wrap font-sans text-sm text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-4 leading-relaxed">${esc(sub.text)}</pre>
+                ${rubricCriteria.length ? `<div class="grid sm:grid-cols-2 gap-3 p-3 rounded-xl bg-indigo-50 border border-indigo-100">${rubricCriteria.map(([key, label]) => rubricSelect(key, label)).join('')}</div>` : ''}
                 <div class="grid sm:grid-cols-[8rem_1fr] gap-3 pt-1">
-                    <label class="block text-xs font-bold text-slate-600">Band (0–9)
+                    ${rubricCriteria.length ? '' : `<label class="block text-xs font-bold text-slate-600">Band (0–9)
                         <input type="number" step="0.5" min="0" max="9" data-gm-band="${esc(sub.id)}" value="${sub.band != null ? esc(sub.band) : ''}" placeholder="6.5" class="mt-1 w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold">
-                    </label>
+                    </label>`}
                     <label class="block text-xs font-bold text-slate-600">Nhận xét / Gợi ý sửa bài (Revive feedback)
                         <textarea rows="2" data-gm-feedback="${esc(sub.id)}" placeholder="Nhập nhận xét chi tiết hoặc hướng dẫn sửa bài..." class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">${esc(sub.teacher_feedback || '')}</textarea>
                     </label>
@@ -344,24 +358,73 @@
     async function handleGradeAction(subId, action) {
         const sub = gmState.submissions.find(s => s.id === subId);
         if (!sub) return;
-        const bandInput = document.querySelector(`[data-gm-band="${CSS.escape(subId)}"]`);
-        const fbInput = document.querySelector(`[data-gm-feedback="${CSS.escape(subId)}"]`);
-        const updated = G().applyTeacherDecision(sub, {
-            action,
-            band: bandInput ? bandInput.value : null,
-            teacher_feedback: fbInput ? fbInput.value : ''
-        });
         try {
-            await window.fsSetDoc(window.fsDoc(window.db, window.fPath('game_submissions'), subId), updated);
+            const quest = gmState.quests.find(item => item.id === sub.quest_id);
+            const skill = String(quest && quest.stages && quest.stages.COMBAT && quest.stages.COMBAT.skill || '').toLowerCase();
+            const bandInput = document.querySelector(`[data-gm-band="${CSS.escape(subId)}"]`);
+            const fbInput = document.querySelector(`[data-gm-feedback="${CSS.escape(subId)}"]`);
+            const rubric = {};
+            document.querySelectorAll(`[data-gm-rubric][data-gm-id="${CSS.escape(subId)}"]`).forEach(input => {
+                rubric[input.dataset.gmRubric] = input.value;
+            });
+            const updated = G().applyTeacherDecision(sub, {
+                action,
+                skill,
+                rubric,
+                band: bandInput ? bandInput.value : null,
+                teacher_feedback: fbInput ? fbInput.value : ''
+            });
+            const batch = window.fsWriteBatch(window.db);
+            batch.set(window.fsDoc(window.db, window.fPath('game_submissions'), subId), updated);
+            let gemsAwarded = 0;
+            let gemsWarning = '';
+            if (sub.uid && sub.quest_id) {
+                const progressRef = window.fsDoc(window.db, window.fPath('game_quest_progress'), sub.uid, 'quests', sub.quest_id);
+                const progressSnap = await window.fsGetDoc(progressRef);
+                const progress = progressSnap.exists() ? progressSnap.data() : {};
+                if (action === 'approve' && !Number(progress.gems_awarded) && typeof G().getQuestGemReward === 'function') {
+                    const reward = G().getQuestGemReward(quest, progress);
+                    const student = gmState.students.find(item => item.uid === sub.uid);
+                    if (reward.total && student && student.user) {
+                        const userRef = window.fsDoc(window.db, window.fPath('users'), student.user);
+                        const userSnap = await window.fsGetDoc(userRef);
+                        if (userSnap.exists()) {
+                            const nextGems = (Number(userSnap.data().gems) || 0) + reward.total;
+                            batch.update(userRef, { gems: nextGems });
+                            gemsAwarded = reward.total;
+                            student.gems = nextGems;
+                        } else {
+                            gemsWarning = ' Không cấp được Gems: không tìm thấy hồ sơ học viên.';
+                        }
+                    } else if (reward.total) {
+                        gemsWarning = ' Không cấp được Gems: chưa xác định được tài khoản học viên.';
+                    }
+                }
+                batch.set(progressRef, {
+                    ...progress,
+                    uid: sub.uid,
+                    quest_id: sub.quest_id,
+                    stage_reached: 'COMBAT',
+                    combat_submitted: action === 'approve',
+                    status: action === 'approve' ? 'completed' : 'in_progress',
+                    teacher_approved: action === 'approve',
+                    ...(action === 'approve' ? { gems_awarded: gemsAwarded || Number(progress.gems_awarded) || 0 } : {}),
+                    ...(action === 'approve' ? { band: updated.band } : {}),
+                    updated_at: updated.updated_at
+                });
+            }
+            await batch.commit();
             const idx = gmState.submissions.findIndex(s => s.id === subId);
             if (idx >= 0) gmState.submissions[idx] = { id: subId, ...updated };
             gmState.msg = action === 'approve'
-                ? `Đã duyệt bài của ${studentName(sub.uid)} (Completed).`
+                ? `Đã duyệt bài của ${studentName(sub.uid)} (Completed).${gemsAwarded ? ` +${gemsAwarded} Gems.` : ''}${gemsWarning}`
                 : `Đã gửi yêu cầu Revive cho ${studentName(sub.uid)}.`;
             render();
         } catch (error) {
             console.error('Failed to update game submission', error);
-            gmState.msg = 'Lỗi lưu quyết định chấm bài. Vui lòng thử lại.';
+            gmState.msg = /Cần chấm đủ 4 tiêu chí/.test(String(error && error.message))
+                ? error.message
+                : 'Lỗi lưu quyết định chấm bài. Vui lòng thử lại.';
             render();
         }
     }

@@ -449,34 +449,23 @@
     const weakestDomain = sortedDomains.length ? domainStats[sortedDomains[sortedDomains.length - 1]].label : '';
 
     let cefr = 'B1';
-    let band = theta < 4.7 ? '4.0 – 4.5' : '5.0 – 5.5';
-    let recommendedClass = 'Bands 4 - 5.5 (B1 · IELTS Foundation)';
-    let unlockedTiers = [];
-    let masteredSkills = [];
+    let recommendedClass = 'Foundation (B1) — gợi ý khóa học';
 
     if (courseKey === 'intensive') {
       cefr = 'B2';
-      band = theta < 6.0 ? '5.5 – 6.0' : '6.0 – 6.5';
-      recommendedClass = 'Bands 5.5 - 6.5 (B2 · IELTS Intensive)';
-      unlockedTiers = ['intensive_m1'];
+      recommendedClass = 'Intensive (B2) — gợi ý khóa học';
     } else if (courseKey === 'mastery') {
       cefr = 'C1';
-      band = theta < 7.15 ? '6.5 – 7.0' : '7.5+';
-      recommendedClass = 'Bands 6.5 - 7.5+ (C1 · IELTS Mastery)';
-      unlockedTiers = ['mastery_m1'];
-      if (theta >= 7.2 && domainStats.reading.total > 0 && domainStats.reading.accuracy >= 85) {
-        masteredSkills = ['reading'];
-      }
+      recommendedClass = 'Mastery (C1) — gợi ý khóa học';
     }
 
     return {
       theta,
       cefr,
-      band,
       courseKey,
       recommendedClass,
-      unlockedTiers,
-      masteredSkills,
+      assessedDomains: DOMAINS.map(domain => domainStats[domain].label),
+      scopeNote: 'Sàng lọc Reading comprehension, Grammar, Vocabulary và Precision; không phải IELTS Band và không thay thế đánh giá Listening, Writing, Speaking.',
       correct,
       total,
       accuracyPct: total ? Math.round((correct / total) * 100) : 0,

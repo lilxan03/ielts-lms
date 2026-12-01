@@ -499,10 +499,121 @@
         }
         if (event.type === 'crafting') return { ...base, stage_reached: reach('COMBAT') };
         if (event.type === 'combat') {
-            // Boss Fights wait for Game Master approval (Phase 4); normal quests complete on submit.
-            return { ...base, stage_reached: 'COMBAT', combat_submitted: true, status: event.isBoss ? 'in_progress' : 'completed' };
+            const requiresApproval = Boolean(event.isBoss || event.requiresApproval);
+            return { ...base, stage_reached: 'COMBAT', combat_submitted: true, status: requiresApproval ? 'in_progress' : 'completed' };
         }
         return base;
+    }
+
+    function questRequiresHumanAssessment(quest) {
+        const outputSkill = String(quest && quest.stages && quest.stages.COMBAT && quest.stages.COMBAT.skill || '').toLowerCase();
+        const lessonPlan = quest && quest.syllabus && quest.syllabus.lesson_plan;
+        return Boolean(quest && quest.is_boss_fight)
+            || (['writing', 'speaking'].includes(outputSkill) && (!lessonPlan || lessonPlan.requires_teacher_review !== false));
+    }
+
+    function questRequiresOutputEvidence(quest) {
+        const outputSkill = String(quest && quest.stages && quest.stages.COMBAT && quest.stages.COMBAT.skill || '').toLowerCase();
+        return Boolean(quest && quest.is_boss_fight) || ['writing', 'speaking'].includes(outputSkill);
+    }
+
+    const RUBRIC_CRITERIA = Object.freeze({
+        writing: ['task_response', 'coherence_cohesion', 'lexical_resource', 'grammatical_range_accuracy'],
+        speaking: ['fluency_coherence', 'lexical_resource', 'grammatical_range_accuracy', 'pronunciation']
+    });
+
+    function rubricAverage(skill, rubric) {
+        const criteria = RUBRIC_CRITERIA[String(skill || '').toLowerCase()];
+        if (!criteria || !rubric || typeof rubric !== 'object') return null;
+        const scores = criteria.map(key => Number(rubric[key]));
+        if (scores.some(score => !Number.isFinite(score) || score < 0 || score > 9 || score * 2 % 1 !== 0)) return null;
+        return Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length * 2) / 2;
+    }
+
+    function parseBandScore(value) {
+        const raw = String(value || '');
+        const match = raw.match(/band\s*([0-9](?:\.[05])?)/i) || raw.match(/^([0-9](?:\.[05])?)$/);
+        if (!match) return null;
+        const band = Number(match[1]);
+        return band >= 0 && band <= 9 ? band : null;
+    }
+
+    function parseTeacherRubric(value, skill) {
+        if (!value || typeof value !== 'object') return null;
+        const criteria = RUBRIC_CRITERIA[skill];
+        if (!criteria) return null;
+        const mapped = {};
+        const legacyKeys = skill === 'writing'
+            ? { task_response: 'tr', coherence_cohesion: 'cc', lexical_resource: 'lr', grammatical_range_accuracy: 'gra' }
+            : { fluency_coherence: 'fluency_coherence', lexical_resource: 'lexical_resource', grammatical_range_accuracy: 'grammar', pronunciation: 'pronunciation' };
+        criteria.forEach(key => {
+            const raw = value[key] ?? value[legacyKeys[key]];
+            mapped[key] = raw == null || String(raw).trim() === '' ? NaN : Number(raw);
+        });
+        return rubricAverage(skill, mapped) === null ? null : mapped;
+    }
+
+    function buildSkillEvidenceReport(testBank, bankSubmissions, questSubmissions, quests) {
+        const labels = { reading: 'Reading', listening: 'Listening', writing: 'Writing', speaking: 'Speaking' };
+        const evidenceBySkill = { reading: [], listening: [], writing: [], speaking: [] };
+        const testById = new Map((testBank || []).map(test => [String(test.id), test]));
+        const questById = new Map((quests || []).map(quest => [quest.id, quest]));
+        const timestamp = item => {
+            const raw = item && (item.updated_at || item.created_at || item.timestamp || item.date);
+            const parsed = Number(raw) || Date.parse(raw);
+            return Number.isFinite(parsed) ? parsed : Number(item && item.id) || 0;
+        };
+        const consider = (skill, evidence) => evidenceBySkill[skill].push(evidence);
+
+        (bankSubmissions || []).forEach(sub => {
+            const test = testById.get(String(sub.testId)) || sub.syntheticData;
+            const skill = String(test && test.module || '').toLowerCase();
+            if (!['reading', 'listening', 'writing', 'speaking'].includes(skill)) return;
+            const evidence = {
+                skill, label: labels[skill], title: test.title || test.id, timestamp: timestamp(sub),
+                date: String(sub.date || ''), source: 'Test Bank'
+            };
+            if (skill === 'reading' || skill === 'listening') {
+                evidence.band = parseBandScore(sub.score);
+                evidence.score = String(sub.score || '');
+                evidence.kind = evidence.band === null ? 'raw_score' : 'estimated_band';
+            } else {
+                const feedback = Object.values(sub.teacherFeedback || {}).map(value => {
+                    try { return typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return null; }
+                }).filter(Boolean);
+                const rubrics = feedback.map(value => parseTeacherRubric(value, skill)).filter(Boolean);
+                if (!rubrics.length) return;
+                const rubric = Object.fromEntries(RUBRIC_CRITERIA[skill].map(key => [
+                    key,
+                    Math.round(rubrics.reduce((sum, item) => sum + item[key], 0) / rubrics.length * 2) / 2
+                ]));
+                evidence.rubric = rubric;
+                evidence.band = rubricAverage(skill, rubric);
+                evidence.kind = 'teacher_rubric';
+            }
+            consider(skill, evidence);
+        });
+
+        (questSubmissions || []).forEach(sub => {
+            if (!sub || sub.status !== 'completed') return;
+            const quest = questById.get(sub.quest_id);
+            const skill = String(quest && quest.stages && quest.stages.COMBAT && quest.stages.COMBAT.skill || '').toLowerCase();
+            if (!['writing', 'speaking'].includes(skill)) return;
+            const rubric = parseTeacherRubric(sub.rubric, skill);
+            if (!rubric) return;
+            consider(skill, {
+                skill, label: labels[skill], title: quest.title, timestamp: timestamp(sub),
+                date: '', source: 'Giáo viên chấm', rubric, band: rubricAverage(skill, rubric), kind: 'teacher_rubric'
+            });
+        });
+
+        return Object.values(labels).map(label => {
+            const skill = label.toLowerCase();
+            const history = evidenceBySkill[skill].sort((a, b) => a.timestamp - b.timestamp);
+            return history.length
+                ? { ...history[history.length - 1], first: history[0], evidence_count: history.length }
+                : { skill, label, missing: true, evidence_count: 0 };
+        });
     }
 
     /** Skill XP for a combat submission. */
@@ -536,11 +647,21 @@
         const action = decision && decision.action;
         const feedback = String((decision && decision.teacher_feedback) || '').trim() || null;
         if (action === 'approve') {
-            const bandVal = decision.band === '' || decision.band == null ? null : Number(decision.band);
+            const skill = String(decision.skill || '').toLowerCase();
+            const requiresRubric = ['writing', 'speaking'].includes(skill);
+            const rubric = requiresRubric ? parseTeacherRubric(decision.rubric, skill) : null;
+            if (requiresRubric && !rubric) {
+                throw new Error(`Cần chấm đủ 4 tiêu chí IELTS ${skill === 'writing' ? 'Writing' : 'Speaking'} trước khi duyệt.`);
+            }
+            const bandVal = requiresRubric
+                ? rubricAverage(skill, rubric)
+                : (decision.band === '' || decision.band == null ? null : Number(decision.band));
             return {
                 ...sub,
                 status: 'completed',
+                teacher_approved: true,
                 band: Number.isFinite(bandVal) ? bandVal : null,
+                ...(requiresRubric ? { rubric } : {}),
                 teacher_feedback: feedback,
                 updated_at: now
             };
@@ -549,6 +670,7 @@
             return {
                 ...sub,
                 status: 'revive_requested',
+                teacher_approved: false,
                 band: null,
                 teacher_feedback: feedback || 'Vui lòng xem lại góp ý và chỉnh sửa bài viết.',
                 updated_at: now
@@ -790,14 +912,22 @@
             const bankEval = evaluateBankProgressForQuest(q, testBank, submissions);
             const prev = out[q.id] || {};
             const bestAcc = Math.max(Number(prev.best_accuracy) || 0, bankEval.best_accuracy);
-            const completedByBank = bankEval.passed && !q.is_boss_fight;
+            const requiresOutputEvidence = questRequiresOutputEvidence(q);
+            const requiresHumanAssessment = questRequiresHumanAssessment(q);
+            const completedByBank = bankEval.passed && !requiresOutputEvidence;
+            const alreadyCompleted = requiresHumanAssessment
+                ? prev.teacher_approved === true
+                : requiresOutputEvidence
+                    ? prev.combat_submitted === true || prev.teacher_approved === true
+                    : prev.status === 'completed';
+            const staleCompletion = requiresOutputEvidence && prev.status === 'completed' && !alreadyCompleted;
             out[q.id] = {
                 ...prev,
                 best_accuracy: bestAcc,
                 bank_accuracy: bankEval.best_accuracy,
                 bank_passed: bankEval.passed,
                 bank_attempts: bankEval.matched_sub_count,
-                status: prev.status === 'completed' || completedByBank ? 'completed' : (prev.status || (bankEval.attempted ? 'in_progress' : undefined))
+                status: alreadyCompleted || completedByBank ? 'completed' : (staleCompletion ? 'in_progress' : (prev.status || (bankEval.attempted ? 'in_progress' : undefined)))
             };
         });
         return out;
@@ -1523,6 +1653,50 @@
         return `Complete the linked timed Reading task on ${topicTag}, locate evidence for each answer and explain one structural paraphrase or inference.`;
     }
 
+    function buildLessonPlan(session, courseKey, skill, tags, outcome, minAccuracy, isBoss) {
+        const writingSpeaking = ['writing', 'speaking'].includes(String(skill || '').toLowerCase());
+        const sessionText = `${session.focus || ''} ${session.topic || ''}`;
+        const isAssessment = Boolean(isBoss) || /mock|benchmark|boss|graduation|progress test|mini-boss|assessment|kiểm tra|đánh giá|chấm chữa|clinic|rewrite/i.test(sessionText);
+        const requiresTeacherReview = Boolean(isBoss) || (isAssessment && writingSpeaking);
+        const courseLevel = courseKey === 'foundation' ? 'B1' : courseKey === 'intensive' ? 'B2' : 'C1';
+        const phases = [
+            { minutes: 10, phase: 'Retrieval & mục tiêu', activity: 'Ôn một lỗi/bài cũ, đọc mục tiêu buổi học và xác định tiêu chí thành công.' },
+            { minutes: 15, phase: 'Input & thị phạm', activity: `Giáo viên hướng dẫn trọng tâm ${session.topic}; làm mẫu một câu/đoạn và nêu cách tự kiểm tra.` },
+            { minutes: 25, phase: 'Luyện có hướng dẫn', activity: `Luyện kỹ năng ${skill} theo dạng ${tags.join(', ')}; dừng để giải thích bằng chứng và xử lý lỗi.` },
+            { minutes: 25, phase: 'Thực hành độc lập', activity: `Thực hiện đầu ra của buổi: ${session.focus}. Phần Mock vượt quá 25 phút được giao thành lượt tự học riêng.` },
+            { minutes: 15, phase: 'Feedback, sửa bài & Exit Ticket', activity: writingSpeaking
+                ? (requiresTeacherReview ? 'Giáo viên phản hồi theo rubric IELTS, học viên sửa ít nhất một điểm và ghi mục tiêu kế tiếp.' : 'Tự/đồng đánh giá theo rubric IELTS, sửa ít nhất một điểm và ghi mục tiêu kế tiếp; chưa kết luận band.')
+                : (requiresTeacherReview ? 'Giáo viên xác nhận bài làm và Error Log; học viên giải thích một lỗi sai và ghi mục tiêu cải thiện.' : 'Đối chiếu đáp án, giải thích lỗi sai và ghi một mục tiêu cải thiện cụ thể.') }
+        ];
+        return {
+            duration_minutes: 90,
+            phases,
+            requires_teacher_review: requiresTeacherReview,
+            success_criteria: writingSpeaking
+                ? requiresTeacherReview
+                    ? `Nộp một sản phẩm ${skill === 'writing' ? 'Writing' : 'Speaking'}; giáo viên chấm đủ 4 tiêu chí IELTS và học viên sửa ít nhất một điểm.`
+                    : `Nộp một sản phẩm ${skill === 'writing' ? 'Writing' : 'Speaking'}; tự/đồng đánh giá đủ 4 tiêu chí IELTS và sửa ít nhất một điểm. Bài luyện này không tạo band IELTS.`
+                : `Đạt tối thiểu ${Math.round(minAccuracy * 100)}% ở phần Test Bank được giao (${skill} · ${tags.join(', ')}) và giải thích bằng chứng cho ít nhất hai câu; đây là mục tiêu luyện tập, không phải band IELTS.`,
+            evidence: writingSpeaking
+                ? requiresTeacherReview
+                    ? 'Bản viết hoặc bản ghi âm + rubric IELTS đủ 4 tiêu chí do giáo viên chấm + một lượt sửa/reflect.'
+                    : 'Bản viết hoặc bản ghi âm + rubric tự/đồng đánh giá đủ 4 tiêu chí + một lượt sửa/reflect; không dùng làm band.'
+                : 'Bài Cambridge đã làm + điểm raw/đáp án + Error Log có bằng chứng cho câu sai.',
+            feedback: writingSpeaking
+                ? requiresTeacherReview
+                    ? 'Giáo viên chấm theo 4 tiêu chí IELTS; nêu một điểm mạnh, một ưu tiên sửa và yêu cầu học viên sửa lại.'
+                    : 'Học viên tự/đồng đánh giá theo 4 tiêu chí IELTS, chọn một ưu tiên sửa; giáo viên có thể lấy mẫu để phản hồi. Không suy diễn band từ bài luyện.'
+                : requiresTeacherReview
+                    ? 'Giáo viên xác nhận kết quả và Error Log; làm rõ một lỗi trọng yếu và giao câu tương tự để kiểm tra chuyển giao.'
+                    : 'Chữa đáp án theo bằng chứng, phân loại lỗi và giao câu tương tự để kiểm tra chuyển giao.',
+            homework: isAssessment
+                ? 'Chỉ hoàn tất block được giao (tối đa 60 phút), tự chấm Reading/Listening và nộp Error Log; full mock dài hơn được chia thành các block và lên lịch riêng.'
+                : `Ôn ${courseLevel === 'B1' ? '20–30' : '30–45'} phút: hoàn thành phần Test Bank được giao hoặc chỉnh sửa sản phẩm theo feedback; ghi tối đa 3 lỗi vào Error Log.`,
+            estimated_independent_minutes: isAssessment ? 60 : (courseLevel === 'B1' ? 25 : 35),
+            learning_outcome: outcome
+        };
+    }
+
     function buildAdvancedPassage(session, courseKey, topicTag, chunks) {
         const c1 = courseKey === 'mastery';
         const tag = topicTag.toLowerCase();
@@ -1816,6 +1990,11 @@
                     } else {
                         stages = buildAdvancedStages(s, courseKey, info, topicTag);
                     }
+                    const learningOutcome = s.learning_outcome || (courseKey === 'foundation'
+                        ? FOUNDATION_B1_OUTCOMES[s.b]
+                        : advancedLearningOutcome(s, courseKey, info, topicTag))
+                        || `Complete the ${stages.COMBAT.skill} output for ${s.topic}, explain one decision with evidence and record one revision target.`;
+                    const lessonPlan = buildLessonPlan(s, courseKey, stages.COMBAT.skill || info.skill, info.tags, learningOutcome, minAcc, info.isBoss);
 
                     quests.push({
                         id: qid,
@@ -1839,14 +2018,15 @@
                             level_label: `Buổi ${s.b} (${s.mode})`,
                             session_label: `Buổi ${s.b} · Tuần ${s.w} (${s.mode})`,
                             duration_minutes: 90,
+                            source_type: 'lms_generated_practice',
+                            source_label: 'Bài luyện tập do LMS tạo — không phải đề Cambridge hay đề thi chính thức.',
                             topic_combat: s.focus === 'Combat Output' || /\(Combat\)|Combat|Thực chiến/i.test(s.topic || ''),
                             session_focus: s.focus,
                             session_topic: s.topic,
                             session_detail: s.detail,
                             lesson_content: [fluencyWarmup, s.detail, ...(s.speaking_part3_questions || [])].filter(Boolean).join(' '),
-                            learning_outcome: s.learning_outcome || (courseKey === 'foundation'
-                                ? FOUNDATION_B1_OUTCOMES[s.b]
-                                : advancedLearningOutcome(s, courseKey, info, topicTag))
+                            learning_outcome: learningOutcome,
+                            lesson_plan: lessonPlan
                         },
                         bank_requirement: { skill: info.skill, question_types: info.tags, min_accuracy: minAcc },
                         stages
@@ -1866,6 +2046,7 @@
         extractPartQuestionTypes, matchBankTestsForQuest, parseSubmissionAccuracy,
         evaluateBankProgressForQuest, mergeBankSubmissionsIntoProgress,
         buildReviveResubmission, applyTeacherDecision, computePlayerAnalytics,
+        questRequiresHumanAssessment, questRequiresOutputEvidence, buildSkillEvidenceReport, rubricAverage,
         scoreBriefing, levelProgress, lootRequired, checkCombat, nextQuestProgress, combatXp,
         evaluateCondition, evaluateTierUnlock, computeRoadmap, canStartQuest,
         STAGES, SUBMISSION_STATUSES, LOOT_MIN, LOOT_MAX, COMBAT_MIN_LOOT_USED,

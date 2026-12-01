@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Test Đầu Vào IELTS Thích Ứng (Duolingo-Style) | IELTS W KHANH</title>
-  <meta name="description" content="Bài test đầu vào IELTS thích ứng thông minh (Adaptive Test) phân loại chính xác trình độ B1 / B2 / C1 trong 3–5 phút, kèm phân tích 4 kỹ năng nền tảng." />
-  <meta property="og:title" content="Test Đầu Vào IELTS Thích Ứng | IELTS W KHANH" />
-  <meta property="og:description" content="Hệ thống câu hỏi tự điều chỉnh độ khó theo từng câu trả lời, phân loại chính xác lộ trình B1 Foundation, B2 Intensive hoặc C1 Mastery." />
+  <title>Sàng Lọc Khóa IELTS Tham Khảo | IELTS W KHANH</title>
+  <meta name="description" content="Bài sàng lọc thích ứng ngắn để gợi ý khóa B1, B2 hoặc C1 dựa trên câu hỏi ngôn ngữ nền tảng; không dự đoán IELTS Band hay đánh giá đủ bốn kỹ năng." />
+  <meta property="og:title" content="Sàng Lọc Khóa IELTS Tham Khảo | IELTS W KHANH" />
+  <meta property="og:description" content="Câu hỏi thích ứng về đọc hiểu, ngữ pháp, từ vựng và độ chính xác để gợi ý lộ trình học. Không thay thế bài đánh giá IELTS bốn kỹ năng." />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
@@ -53,7 +53,7 @@
     .btn-outline:hover { background: #334155; color: #fff; }
 
     .result { display: none; background: linear-gradient(135deg, #064e3b, #0f172a); border: 1px solid #10b981; border-radius: 16px; padding: 24px; }
-    .band { font-size: 34px; font-weight: 800; color: #34d399; margin: 6px 0; }
+    .screening-level { font-size: 26px; font-weight: 800; color: #34d399; margin: 6px 0; }
     .rec-box { background: rgba(15, 23, 42, .75); border: 1px solid #334155; border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
     .domain-grid { display: grid; gap: 10px; margin: 16px 0; }
     .domain-item { background: rgba(15, 23, 42, .65); border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; }
@@ -77,7 +77,7 @@
     <header class="hero">
       <span class="hero-badge">⚡ Adaptive Placement Test (Duolingo-Style)</span>
       <h1>Kiểm Tra Trình Độ Đầu Vào Thông Minh (8–12 Câu)</h1>
-      <p>Độ khó tự động điều chỉnh theo từng câu trả lời của bạn để định vị chính xác lớp <strong>B1 Foundation</strong>, <strong>B2 Intensive</strong> hoặc <strong>C1 Mastery</strong>.</p>
+      <p>Độ khó tự động điều chỉnh để gợi ý tham khảo lớp <strong>B1 Foundation</strong>, <strong>B2 Intensive</strong> hoặc <strong>C1 Mastery</strong>. Kết quả không phải IELTS Band và chưa đánh giá đủ bốn kỹ năng.</p>
     </header>
 
     <section class="card" id="quiz-card">
@@ -107,9 +107,10 @@
     </section>
 
     <section class="result" id="result-box">
-      <div style="font-size:12px;color:#a7f3d0;font-weight:800;letter-spacing:.04em;">KẾT QUẢ ĐỊNH VỊ TRÌNH ĐỘ (ADAPTIVE CAT)</div>
-      <div class="band" id="band-text">Band 6.0</div>
+      <div style="font-size:12px;color:#a7f3d0;font-weight:800;letter-spacing:.04em;">SÀNG LỌC THAM KHẢO · KHÔNG PHẢI BÀI THI IELTS</div>
+      <div class="screening-level" id="screening-level-text">Mức tham khảo B1</div>
       <p id="score-detail" style="font-size:14px;color:#e2e8f0;"></p>
+      <p style="font-size:12px;color:#fcd34d;margin-top:8px;">Bài này chỉ kiểm tra Reading comprehension, Grammar, Vocabulary và Precision; không đo Listening, Writing hoặc Speaking và không dự đoán IELTS Band.</p>
 
       <div class="rec-box">
         <div id="class-rec" style="font-size:15px;color:#fde047;font-weight:800;margin-bottom:4px;"></div>
@@ -169,8 +170,8 @@
       const stepNum = session.history.length + 1;
       progressText.textContent = `Câu ${stepNum} / tối đa ${session.maxQuestions}`;
       adaptiveStatus.textContent = stepNum === 1
-        ? 'Bắt đầu ở mức trung bình (B2)'
-        : `Ước lượng hiện tại: ~Band ${session.theta.toFixed(1)}`;
+        ? 'Bắt đầu bằng câu hỏi mức độ trung bình'
+        : 'Đang điều chỉnh độ khó theo câu trả lời';
       progressFill.style.width = `${Math.min(100, Math.round((stepNum / session.maxQuestions) * 100))}%`;
 
       qDomain.textContent = PE.DOMAIN_LABELS_VI[currentItem.domain] || currentItem.domain;
@@ -251,21 +252,17 @@
       const res = PE.computePlacementResult(session);
 
       lastPlacementResult = {
-        placementScore: `${res.correct}/${res.total} (Theta ${res.theta})`,
-        placementBand: `Band ${res.band}`,
+        placementScore: `${res.correct}/${res.total} · sàng lọc 4 miền ngôn ngữ, không phải band IELTS`,
         recommendedClass: res.recommendedClass
       };
 
-      document.getElementById('band-text').textContent = `Band ${res.band} (${res.cefr})`;
+      document.getElementById('screening-level-text').textContent = `Mức tham khảo: ${res.cefr}`;
       document.getElementById('score-detail').textContent =
-        `Hoàn thành ${res.total} câu thích ứng (${res.correct}/${res.total} câu đúng · Độ hội tụ ${res.convergedEarly ? 'sớm như Duolingo' : 'đầy đủ'}).`;
+        `Hoàn thành ${res.total} câu thích ứng (${res.correct}/${res.total} câu đúng). Kết quả chỉ dùng gợi ý khóa học, không tự động mở khóa hoặc xác nhận năng lực IELTS.`;
       document.getElementById('class-rec').textContent = `Gợi ý lộ trình: ${res.recommendedClass}`;
 
-      const autoNote = res.masteredSkills.length
-        ? ' • Đủ điều kiện Auto-clear kỹ năng Reading 8.0+ trên LMS.'
-        : '';
       document.getElementById('diagnostic-note').textContent =
-        `Điểm mạnh nhất: ${res.strongestDomain} • Cần ưu tiên cải thiện: ${res.weakestDomain}${autoNote}`;
+        `Điểm mạnh nhất trong các câu đã làm: ${res.strongestDomain} • Cần ưu tiên cải thiện: ${res.weakestDomain}. Cần bài đánh giá riêng và giáo viên chấm để xác định đủ 4 kỹ năng.`;
 
       document.getElementById('syllabus-link').href = `/ielts-syllabus.html#${res.courseKey}`;
 

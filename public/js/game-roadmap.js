@@ -98,8 +98,22 @@
             subSnap.docs.forEach(d => {
                 const sub = { id: d.id, ...d.data() };
                 submissions.push(sub);
-                if (sub.status === 'completed' && sub.quest_id) {
-                    progress[sub.quest_id] = { ...(progress[sub.quest_id] || {}), status: 'completed', band: sub.band ?? null };
+                if (sub.quest_id) {
+                    const quest = quests.find(item => item.id === sub.quest_id);
+                    const requiresApproval = window.LMSGame.questRequiresHumanAssessment(quest);
+                    const requiresOutputEvidence = window.LMSGame.questRequiresOutputEvidence(quest);
+                    const formativeOutputSubmitted = requiresOutputEvidence && !requiresApproval && sub.status === 'submitted';
+                    if ((sub.status === 'completed' && (!requiresApproval || sub.teacher_approved === true)) || formativeOutputSubmitted) {
+                        progress[sub.quest_id] = {
+                            ...(progress[sub.quest_id] || {}),
+                            status: 'completed',
+                            combat_submitted: true,
+                            teacher_approved: requiresApproval,
+                            band: sub.band ?? null
+                        };
+                    } else if (requiresApproval || sub.status === 'revive_requested') {
+                        progress[sub.quest_id] = { ...(progress[sub.quest_id] || {}), status: 'in_progress', combat_submitted: false };
+                    }
                 }
             });
         }
@@ -163,28 +177,37 @@
         </section>`;
     }
 
-    function bandTrajectoryHtml(allRoad) {
+    function skillEvidenceHtml() {
         const G = window.LMSGame;
-        if (!G || typeof G.estimateBandFromProgress !== 'function') return '';
-        const est = G.estimateBandFromProgress(cache.progress, cache.quests, cache.tiers);
-        const stepPills = est.steps.map((s, idx) => {
-            const cls = s.current
-                ? 'bg-indigo-600 text-white ring-4 ring-indigo-200 scale-105 shadow'
-                : s.reached
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-slate-100 text-slate-400';
-            const arrow = idx < est.steps.length - 1 ? '<span class="text-slate-300 font-black text-xs">→</span>' : '';
-            return `<span class="px-2.5 py-1 rounded-xl text-xs font-black transition ${cls}">${s.band.toFixed(1)}</span>${arrow}`;
+        if (!G || typeof G.buildSkillEvidenceReport !== 'function') return '';
+        const report = G.buildSkillEvidenceReport(getTestBank(), cache.bankSubs, cache.submissions, cache.quests);
+        const criteriaLabels = {
+            task_response: 'Task Response',
+            coherence_cohesion: 'Coherence & Cohesion',
+            lexical_resource: 'Lexical Resource',
+            grammatical_range_accuracy: 'Grammar',
+            fluency_coherence: 'Fluency & Coherence',
+            pronunciation: 'Pronunciation'
+        };
+        const cards = report.map(item => {
+            if (item.missing) return `<article class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="font-black">${SKILL_META[item.skill]}</p><p class="mt-1 text-xs text-slate-500">Chưa có minh chứng được ghi nhận.</p></article>`;
+            const score = item.kind === 'teacher_rubric'
+                ? `Band ${Number(item.band).toFixed(1)} · rubric bài được chấm`
+                : item.kind === 'estimated_band'
+                    ? `Band ước tính ${Number(item.band).toFixed(1)} · tự luyện`
+                    : `Điểm thô: ${esc(item.score || 'đã nộp')} · chưa quy đổi band`;
+            const baseline = item.evidence_count > 1 && item.first.band != null
+                ? `<p class="text-[11px] text-slate-500">Ban đầu Band ${Number(item.first.band).toFixed(1)} → gần nhất Band ${Number(item.band).toFixed(1)} · ${item.evidence_count} lượt</p>`
+                : `<p class="text-[11px] text-slate-500">${item.evidence_count} lượt có minh chứng</p>`;
+            const rubric = item.rubric
+                ? `<ul class="mt-2 text-[11px] text-slate-600">${Object.entries(item.rubric).map(([key, value]) => `<li>${esc(criteriaLabels[key] || key)}: Band ${esc(value)}</li>`).join('')}</ul>`
+                : '';
+            return `<article class="p-3 rounded-xl bg-white border border-slate-200"><p class="font-black">${SKILL_META[item.skill]}</p><p class="mt-1 text-sm font-bold text-indigo-800">${score}</p>${baseline}<p class="text-xs text-slate-600">${esc(item.title)}${item.date ? ` · ${esc(item.date)}` : ''}</p>${rubric}</article>`;
         }).join('');
-        return `<section class="rounded-2xl border border-indigo-200 bg-white p-4 shadow-sm" aria-label="Estimated Band Trajectory">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div>
-                    <p class="text-[10px] font-black uppercase tracking-widest text-indigo-600">📈 Lộ trình Band ước tính</p>
-                    <p class="text-sm font-black text-slate-900">Band hiện tại: <span class="text-indigo-700 text-base">${est.currentBand.toFixed(1)}</span> <span class="text-xs font-bold text-slate-500 ml-1">· Boss Fight đã vượt: ${est.bossCleared}/${est.totalBosses}</span></p>
-                </div>
-                <span class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-black">Mục tiêu kế tiếp: Band ${est.nextMilestoneBand.toFixed(1)}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">${stepPills}</div>
+        return `<section class="rounded-2xl border border-indigo-200 bg-white p-4 shadow-sm" aria-label="Bằng chứng tiến độ theo bốn kỹ năng">
+            <p class="text-[10px] font-black uppercase tracking-widest text-indigo-600">📊 Bằng chứng tiến độ · 4 kỹ năng</p>
+            <p class="mb-3 text-xs text-slate-600">Không suy đoán Overall Band. Reading/Listening hiển thị band ước tính từ bài luyện; Writing/Speaking hiển thị rubric của bài được giáo viên chấm, không đại diện cho toàn kỹ năng. Điểm giữa các đề khác nhau không hoàn toàn so sánh trực tiếp.</p>
+            <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-2">${cards}</div>
         </section>`;
     }
 
@@ -338,6 +361,8 @@
             const disabled = state === 'locked' || Boolean(qaReason);
             const tags = (quest.question_type_tags || []).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${esc(t)}</span>`).join(' ');
             const prog = cache.progress[quest.id];
+            const plan = syl.lesson_plan || {};
+            const phases = (plan.phases || []).map(phase => `<li>${esc(phase.minutes)}′ · <strong>${esc(phase.phase)}:</strong> ${esc(phase.activity)}</li>`).join('');
             const reqPct = Math.round(((quest.bank_requirement && quest.bank_requirement.min_accuracy) || (quest.unlock_condition && quest.unlock_condition.min_accuracy) || 0.6) * 100);
             const bankStatus = prog && prog.bank_attempts
                 ? `<p class="mt-1 text-[11px] font-black ${prog.bank_passed ? 'text-emerald-700' : 'text-amber-700'}">${prog.bank_passed ? '✅' : '📊'} Test Bank: ${Math.round((prog.bank_accuracy || 0) * 100)}% (cần ≥ ${reqPct}%)</p>`
@@ -352,6 +377,15 @@
                     <p class="font-bold text-slate-900 text-sm">${esc(quest.title)} ${entry.mastery ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">⭐⭐⭐ Mastery</span>' : ''}</p>
                     <p class="text-xs text-slate-600 mt-1">${esc(syl.lesson_content || `Chủ đề: ${quest.topic_tag}`)}</p>
                     <div class="mt-1.5 flex flex-wrap gap-1">${tags}</div>
+                    ${syl.source_label ? `<p class="mt-2 text-[11px] font-bold text-amber-800">${esc(syl.source_label)}</p>` : ''}
+                    ${plan.success_criteria ? `<details class="mt-2 text-xs"><summary class="cursor-pointer font-black text-indigo-700">Giáo án ${esc(plan.duration_minutes || 90)} phút · minh chứng · bài tập</summary>
+                        <ol class="mt-1 space-y-1">${phases}</ol>
+                        <p><strong>Hình thức đánh giá:</strong> ${esc(plan.requires_teacher_review ? 'Bắt buộc giáo viên duyệt trước khi hoàn thành Quest.' : 'Tự/đồng đánh giá cho bài luyện; không quy đổi thành band IELTS.')}</p>
+                        <p class="mt-1"><strong>Tiêu chí đạt:</strong> ${esc(plan.success_criteria)}</p>
+                        <p><strong>Minh chứng:</strong> ${esc(plan.evidence)}</p>
+                        <p><strong>Feedback:</strong> ${esc(plan.feedback)}</p>
+                        <p><strong>Bài tập (${esc(plan.estimated_independent_minutes || '—')} phút):</strong> ${esc(plan.homework)}</p>
+                    </details>` : ''}
                 </td>
                 <td class="p-3 text-xs text-slate-700">${esc(syl.learning_outcome || 'Hoàn thành Briefing + nộp Combat dùng tối thiểu 3 Loot.')}${bankStatus}</td>
                 <td class="p-3"><div class="flex flex-col gap-1.5">${bankTestButtonsHtml(quest)}</div></td>
@@ -419,7 +453,7 @@
         const hasCourses = cache.tiers.some(t => t.course_key);
         return `<div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs font-bold text-slate-500">Roadmap chỉ gán Cambridge IELTS 7–21: B1 (7–9), B2 (10–15), C1 (16–21). VOL và Recent Actual để học sinh tự chọn trong Ngân hàng đề.</p>
+                <p class="text-xs font-bold text-slate-500">Roadmap chỉ gán Cambridge IELTS 7–21: B1 (7–9), B2 (10–15), C1 (16–21). VOL và Recent Actual để học sinh tự chọn trong Ngân hàng đề. Lịch chuẩn: 3 buổi × 90 phút/tuần; tự học dự kiến 20–30 phút/buổi ở B1, 30–45 phút/buổi ở B2/C1. Full mock dài được chia block riêng, không mặc định làm trọn sau mỗi buổi.</p>
                 <div class="flex gap-1.5">${btn('map', '🗺️ Bản đồ (Map)')}${btn('syllabus', '📖 Giáo trình (Syllabus)')}</div>
             </div>
             ${hasCourses ? `<div class="flex flex-wrap gap-1.5">${courseBtn('foundation', 'Khóa 1 · Foundation (B1: 4.5–5.5)')}${courseBtn('intensive', 'Khóa 2 · Intensive (B2: 5.5–6.5)')}${courseBtn('mastery', 'Khóa 3 · Mastery (C1: 7.0–7.5+)')}${courseBtn('all', 'Tất cả (9 Tháng)')}</div>` : ''}
@@ -434,7 +468,7 @@
             ? allRoad
             : allRoad.filter(r => r.tier.course_key === activeCourse);
         const html = allRoad.length
-            ? streakBannerHtml() + bandTrajectoryHtml(allRoad) + reviveInboxHtml() + '<div class="grid lg:grid-cols-2 gap-4">' + skillTreeHtml() + leaderboardHtml() + '</div>' + vocabBankHtml() + viewToggleHtml() + road.map(tierHtml).join('')
+            ? streakBannerHtml() + skillEvidenceHtml() + reviveInboxHtml() + '<div class="grid lg:grid-cols-2 gap-4">' + skillTreeHtml() + leaderboardHtml() + '</div>' + vocabBankHtml() + viewToggleHtml() + road.map(tierHtml).join('')
             : '<p class="text-center text-slate-500 py-10">Chưa có dữ liệu Game Roadmap.</p>';
         const inlineBody = document.getElementById('student-game-home-body');
         const modalBody = document.getElementById('game-roadmap-body');
