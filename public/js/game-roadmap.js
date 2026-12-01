@@ -334,6 +334,7 @@
             <span class="flex items-center justify-center border-4 font-black ${size} ${shape} ${meta.node} ${meta.ring}">${meta.icon}</span>
             <span class="text-[10px] font-black uppercase tracking-widest ${quest.is_boss_fight ? 'text-rose-600' : quest.is_side_quest ? 'text-sky-600' : 'text-slate-500'}">${esc(session)}${kind}</span>
             <span class="text-sm font-bold text-slate-800 leading-tight ${disabled ? 'blur-[0.8px]' : ''}">${esc(quest.title)}</span>
+            ${ts && ts.alignment_status === 'supplementary' && quest.syllabus && quest.syllabus.session_topic ? `<span class="text-[11px] font-black text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-0.5 leading-tight">${esc(quest.syllabus.session_topic)}</span>` : ''}
             <span class="flex flex-wrap justify-center gap-1">${gemBadge} ${chestBadge} ${bookBadge} ${tags} ${bankBadge} ${masteryBadge} ${autoBadge} ${qaReason ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-black">QA blocked</span>' : ''}</span>
             ${qaReason ? `<span class="text-[11px] text-rose-700 leading-snug">${esc(qaReason)}</span>` : disabled && reason_vi ? `<span class="text-[11px] text-slate-500 leading-snug">${esc(reason_vi)}</span>` : ''}
         </button>

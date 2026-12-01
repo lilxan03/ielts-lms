@@ -1505,7 +1505,9 @@
             { title: 'Bước 2: Chuẩn bị đầu ra', body: `Thực hành đúng nhiệm vụ: ${combatDirective}.` }
         ];
         const bookStep = {
-            title: 'Nhiệm vụ chính · làm trực tiếp trong sách',
+            title: textbookSession.alignment_status === 'supplementary' && textbookSession.recommended_material
+                ? `Nhiệm vụ chính · Sách bổ trợ: ${textbookSession.recommended_material}`
+                : 'Nhiệm vụ chính · làm trực tiếp trong sách',
             body: textbookSession.assignment
         };
         const supplementalSteps = craftingSteps.map(step => ({
@@ -2016,7 +2018,9 @@
         const minWords = readingOrListening || speaking || assessment ? 0 : task1 ? (c1 ? 150 : 150) : clinic || writing ? (c1 ? 150 : 120) : 0;
         const maxWords = minWords ? (task1 ? (c1 ? 200 : 180) : (c1 ? 180 : 150)) : null;
         const primaryBookStep = {
-            title: 'Nhiệm vụ chính · làm trực tiếp trong sách',
+            title: textbookSession.alignment_status === 'supplementary' && textbookSession.recommended_material
+                ? `Nhiệm vụ chính · Sách bổ trợ: ${textbookSession.recommended_material}`
+                : 'Nhiệm vụ chính · làm trực tiếp trong sách',
             body: textbookSession.assignment
         };
         const supplementalCraftingSteps = craftingSteps.map(step => ({
