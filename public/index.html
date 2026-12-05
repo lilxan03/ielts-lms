@@ -345,8 +345,11 @@
                               <span class="text-xs font-extrabold text-emerald-700">Level 1 · Beginner</span>
                           </div>
                           <h4 class="mt-2.5 text-base font-black text-slate-900">English for Everyone</h4>
-                          <p class="mt-1 text-xs text-slate-600 flex-1">Giáo trình trực quan Level 1 Beginner (Course Book 184 trang) cho người mới bắt đầu.</p>
-                          <a href="/downloads/English-for-Everyone.-Level-1-Beginner.-Course-Book.-2016-184p.-min.pdf" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-xs font-black text-emerald-800 hover:text-emerald-950 underline underline-offset-4">📖 Mở Sách PDF &rarr;</a>
+                          <p class="mt-1 text-xs text-slate-600 flex-1">Giáo trình trực quan Level 1 Beginner (Units 1–14: Lý thuyết + Bài tập tương tác + Sách PDF 184 trang).</p>
+                          <div class="mt-2 flex flex-wrap items-center gap-3">
+                            <button type="button" onclick="window.openEnglishForEveryoneModal?.()" class="inline-flex items-center gap-1 text-xs font-black text-emerald-800 hover:text-emerald-950 underline underline-offset-4">✏️ Học Units 1–14 &rarr;</button>
+                            <a href="/downloads/English-for-Everyone.-Level-1-Beginner.-Course-Book.-2016-184p.-min.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900 underline underline-offset-4">📖 Sách PDF</a>
+                          </div>
                       </article>
                       <article class="rounded-2xl border border-fuchsia-200 bg-fuchsia-50/40 p-4 flex flex-col">
                           <div class="flex items-center justify-between gap-2">
@@ -2237,6 +2240,10 @@
             </div>
           </section>
 
+          <section id="student-efe-section" class="hidden col-span-full overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm p-4 sm:p-6">
+            <div id="student-efe-root" data-efe-host></div>
+          </section>
+
           <section id="student-session-exercise-bank-section" class="hidden col-span-full overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
             <div class="border-b border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-sky-50 px-5 py-5 sm:px-7">
               <p class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-700">Session Exercises · Khác với Test Bank</p>
@@ -2614,6 +2621,14 @@
                 <button onclick="createNewTest('english-for-everyone')" class="flex items-center justify-start gap-4 min-h-[76px] p-4 rounded-2xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition border border-emerald-200 shadow-sm active:scale-95">
                     <span class="text-2xl drop-shadow-sm shrink-0">📗</span>
                     <span class="text-xs font-black uppercase tracking-wide text-left leading-tight">Add English for Everyone</span>
+                </button>
+                <button onclick="window.openEnglishForEveryoneModal?.()" class="flex items-center justify-start gap-4 min-h-[76px] p-4 rounded-2xl bg-teal-50 text-teal-800 hover:bg-teal-100 transition border border-teal-200 shadow-sm active:scale-95">
+                    <span class="text-2xl drop-shadow-sm shrink-0">📖</span>
+                    <span class="text-xs font-black uppercase tracking-wide text-left leading-tight">EFE Units 1–14</span>
+                </button>
+                <button onclick="window.importEnglishForEveryoneUnits?.()" class="flex items-center justify-start gap-4 min-h-[76px] p-4 rounded-2xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition border border-emerald-200 shadow-sm active:scale-95">
+                    <span class="text-2xl drop-shadow-sm shrink-0">📚</span>
+                    <span class="text-xs font-black uppercase tracking-wide text-left leading-tight">Import EFE 1–14</span>
                 </button>
                 <button onclick="window.openBulkTestImport()" class="flex items-center justify-start gap-4 min-h-[76px] p-4 rounded-2xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition border border-emerald-100 shadow-sm active:scale-95">
                     <span class="text-2xl drop-shadow-sm shrink-0">📥</span>
@@ -3677,6 +3692,16 @@
       <div id="exercise-bank-modal-body" class="p-6 overflow-y-auto space-y-5"></div>
     </div>
   </div>
+  <div id="efe-hub-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-emerald-100 flex items-center justify-between gap-3 bg-emerald-50">
+        <span class="font-black text-emerald-950 text-sm sm:text-base">📗 English for Everyone · Level 1 Beginner (Units 1–14)</span>
+        <button type="button" onclick="document.getElementById('efe-hub-modal')?.classList.add('hidden')" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-600 font-black hover:bg-slate-100">✕</button>
+      </div>
+      <div id="efe-modal-root" data-efe-host class="p-4 sm:p-6 overflow-y-auto"></div>
+    </div>
+  </div>
+  <script src="js/english-for-everyone.js"></script>
   <script src="js/book-exercise-bank.js"></script>
   <script src="js/exercise-bank.js"></script>
   <script src="js/game-roadmap.js"></script>

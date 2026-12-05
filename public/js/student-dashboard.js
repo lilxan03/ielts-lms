@@ -509,6 +509,7 @@
       const testBankSection = document.getElementById('student-test-bank-section');
       const questionBankSection = document.getElementById('student-question-bank-section');
       const bookExerciseBankSection = document.getElementById('student-book-exercise-bank-section');
+      const efeSection = document.getElementById('student-efe-section');
       const sessionExerciseBankSection = document.getElementById('student-session-exercise-bank-section');
       const gameQuestSection = document.getElementById('game-quest-panel');
       const testBankPracticeActions = document.getElementById('student-test-bank-practice-actions');
@@ -521,9 +522,10 @@
       const isTestBankRoute = routeSection === 'test-bank';
       const isQuestionBankRoute = routeSection === 'question-bank';
       const isExerciseBankRoute = routeSection === 'exercise-bank';
+      const isEfeRoute = routeSection === 'english-for-everyone';
       const isSessionExerciseBankRoute = routeSection === 'session-exercises';
       const isStudyToolsRoute = routeSection === 'study-tools' || routeSection === 'flashcards';
-      const activeTopTab = isGameRoute ? 'game' : isTestBankRoute ? 'test-bank' : isQuestionBankRoute ? 'question-bank' : isExerciseBankRoute ? 'exercise-bank' : isSessionExerciseBankRoute ? 'session-exercises' : isClassRoute ? 'class' : isStudyToolsRoute ? 'study-tools' : 'dashboard';
+      const activeTopTab = isGameRoute ? 'game' : isTestBankRoute ? 'test-bank' : isQuestionBankRoute ? 'question-bank' : isExerciseBankRoute ? 'exercise-bank' : isEfeRoute ? 'english-for-everyone' : isSessionExerciseBankRoute ? 'session-exercises' : isClassRoute ? 'class' : isStudyToolsRoute ? 'study-tools' : 'dashboard';
       if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
           document.querySelectorAll('[data-student-top-tab]').forEach(tabBtn => {
               const isActive = tabBtn.getAttribute('data-student-top-tab') === activeTopTab;
@@ -533,30 +535,36 @@
           });
       }
       window.openStudentSkillBank = function(modValue) {
+          if (modValue === 'english-for-everyone') {
+              window.navigateAppRoute('student/english-for-everyone');
+              return;
+          }
           const modSelect = document.getElementById('student-test-filter-mod');
           if (modSelect && modValue) modSelect.value = modValue;
           window.navigateAppRoute('student/test-bank');
       };
       const studyToolsSection = document.getElementById('student-study-tools-section');
       const gameHomeSection = document.getElementById('student-game-home-section');
-      const showGameHome = !isClassRoute && !isTestBankRoute && !isQuestionBankRoute && !isExerciseBankRoute && !isSessionExerciseBankRoute && !isStudyToolsRoute && !isGameQuestRoute;
+      const showGameHome = !isClassRoute && !isTestBankRoute && !isQuestionBankRoute && !isExerciseBankRoute && !isEfeRoute && !isSessionExerciseBankRoute && !isStudyToolsRoute && !isGameQuestRoute;
       gameHomeSection?.classList.toggle('hidden', !showGameHome);
       gameQuestSection?.classList.toggle('hidden', !isGameQuestRoute);
       if (showGameHome && typeof window.renderInlineGameRoadmap === 'function') window.renderInlineGameRoadmap();
-      overviewSection?.classList.toggle('hidden', isClassRoute || isTestBankRoute || isQuestionBankRoute || isExerciseBankRoute || isSessionExerciseBankRoute || isStudyToolsRoute || isGameRoute);
+      overviewSection?.classList.toggle('hidden', isClassRoute || isTestBankRoute || isQuestionBankRoute || isExerciseBankRoute || isEfeRoute || isSessionExerciseBankRoute || isStudyToolsRoute || isGameRoute);
       classOverviewSection?.classList.toggle('hidden', !isClassRoute);
       testBankSection?.classList.toggle('hidden', !isTestBankRoute);
       questionBankSection?.classList.toggle('hidden', !isQuestionBankRoute);
       bookExerciseBankSection?.classList.toggle('hidden', !isExerciseBankRoute);
       if (isExerciseBankRoute && typeof window.LMSBookExerciseBank?.render === 'function') window.LMSBookExerciseBank.render();
+      efeSection?.classList.toggle('hidden', !isEfeRoute);
+      if (isEfeRoute && typeof window.LMSEnglishForEveryone?.renderHub === 'function') window.LMSEnglishForEveryone.renderHub('student-efe-root');
       sessionExerciseBankSection?.classList.toggle('hidden', !isSessionExerciseBankRoute);
       if (isSessionExerciseBankRoute && typeof window.LMSExerciseBank?.renderAll === 'function') window.LMSExerciseBank.renderAll();
       studyToolsSection?.classList.toggle('hidden', !isStudyToolsRoute);
       classInfoSection?.classList.toggle('hidden', !isClassRoute);
-      dashboardSidebarContent?.classList.toggle('hidden', isTestBankRoute || isQuestionBankRoute || isExerciseBankRoute || isSessionExerciseBankRoute || isStudyToolsRoute || isGameRoute);
-      bottomSec?.classList.toggle('lg:col-span-8', !isTestBankRoute && !isQuestionBankRoute && !isExerciseBankRoute && !isSessionExerciseBankRoute && !isClassRoute && !isStudyToolsRoute);
-      bottomSec?.classList.toggle('xl:col-span-8', !isTestBankRoute && !isQuestionBankRoute && !isExerciseBankRoute && !isSessionExerciseBankRoute && !isClassRoute && !isStudyToolsRoute);
-      bottomSec?.classList.toggle('col-span-full', isTestBankRoute || isQuestionBankRoute || isExerciseBankRoute || isSessionExerciseBankRoute || isClassRoute || isStudyToolsRoute);
+      dashboardSidebarContent?.classList.toggle('hidden', isTestBankRoute || isQuestionBankRoute || isExerciseBankRoute || isEfeRoute || isSessionExerciseBankRoute || isStudyToolsRoute || isGameRoute);
+      bottomSec?.classList.toggle('lg:col-span-8', !isTestBankRoute && !isQuestionBankRoute && !isExerciseBankRoute && !isEfeRoute && !isSessionExerciseBankRoute && !isClassRoute && !isStudyToolsRoute);
+      bottomSec?.classList.toggle('xl:col-span-8', !isTestBankRoute && !isQuestionBankRoute && !isExerciseBankRoute && !isEfeRoute && !isSessionExerciseBankRoute && !isClassRoute && !isStudyToolsRoute);
+      bottomSec?.classList.toggle('col-span-full', isTestBankRoute || isQuestionBankRoute || isExerciseBankRoute || isEfeRoute || isSessionExerciseBankRoute || isClassRoute || isStudyToolsRoute);
       dashboardSidebarContent?.classList.toggle('lg:col-span-12', isClassRoute);
       dashboardSidebarContent?.classList.toggle('xl:col-span-12', isClassRoute);
       dashboardSidebarContent?.classList.toggle('lg:col-span-4', !isClassRoute);

@@ -2,7 +2,7 @@
   "name": "ielts-lms-functions",
   "private": true,
   "scripts": {
-    "test": "node --test test/auth-helpers.test.js test/listening-audio-segments.test.js test/listening-audio-migration.test.js test/student-flows.test.js test/test-access-index.test.js test/import-test-cli.test.js test/lead-webhook.test.js test/recording-matcher.test.js test/game-engine.test.js",
+    "test": "node --test test/auth-helpers.test.js test/listening-audio-segments.test.js test/listening-audio-migration.test.js test/student-flows.test.js test/test-access-index.test.js test/import-test-cli.test.js test/lead-webhook.test.js test/recording-matcher.test.js test/game-engine.test.js test/question-bank.test.js test/book-exercise-bank.test.js test/english-for-everyone.test.js",
     "seed:game": "node scripts/seed-game.js",
     "seed:game:dry": "node scripts/seed-game.js --dry-run",
     "test:rules": "firebase emulators:exec --only firestore --project demo-ielts-lms \"node --test test/firestore-rules.test.js\"",

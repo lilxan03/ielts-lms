@@ -1120,6 +1120,25 @@
         editTest(newTest.id);
       });
     }
+
+    window.openEnglishForEveryoneModal = function() {
+      const modal = document.getElementById('efe-hub-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (window.LMSEnglishForEveryone && typeof window.LMSEnglishForEveryone.renderHub === 'function') {
+        window.LMSEnglishForEveryone.renderHub('efe-modal-root');
+      }
+    };
+
+    window.importEnglishForEveryoneUnits = async function() {
+      if (!window.LMSEnglishForEveryone || typeof window.LMSEnglishForEveryone.importUnitsToTestBank !== 'function') return;
+      try {
+        const count = await window.LMSEnglishForEveryone.importUnitsToTestBank();
+        showModalMsg('Import Complete', count > 0 ? `Imported ${count} English for Everyone Units (1–14) into Test Bank.` : 'All 14 English for Everyone Units are already in Test Bank.');
+      } catch (err) {
+        showModalMsg('Import Error', err && err.message ? err.message : 'Could not import units.');
+      }
+    };
     
     async function deleteTest(id) {
       showConfirm("Delete Test", "Remove completely from cloud database?", async () => {
