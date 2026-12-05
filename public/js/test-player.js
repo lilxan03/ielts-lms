@@ -410,7 +410,7 @@
           grammarBtn.classList.add('flex');
       }
 
-      const modColors = { reading:'bg-blue-700', listening:'bg-cyan-700', writing:'bg-emerald-700', speaking:'bg-amber-600' };
+      const modColors = { reading:'bg-blue-700', listening:'bg-cyan-700', writing:'bg-emerald-700', speaking:'bg-amber-600', toeic:'bg-teal-700', corporate:'bg-violet-700', 'english-for-everyone':'bg-emerald-700', activity:'bg-fuchsia-700' };
       document.getElementById('exam-module-bar').className = `${modColors[APP_DATA.module]} text-white px-4 py-2 font-bold flex justify-between items-center z-30 shadow`;
       
       clearInterval(timerInterval);
@@ -541,7 +541,7 @@
     };
     let sampleSpeechRunId = 0;
     function isVietnameseSpeech(text) {
-        if (/[ăâđêôơưĂÂĐÊÔƠƯ]/.test(text)) return true;
+        if (/[ăâđêôơưÄ‚Ã‚ĐÃŠÔÆ Æ¯]/.test(text)) return true;
         const vietnameseMarkers = /\b(xin chào|cảm ơn|tôi|bạn|mình|là|và|không|những|được|có|này|cho|một|người|thích|quê|nhà)\b/i;
         return vietnameseMarkers.test(text);
     }
@@ -995,10 +995,6 @@
                   if (examAudio.dataset.audioUrl !== listeningAudioUrl) {
                       window.configureListeningMedia(listeningAudioUrl, 'exam-listening-audio', 'exam-listening-youtube-player');
                       examAudio.dataset.audioUrl = listeningAudioUrl;
-                      if (listeningOverlay) {
-                          listeningOverlay.classList.remove('hidden');
-                          listeningOverlay.classList.add('flex');
-                      }
                   }
                   window.setListeningAudioSegment(examAudio, p.audioStartSeconds, p.audioEndSeconds);
                   if (listeningOverlay) {
@@ -1008,7 +1004,7 @@
                   }
               } else {
                   // ✨ NEW: Compact single-row layout. No header text, reduced padding, side-by-side elements.
-                  window.listeningMediaInjection = `<div class="sticky top-0 z-30 bg-blue-50/95 backdrop-blur-sm border border-blue-200 p-1.5 rounded-lg shadow-md flex items-center gap-3"><audio id="practice-listening-audio" controls crossorigin="anonymous" src="${listeningAudioUrl}" class="w-full flex-1 h-9 outline-none"></audio><button onclick="toggleTranscript()" class="shrink-0 text-xs bg-white border border-blue-300 text-blue-700 px-3 py-1.5 rounded shadow hover:bg-blue-100 font-bold transition" title="Show/Hide Transcript">👁️ Transcript</button></div>`;
+                  window.listeningMediaInjection = `<div class="sticky top-0 z-30 bg-blue-50/95 backdrop-blur-sm border border-blue-200 p-1.5 rounded-lg shadow-md flex items-center gap-3"><audio id="practice-listening-audio" controls src="${listeningAudioUrl}" class="w-full flex-1 h-9 outline-none"></audio><button onclick="toggleTranscript()" class="shrink-0 text-xs bg-white border border-blue-300 text-blue-700 px-3 py-1.5 rounded shadow hover:bg-blue-100 font-bold transition" title="Show/Hide Transcript">👁️ Transcript</button></div>`;
                   if (examAudio && examAudio.src) { examAudio.pause(); examAudio.src = ''; }
                   if (listeningOverlay) { listeningOverlay.classList.add('hidden'); listeningOverlay.classList.remove('flex'); }
               }
@@ -1025,6 +1021,7 @@
           `;
           const microDictationHtml = window.renderMicroDictation?.(p, Boolean(isTimeFree)) || '';
           passageContainer.innerHTML = `${window.listeningMediaInjection || ''}${studyToggles}${microDictationHtml}${transcriptPanelHtml}`;
+          if (microDictationHtml) window.initMicroDictation?.(p);
           if (isTimeFree && !listeningYoutubeVideoId && !listeningSoundCloudEmbedUrl) {
               window.setListeningAudioSegment(
                   document.getElementById('practice-listening-audio'),
@@ -1032,7 +1029,6 @@
                   p.audioEndSeconds
               );
           }
-          if (microDictationHtml) window.initMicroDictation?.(p);
           const listeningPlayback = listeningYoutubeVideoId
               ? window.configureListeningMedia(listeningAudioUrl, 'practice-listening-audio', 'practice-youtube-player', { controls: Boolean(isTimeFree) })
               : getActiveListeningPlayback();
@@ -1307,7 +1303,9 @@
         const queryTerms = [...new Set(getTerms(questionText.textContent).filter(term => !stopWords.has(term)))];
         const candidates = APP_DATA.module === 'listening'
             ? [...root.querySelectorAll('[data-karaoke-index], [data-listening-index]')]
-            : [...root.querySelectorAll('p')].filter(candidate => candidate.textContent.trim());
+            : [...root.querySelectorAll('p, div, li, h2, h3')]
+                .filter(candidate => candidate.textContent.trim())
+                .filter(candidate => !candidate.querySelector('p, div, li, h2, h3'));
         if (!candidates.length && root.textContent.trim()) candidates.push(root);
         if (!candidates.length) {
             if (status) status.textContent = 'Không tìm được từ khóa phù hợp trong nội dung.';
@@ -1316,20 +1314,22 @@
 
         const normalizeTarget = text => String(text || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
         const indexedTarget = Number(question.locateIndex);
-        let bestIndex = question.locateText
+        const locateTargets = (Array.isArray(question.locateText) ? question.locateText : [question.locateText])
+            .map(value => String(value || '').trim()).filter(Boolean);
+        let bestIndex = locateTargets.length
             && Number.isInteger(indexedTarget)
             && candidates[indexedTarget]
-            && normalizeTarget(candidates[indexedTarget].textContent).includes(normalizeTarget(question.locateText))
+            && locateTargets.some(target => normalizeTarget(candidates[indexedTarget].textContent).includes(normalizeTarget(target)))
                 ? indexedTarget
                 : -1;
-        if (bestIndex < 0 && question.locateText) {
-            bestIndex = candidates.findIndex(candidate =>
-                normalizeTarget(candidate.textContent).includes(normalizeTarget(question.locateText))
-            );
+        if (bestIndex < 0 && locateTargets.length) {
+            bestIndex = candidates.findIndex(candidate => locateTargets.some(target =>
+                normalizeTarget(candidate.textContent).includes(normalizeTarget(target))
+            ));
         }
-        const usedAssignedTarget = bestIndex >= 0 && Boolean(question.locateText);
+        const usedAssignedTarget = bestIndex >= 0 && locateTargets.length > 0;
         if (bestIndex < 0) {
-            if (question.locateText) {
+            if (locateTargets.length) {
                 if (status) status.textContent = 'Vị trí đã gán không còn trong passage/script. Giáo viên cần gán lại.';
                 return;
             }
@@ -1373,8 +1373,26 @@
         });
         const target = candidates[bestIndex];
         let exactHighlight = false;
-        if (question.locateText) {
-            const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+        const assignedMatches = locateTargets.length
+            ? locateTargets.flatMap(query => {
+                const normalizedQuery = normalizeTarget(query);
+                const candidate = candidates
+                    .filter(element => normalizeTarget(element.textContent).includes(normalizedQuery))
+                    .sort((left, right) => left.textContent.length - right.textContent.length)[0];
+                return candidate && normalizedQuery ? [{ candidate, query: normalizedQuery }] : [];
+            })
+            : [];
+        const highlightGroups = assignedMatches.length
+            ? assignedMatches.reduce((groups, match) => {
+                const group = groups.find(item => item.candidate === match.candidate);
+                if (group) group.queries.push(match.query);
+                else groups.push({ candidate: match.candidate, queries: [match.query] });
+                return groups;
+            }, [])
+            : [{ candidate: target, queries: [] }];
+
+        highlightGroups.forEach(({ candidate, queries }) => {
+            const walker = document.createTreeWalker(candidate, NodeFilter.SHOW_TEXT);
             const textNodes = [];
             let textNode;
             while ((textNode = walker.nextNode())) textNodes.push(textNode);
@@ -1400,24 +1418,26 @@
                 }
             });
 
-            const normalizedQuery = normalizeTarget(question.locateText);
-            const matchStart = normalizedText.indexOf(normalizedQuery);
-            if (matchStart >= 0 && normalizedQuery.length > 0) {
-                const start = positions[matchStart];
-                const end = positions[matchStart + normalizedQuery.length - 1];
-                if (start && end) {
-                    const range = document.createRange();
-                    range.setStart(start.node, start.offset);
-                    range.setEnd(end.node, end.offset + 1);
-                    const highlight = document.createElement('span');
-                    highlight.className = 'locate-match';
-                    highlight.dataset.locateExact = 'true';
-                    highlight.appendChild(range.extractContents());
-                    range.insertNode(highlight);
-                    exactHighlight = true;
-                }
-            }
-        }
+            const matches = queries.map(query => {
+                const matchStart = normalizedText.indexOf(query);
+                return matchStart >= 0 && query.length
+                    ? { start: positions[matchStart], end: positions[matchStart + query.length - 1], matchStart }
+                    : null;
+            }).filter(match => match?.start && match?.end)
+             .sort((left, right) => right.matchStart - left.matchStart);
+
+            matches.forEach(match => {
+                const range = document.createRange();
+                range.setStart(match.start.node, match.start.offset);
+                range.setEnd(match.end.node, match.end.offset + 1);
+                const highlight = document.createElement('span');
+                highlight.className = 'locate-match';
+                highlight.dataset.locateExact = 'true';
+                highlight.appendChild(range.extractContents());
+                range.insertNode(highlight);
+                exactHighlight = true;
+            });
+        });
         if (!exactHighlight) target.classList.add('locate-match');
         target.scrollIntoView({ block: 'center', behavior: 'auto' });
 
@@ -1590,48 +1610,6 @@
               if (match) return match[1].trim();
           }
           return '';
-      };
-      const getMatchingStatementsById = (value, ids) => {
-          const targetIds = new Set(ids.map(Number));
-          const statements = new Map();
-          const unnumbered = [];
-          const setStatement = (id, text) => {
-              if (!hasMatchingStatementText(statements.get(id), id) && hasMatchingStatementText(text, id)) {
-                  statements.set(id, text);
-              } else if (!statements.has(id)) {
-                  statements.set(id, text);
-              }
-          };
-          for (const item of getMatchingItems(value)) {
-              const match = item.match(/^\s*(\d+)[.)]?\s+([\s\S]*)$/);
-              if (!match || !targetIds.has(Number(match[1]))) {
-                  unnumbered.push(item);
-                  continue;
-              }
-              const nested = match[2].match(/^\s*(\d+)[.)]?\s+([\s\S]+)$/);
-              if (nested && targetIds.has(Number(nested[1])) && Number(nested[1]) !== Number(match[1])) {
-                  setStatement(Number(nested[1]), nested[2].trim());
-              } else {
-                  setStatement(Number(match[1]), item);
-              }
-          }
-          if (!statements.size) {
-              ids.forEach((id, index) => {
-                  if (unnumbered[index]) statements.set(Number(id), unnumbered[index]);
-              });
-          }
-          return statements;
-      };
-      const hasMatchingStatementText = (value, id) => {
-          const text = stripMatchingQuestionNumber(value, id)
-              .replace(/<[^>]*>/g, ' ')
-              .replace(/&nbsp;/gi, ' ')
-              .replace(/\s+/g, ' ')
-              .trim();
-          return Boolean(text)
-              && !/^\d+[.)]?$/.test(text)
-              && !/^Question\s*\d+$/i.test(text)
-              && !/^SECTION\s+\d+$/i.test(text);
       };
 
       APP_DATA.parts[currentPartIdx].questions.forEach((q, i) => {
@@ -1860,17 +1838,16 @@
            
            content = `<div class="map-grid-question-container"><div class="map-grid-question-layout">${mapHtml}<div class="map-grid-question-table">${table}</div></div></div>`;
         } else if(/^matching_/.test(q.type)) {
-           const sourceStatements = getMatchingStatementsById(rawText, q.ids);
-           const statements = q.ids.map((id, index) => {
-               const item = q.items?.find(candidate => Number(candidate.id) === Number(id)) || q.items?.[index];
-               const itemText = hasMatchingStatementText(item?.text, id) ? String(item.text) : '';
-               const sourceText = sourceStatements.get(Number(id));
-               return itemText || (hasMatchingStatementText(sourceText, id) ? sourceText : '');
-           });
+           let statements = q.items?.length
+               ? q.items.map(item => String(item.text || ''))
+               : getMatchingItems(rawText);
            const firstId = q.ids?.[0];
            const firstInstructionStatement = firstId ? extractNumberedInstruction(displayInstruction, firstId) : '';
            if (firstId && firstInstructionStatement) {
-               statements[0] = firstInstructionStatement;
+               const placeholderIndex = statements.findIndex(statement =>
+                   new RegExp(`^\\s*(?:<[^>]+>\\s*)*Question\\s*${firstId}\\s*(?:<\\/[^>]+>\\s*)*$`, 'i').test(statement));
+               if (placeholderIndex >= 0) statements.splice(placeholderIndex, 1);
+               statements.unshift(firstInstructionStatement);
                displayInstruction = getMatchingItems(displayInstruction)
                    .filter(item => !new RegExp(`^\\s*(?:<[^>]+>\\s*)*${firstId}[.)]?\\s+`, 'i').test(item))
                    .join('\n');

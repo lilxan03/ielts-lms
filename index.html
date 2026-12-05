@@ -313,7 +313,7 @@
                           <span aria-hidden="true">&rarr;</span>
                       </a>
                   </div>
-                  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
                       <article class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 flex flex-col">
                           <div class="flex items-center justify-between gap-2">
                               <span class="rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-black text-blue-900">🎓 IELTS</span>
@@ -338,6 +338,15 @@
                           <h4 class="mt-2.5 text-base font-black text-slate-900">Tiếng Anh Doanh Nghiệp</h4>
                           <p class="mt-1 text-xs text-slate-600 flex-1">Đào tạo nhân sự 16 buổi Logistics &amp; nghe gọi với khách Nhật.</p>
                           <a href="/corporate-logistics.html" class="mt-2 inline-flex items-center gap-1 text-xs font-black text-violet-800 hover:text-violet-950 underline underline-offset-4">🛟 Xem Lộ trình &rarr;</a>
+                      </article>
+                      <article class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 flex flex-col">
+                          <div class="flex items-center justify-between gap-2">
+                              <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black text-emerald-900">📗 ENGLISH FOR EVERYONE</span>
+                              <span class="text-xs font-extrabold text-emerald-700">Level 1 · Beginner</span>
+                          </div>
+                          <h4 class="mt-2.5 text-base font-black text-slate-900">English for Everyone</h4>
+                          <p class="mt-1 text-xs text-slate-600 flex-1">Giáo trình trực quan Level 1 Beginner (Course Book 184 trang) cho người mới bắt đầu.</p>
+                          <a href="/downloads/English-for-Everyone.-Level-1-Beginner.-Course-Book.-2016-184p.-min.pdf" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-xs font-black text-emerald-800 hover:text-emerald-950 underline underline-offset-4">📖 Mở Sách PDF &rarr;</a>
                       </article>
                       <article class="rounded-2xl border border-fuchsia-200 bg-fuchsia-50/40 p-4 flex flex-col">
                           <div class="flex items-center justify-between gap-2">
@@ -1007,7 +1016,7 @@
                 <div>
                     <label class="block text-xs font-bold text-purple-700 uppercase tracking-widest mb-1">Module</label>
                     <select id="rapid-test-mod" onchange="window.populateRapidNewParts()" class="w-full border border-purple-200 p-2 rounded-lg font-bold outline-none focus:border-purple-500 bg-white">
-                        <option value="reading">Reading</option><option value="listening">Listening</option><option value="writing">Writing</option><option value="speaking">Speaking</option><option value="toeic">TOEIC Certificate</option><option value="corporate">Corporate / Adult Staff</option>
+                        <option value="reading">Reading</option><option value="listening">Listening</option><option value="writing">Writing</option><option value="speaking">Speaking</option><option value="toeic">TOEIC Certificate</option><option value="corporate">Corporate / Adult Staff</option><option value="english-for-everyone">English for Everyone</option>
                     </select>
                 </div>
                 <div>
@@ -1047,6 +1056,7 @@
                             <option value="speaking">Speaking</option>
                             <option value="toeic">TOEIC Certificate</option>
                             <option value="corporate">Corporate / Adult Staff</option>
+                            <option value="english-for-everyone">English for Everyone</option>
                         </select>
                     </div>
                     <select id="rapid-existing-test" class="w-full border border-purple-200 p-2 rounded-lg font-bold outline-none focus:border-purple-500 bg-white" onchange="window.updateRapidPartOptions()"></select>
@@ -2140,7 +2150,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <input type="text" id="student-test-search" onkeyup="renderStudentDashboard()" placeholder="Search tests or part titles..." data-student-placeholder-en="Search tests or part titles..." data-student-placeholder-vi="Tìm bài thi hoặc tiêu đề phần..." class="flex-1 min-w-[140px] border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none bg-white shadow-sm transition font-medium">
                 <select id="student-test-filter-mod" onchange="renderStudentDashboard()" class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none font-bold text-slate-600 bg-white shadow-sm transition cursor-pointer">
-                  <option value="all" data-student-en="All Modules" data-student-vi="Tất cả chương trình">All Modules</option><option value="ielts" data-student-en="IELTS (4 Skills)" data-student-vi="IELTS (4 kỹ năng)">IELTS (4 Skills)</option><option value="toeic">TOEIC</option><option value="corporate" data-student-en="Corporate / Staff" data-student-vi="Tiếng Anh Doanh nghiệp">Corporate / Staff</option><option value="activity" data-student-en="Activities" data-student-vi="Hoạt động">Activities</option>
+                  <option value="all" data-student-en="All Modules" data-student-vi="Tất cả chương trình">All Modules</option><option value="ielts" data-student-en="IELTS (4 Skills)" data-student-vi="IELTS (4 kỹ năng)">IELTS (4 Skills)</option><option value="toeic">TOEIC</option><option value="corporate" data-student-en="Corporate / Staff" data-student-vi="Tiếng Anh Doanh nghiệp">Corporate / Staff</option><option value="english-for-everyone">English for Everyone</option><option value="activity" data-student-en="Activities" data-student-vi="Hoạt động">Activities</option>
                 </select>
                 <select id="student-test-filter-tag" onchange="renderStudentDashboard()" class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none font-bold text-slate-600 bg-white shadow-sm transition cursor-pointer hidden md:block">
                   <option value="all" data-student-en="All Tags" data-student-vi="Tất cả chủ đề">All Tags</option>
@@ -2198,6 +2208,12 @@
               <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">Textbook tasks · bài tập theo sách</p>
               <h2 class="mt-1 flex items-center gap-2 text-xl font-black text-slate-900"><span>📖</span><span data-student-en="Book Exercise Bank" data-student-vi="Ngân hàng bài tập sách">Book Exercise Bank</span></h2>
               <p class="mt-2 max-w-3xl text-sm text-slate-600">Danh mục bài/đề mục theo ba Student’s Book chính, có Unit/kỹ năng/trang và Pre–In–Post; các buổi cùng giao một bài được gom lại. Nội dung sách không bị chép lên LMS; mở sách/PDF của bạn để làm bài. Test Bank là đề thi Cambridge riêng, Question Bank là câu hỏi luyện tập LMS tự soạn.</p>
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <a href="/downloads/English-for-Everyone.-Level-1-Beginner.-Course-Book.-2016-184p.-min.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-black text-emerald-800 shadow-sm transition hover:bg-emerald-50">
+                  <span>📗</span>
+                  <span>English for Everyone · Level 1 Beginner Course Book (PDF, 184p) ↗</span>
+                </a>
+              </div>
             </div>
             <div class="space-y-4 p-4 sm:p-6">
               <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -2595,6 +2611,10 @@
                     <span class="text-2xl drop-shadow-sm shrink-0">🏢</span>
                     <span class="text-xs font-black uppercase tracking-wide text-left leading-tight">Add Corporate / Staff</span>
                 </button>
+                <button onclick="createNewTest('english-for-everyone')" class="flex items-center justify-start gap-4 min-h-[76px] p-4 rounded-2xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition border border-emerald-200 shadow-sm active:scale-95">
+                    <span class="text-2xl drop-shadow-sm shrink-0">📗</span>
+                    <span class="text-xs font-black uppercase tracking-wide text-left leading-tight">Add English for Everyone</span>
+                </button>
                 <button onclick="window.openBulkTestImport()" class="flex items-center justify-start gap-4 min-h-[76px] p-4 rounded-2xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition border border-emerald-100 shadow-sm active:scale-95">
                     <span class="text-2xl drop-shadow-sm shrink-0">📥</span>
                     <span class="text-xs font-black uppercase tracking-wide text-left leading-tight">Bulk Tests</span>
@@ -2622,6 +2642,7 @@
                 <option value="ielts">IELTS (4 Skills)</option>
                 <option value="toeic">TOEIC Certificate</option>
                 <option value="corporate">Corporate / Adult Staff</option>
+                <option value="english-for-everyone">English for Everyone</option>
                 <option value="activity">Activities</option>
                 <optgroup label="IELTS Individual Skills">
                   <option value="reading">Reading</option>

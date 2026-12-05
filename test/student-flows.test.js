@@ -1298,6 +1298,7 @@ test('program-modules groups 4 IELTS skills into ielts and scopes student visibl
     assert.equal(getTestProgramModule('speaking'), 'ielts');
     assert.equal(getTestProgramModule('toeic'), 'toeic');
     assert.equal(getTestProgramModule('corporate'), 'corporate');
+    assert.equal(getTestProgramModule('english-for-everyone'), 'english-for-everyone');
     assert.equal(getTestProgramModule('activity'), 'activity');
 
     assert.equal(matchesProgramFilter({ module: 'reading' }, 'ielts'), true);
@@ -1306,6 +1307,8 @@ test('program-modules groups 4 IELTS skills into ielts and scopes student visibl
     assert.equal(matchesProgramFilter({ module: 'speaking' }, 'ielts'), true);
     assert.equal(matchesProgramFilter({ module: 'corporate' }, 'ielts'), false);
     assert.equal(matchesProgramFilter({ module: 'corporate' }, 'corporate'), true);
+    assert.equal(matchesProgramFilter({ module: 'english-for-everyone' }, 'english-for-everyone'), true);
+    assert.equal(matchesProgramFilter({ module: 'english-for-everyone' }, 'ielts'), false);
     assert.equal(matchesProgramFilter({ module: 'reading' }, 'reading'), true);
 
     const mixedTests = [

@@ -758,7 +758,7 @@
             ? window.cleanTestBankLabel(t.parts[entry.partIndex]?.title || `Part ${entry.partIndex + 1}`)
             : '';
         const cardTitle = isPartEntry ? partTitle : window.cleanTestBankLabel(t.title);
-        const modColors = { reading:'blue', listening:'cyan', writing:'emerald', speaking:'amber', toeic:'teal', corporate:'violet', activity:'fuchsia' };
+        const modColors = { reading:'blue', listening:'cyan', writing:'emerald', speaking:'amber', toeic:'teal', corporate:'violet', 'english-for-everyone':'emerald', activity:'fuchsia' };
         const c = modColors[t.module] || 'slate';
         
         const assignedClasses = CLASSES.filter(cls => cls.assignedTests && cls.assignedTests.includes(t.id)).map(cls => cls.name);
@@ -1100,6 +1100,12 @@
                 { title: "Giai đoạn 1 (Buổi 1-6): Sinh tồn trên điện thoại, Đánh vần NATO B/L & Xác nhận Repeat-to-Confirm", text: "Khung câu lắp ghép (Sentence Frames) nhận/chuyển cuộc gọi với sếp & khách Nhật (Mr./Ms. + Họ), đánh vần mã B/L & Container chuẩn NATO, và kỹ thuật câu giờ lịch sự.", questions: [{ blockId: 'c1_'+Date.now(), type: 'fill_blanks', ids: [1], instruction: 'Điền mẫu câu nghe điện thoại & xác nhận mã B/L với khách Nhật.', text: 'Thank you for calling Logistics Department, this is Lan {blank:1}.', correctAnswers: { 1: 'speaking' } }] },
                 { title: "Giai đoạn 2 (Buổi 7-12): Nghiệp vụ Logistics cốt lõi (Career Paths Book 1), Báo cáo Ho-Ren-So & Chứng từ", text: "Từ vựng vận tải (Sea/Air/Trucking, 20ft/40ft/Reefer, FOB/CIF/EXW), báo cáo tiến độ chuẩn Ho-Ren-So (Trạng thái hiện tại -> Bước tiếp theo -> Thời gian dự kiến) và kiểm tra Draft B/L, Invoice, Packing List, C/O.", questions: [{ blockId: 'c2_'+Date.now(), type: 'pair_roleplay', ids: [2], instruction: 'Ngồi quay lưng lại với nhau (Back-to-Back Phone Roleplay) để mô phỏng cuộc gọi thực tế.', text: 'Staff Member (VN): Báo cáo tiến độ thông quan lô hàng đi Yokohama theo chuẩn Ho-Ren-So 3 bước.', hint: 'Japanese Client (Mr. Tanaka): Hỏi mã Container, giờ tàu chạy (ETD) và yêu cầu sửa (amendment) trên Draft B/L.' }] },
                 { title: "Giai đoạn 3 (Buổi 13-16): Báo cáo sự cố Delay 3 bước chuẩn Nhật & Viết Email xác nhận sau cuộc gọi", text: "Công thức 3 bước khi tàu Delay / Kẹt hải quan: (1) Xin lỗi ngay lập tức (I sincerely apologize...) -> (2) Nêu lý do khách quan -> (3) Đưa giải pháp & giờ cập nhật lại, kèm mẫu Email Bullet Points.", questions: [{ blockId: 'c3_'+Date.now(), type: 'essay', ids: [3], instruction: 'Viết email ngắn theo dạng gạch đầu dòng (Bullet Points) xác nhận lại cuộc gọi báo tàu trễ 2 ngày gửi Mr. Sato.', points: 1 }] }
+            ];
+        } else if (mod === 'english-for-everyone') {
+            return [
+                { title: "Unit 1: Introduction & Vocabulary", text: "English for Everyone: Level 1 Beginner Course Book — PDF: /downloads/English-for-Everyone.-Level-1-Beginner.-Course-Book.-2016-184p.-min.pdf", questions: [] },
+                { title: "Unit 2: Grammar & Sentence Practice", text: "", questions: [] },
+                { title: "Unit 3: Listening & Speaking Practice", text: "", audioUrl: "", questions: [] }
             ];
         }
         return [{ title: "Part 1", text: "", questions: [] }];
@@ -1526,13 +1532,14 @@
         const allowedClassPrograms = typeof window.normalizeProgramList === 'function'
             ? window.normalizeProgramList(cls.allowedPrograms)
             : (Array.isArray(cls.allowedPrograms) ? cls.allowedPrograms : []);
-        const programLabels = { ielts: 'IELTS', toeic: 'TOEIC', corporate: 'Corporate', activity: 'Activities' };
+        const programLabels = { ielts: 'IELTS', toeic: 'TOEIC', corporate: 'Corporate', 'english-for-everyone': 'English for Everyone', activity: 'Activities' };
+        const programList = Array.isArray(window.PROGRAM_MODULE_ORDER) ? window.PROGRAM_MODULE_ORDER : ['ielts', 'toeic', 'corporate', 'english-for-everyone', 'activity'];
         const programSelectorHtml = `
                     <div class="flex flex-wrap items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm" title="Restrict visible student modules (leave all unchecked to auto-detect from assigned tests)">
                         <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-1">Modules:</span>
-                        ${['ielts', 'toeic', 'corporate', 'activity'].map(prog => {
+                        ${programList.map(prog => {
                             const active = allowedClassPrograms.includes(prog);
-                            return `<button type="button" onclick="window.toggleClassAllowedProgram('${cls.id}', '${prog}')" class="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg border transition ${active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">${programLabels[prog]}</button>`;
+                            return `<button type="button" onclick="window.toggleClassAllowedProgram('${cls.id}', '${prog}')" class="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg border transition ${active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">${programLabels[prog] || prog}</button>`;
                         }).join('')}
                         ${allowedClassPrograms.length === 0 ? `<span class="text-[10px] font-semibold text-slate-400 ml-1">Auto</span>` : ''}
                     </div>`;

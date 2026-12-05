@@ -1,6 +1,6 @@
 (function(root) {
     const IELTS_SKILL_MODULES = ['reading', 'listening', 'writing', 'speaking'];
-    const PROGRAM_MODULE_ORDER = ['ielts', 'toeic', 'corporate', 'activity'];
+    const PROGRAM_MODULE_ORDER = ['ielts', 'toeic', 'corporate', 'english-for-everyone', 'activity'];
 
     const PROGRAM_MODULE_META = {
         ielts: {
@@ -41,6 +41,21 @@
             borderClass: 'border-violet-200',
             hoverBgClass: 'hover:bg-violet-50',
             subTextClass: 'text-violet-700'
+        },
+        'english-for-everyone': {
+            id: 'english-for-everyone',
+            icon: '📗',
+            labelEn: 'English for Everyone',
+            labelVi: 'English for Everyone',
+            subEn: 'Level 1 · Beginner',
+            subVi: 'Level 1 · Sơ cấp',
+            filterEn: 'English for Everyone',
+            filterVi: 'English for Everyone',
+            borderClass: 'border-emerald-200',
+            hoverBgClass: 'hover:bg-emerald-50',
+            subTextClass: 'text-emerald-700',
+            bookUrl: '/downloads/English-for-Everyone.-Level-1-Beginner.-Course-Book.-2016-184p.-min.pdf',
+            bookTitle: 'English for Everyone: Level 1 Beginner Course Book (2016, 184p)'
         },
         activity: {
             id: 'activity',

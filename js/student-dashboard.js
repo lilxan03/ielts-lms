@@ -603,7 +603,7 @@
           .filter(Boolean);
       const visiblePrograms = typeof window.getStudentVisiblePrograms === 'function'
           ? window.getStudentVisiblePrograms(cls, currentUser, rawAssignedTests)
-          : ['ielts', 'toeic', 'corporate', 'activity'];
+          : ['ielts', 'toeic', 'corporate', 'english-for-everyone', 'activity'];
       const assignedTests = typeof window.filterTestsByAllowedPrograms === 'function'
           ? window.filterTestsByAllowedPrograms(rawAssignedTests, visiblePrograms)
           : rawAssignedTests;
@@ -620,9 +620,9 @@
         const price = Number(test.price) || 0;
         const isLocked = price > 0 && !(currentUser.unlockedTests || []).includes(test.id);
         const isCompleted = completedTestIds.includes(test.id);
-        const moduleColors = { reading: 'blue', listening: 'cyan', writing: 'emerald', speaking: 'amber', toeic: 'teal', corporate: 'violet', activity: 'fuchsia' };
-        const moduleIcons = { reading: '📘', listening: '🎧', writing: '✍️', speaking: '🎙️', toeic: '💼', corporate: '🏢', activity: '⚡' };
-        const moduleNames = { reading: st('Reading', 'Đọc'), listening: st('Listening', 'Nghe'), writing: st('Writing', 'Viết'), speaking: st('Speaking', 'Nói'), toeic: st('TOEIC', 'Chứng chỉ TOEIC'), corporate: st('Corporate / Staff', 'Tiếng Anh Doanh nghiệp'), activity: st('Activities', 'Hoạt động') };
+        const moduleColors = { reading: 'blue', listening: 'cyan', writing: 'emerald', speaking: 'amber', toeic: 'teal', corporate: 'violet', 'english-for-everyone': 'emerald', activity: 'fuchsia' };
+        const moduleIcons = { reading: '📘', listening: '🎧', writing: '✍️', speaking: '🎙️', toeic: '💼', corporate: '🏢', 'english-for-everyone': '📗', activity: '⚡' };
+        const moduleNames = { reading: st('Reading', 'Đọc'), listening: st('Listening', 'Nghe'), writing: st('Writing', 'Viết'), speaking: st('Speaking', 'Nói'), toeic: st('TOEIC', 'Chứng chỉ TOEIC'), corporate: st('Corporate / Staff', 'Tiếng Anh Doanh nghiệp'), 'english-for-everyone': 'English for Everyone', activity: st('Activities', 'Hoạt động') };
         const color = moduleColors[test.module] || 'slate';
         const icon = moduleIcons[test.module] || '📝';
         const settings = getClassTestSettings(cls, test.id);
@@ -898,6 +898,11 @@
                   <span><span class="block text-xs font-black text-slate-900">${st(meta.labelEn, meta.labelVi)}</span><span class="block text-[10px] font-semibold ${meta.subTextClass}">${st(meta.subEn, meta.subVi)}</span></span>
                 </button>`;
                 }).join('')}
+                ${visiblePrograms.includes('english-for-everyone') ? `
+                <a href="/downloads/English-for-Everyone.-Level-1-Beginner.-Course-Book.-2016-184p.-min.pdf" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 p-3 text-left text-emerald-900 transition shadow-sm">
+                  <span class="text-xl">📖</span>
+                  <span><span class="block text-xs font-black">${st('EFE Course Book', 'Sách EFE Level 1')}</span><span class="block text-[10px] font-semibold text-emerald-700">${st('Open PDF (184p)', 'Mở sách PDF (184tr)')} ↗</span></span>
+                </a>` : ''}
                 ${visiblePrograms.includes('ielts') ? `
                 <button type="button" onclick="window.startFullExam()" class="flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 p-3 text-left text-white transition shadow-sm">
                   <span class="text-xl">🎓</span>
