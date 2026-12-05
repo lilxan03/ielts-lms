@@ -44,6 +44,7 @@ test('buildTestBankEntry converts any EFE unit into a valid TEST_BANK entry unde
     const entry = efe.buildTestBankEntry(unit14);
     assert.equal(entry.id, 't_efe-unit-14');
     assert.equal(entry.module, 'english-for-everyone');
+    assert.ok(Array.isArray(entry.topics) && entry.topics.includes('English for Everyone'));
     assert.equal(entry.parts.length, 1);
     assert.ok(entry.parts[0].text.includes('Describing your week'));
     assert.equal(entry.parts[0].questions.length, unit14.exercises.length);

@@ -1363,7 +1363,7 @@
             id: `t_${unit.id}`,
             title: `EFE Unit ${String(unit.unitNumber).padStart(2, '0')}: ${unit.title}`,
             module: 'english-for-everyone',
-            topics: `English for Everyone, Unit ${unit.unitNumber}, Beginner`,
+            topics: ['English for Everyone', `Unit ${unit.unitNumber}`, 'Beginner'],
             difficulty: '1.0',
             status: 'approved',
             parts: [
@@ -1575,13 +1575,18 @@
         if (!root || typeof root.fsSetDoc !== 'function' || typeof root.fsDoc !== 'function' || !root.db) {
             throw new Error('Firestore is not initialized.');
         }
-        const existingIds = new Set((Array.isArray(root.TEST_BANK) ? root.TEST_BANK : []).map(t => t.id));
+        const existingMap = new Map((Array.isArray(root.TEST_BANK) ? root.TEST_BANK : []).map(t => [t.id, t]));
         let importedCount = 0;
         for (const unit of EFE_UNITS) {
             const testDoc = buildTestBankEntry(unit);
-            if (!existingIds.has(testDoc.id)) {
+            const existing = existingMap.get(testDoc.id);
+            if (!existing || !Array.isArray(existing.topics)) {
                 await root.fsSetDoc(root.fsDoc(root.db, root.fPath('tests'), testDoc.id), testDoc);
-                if (Array.isArray(root.TEST_BANK)) root.TEST_BANK.unshift(testDoc);
+                if (Array.isArray(root.TEST_BANK)) {
+                    const idx = root.TEST_BANK.findIndex(t => t.id === testDoc.id);
+                    if (idx >= 0) root.TEST_BANK[idx] = testDoc;
+                    else root.TEST_BANK.unshift(testDoc);
+                }
                 importedCount++;
             }
         }

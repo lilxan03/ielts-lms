@@ -715,10 +715,11 @@
       const selectedTag = tagSelect ? tagSelect.value : 'all';
 
       // Dynamically populate the tags dropdown based on all tests in the bank
+      const normalizeTopics = raw => Array.isArray(raw) ? raw : (typeof raw === 'string' ? raw.split(',').map(s => s.trim()).filter(Boolean) : []);
       if (tagSelect && TEST_BANK.length > 0) {
           let allTags = new Set();
           TEST_BANK.forEach(t => {
-              if (t.topics) t.topics.forEach(tag => allTags.add(tag));
+              normalizeTopics(t.topics).forEach(tag => allTags.add(tag));
           });
           tagSelect.innerHTML = `<option value="all">All Tags</option>` + 
               Array.from(allTags).sort().map(tag => `<option value="${tag}" ${selectedTag === tag ? 'selected' : ''}>${tag}</option>`).join('');
@@ -730,7 +731,7 @@
           const matchMod = typeof window.matchesProgramFilter === 'function'
               ? window.matchesProgramFilter(t, mod)
               : (mod === 'all' || t.module === mod);
-          const matchTag = selectedTag === 'all' || (t.topics && t.topics.includes(selectedTag));
+          const matchTag = selectedTag === 'all' || normalizeTopics(t.topics).includes(selectedTag);
           
           const tStatus = t.status || 'not_started';
           const matchStatus = statusFilter === 'all' || tStatus === statusFilter;

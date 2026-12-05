@@ -722,7 +722,8 @@
       const tagSelect = document.getElementById('student-test-filter-tag');
       const selectedTag = tagSelect ? tagSelect.value : 'all';
       const studentTestBankEntries = window.buildTestBankEntries(assignedTests);
-      const allTags = new Set(assignedTests.flatMap(test => test.topics || []));
+      const normalizeTopics = raw => Array.isArray(raw) ? raw : (typeof raw === 'string' ? raw.split(',').map(s => s.trim()).filter(Boolean) : []);
+      const allTags = new Set(assignedTests.flatMap(test => normalizeTopics(test.topics)));
 
       if (tagSelect) {
           tagSelect.innerHTML = `<option value="all">${st('All Tags', 'Tất cả chủ đề')}</option>` +
@@ -734,7 +735,7 @@
           (typeof window.matchesProgramFilter === 'function'
               ? window.matchesProgramFilter(entry.test, mod)
               : (mod === 'all' || entry.test.module === mod)) &&
-          (selectedTag === 'all' || (entry.test.topics || []).includes(selectedTag))
+          (selectedTag === 'all' || normalizeTopics(entry.test.topics).includes(selectedTag))
       );
       const getEntryTitle = entry => Number.isInteger(entry.partIndex)
           ? entry.test.parts[entry.partIndex]?.title || `Part ${entry.partIndex + 1}`
@@ -1821,7 +1822,8 @@
 
         const content = document.getElementById('activity-mode-content');
         // Extract intelligent topics for the prompts
-        const topics = (APP_DATA.topics && APP_DATA.topics.length > 0) ? APP_DATA.topics.join(', ') : APP_DATA.module.charAt(0).toUpperCase() + APP_DATA.module.slice(1);
+        const topicsList = Array.isArray(APP_DATA.topics) ? APP_DATA.topics : (typeof APP_DATA.topics === 'string' ? APP_DATA.topics.split(',').map(s => s.trim()).filter(Boolean) : []);
+        const topics = topicsList.length > 0 ? topicsList.join(', ') : APP_DATA.module.charAt(0).toUpperCase() + APP_DATA.module.slice(1);
 
         if (window.activityTimer) clearInterval(window.activityTimer);
 
